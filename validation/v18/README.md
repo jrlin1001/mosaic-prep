@@ -37,7 +37,7 @@ python validation/v18/check_ui.py --orion /data/output/OrionDemo/append-001/proj
 
 Use `--python` for a separate Prep interpreter and `--chrome` for an existing Chromium executable. The optional `--snaps` directory will contain screenshots of the selected datasets. The positive control is a separate manual check. Use an independent synthetic two-cycle copy, apply a 6 px translation to the moving acquisition in Registration QC, save a new revision and rescan it from Review.
 
-The Linux CPU suite ran with `MOSAIC_EXEMPLAR002` set to the complete project. Of 184 discovered tests, 165 passed. Fifteen CUDA checks and four optional external-fixture checks were skipped. No CUDA performance or native Windows runtime results are inferred from the browser checks.
+The Linux CPU suite ran with `MOSAIC_EXEMPLAR002` set to the complete project. Of 185 discovered tests, 166 passed, including a v1.6 checkpoint resume test. Fifteen CUDA checks and four optional external-fixture checks were skipped. No CUDA performance or native Windows runtime results are inferred from the browser checks.
 
 ## Packaged Windows check
 

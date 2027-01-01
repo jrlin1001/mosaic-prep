@@ -10,6 +10,7 @@ import shutil
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
+from threading import Thread
 
 from playwright.sync_api import sync_playwright
 
@@ -298,7 +299,7 @@ if __name__ == "__main__":
             if folder:
                 projects[name] = shutil.copytree(
                     folder,
-                    Path(temp) / name,
+                    Path(temp).resolve() / name,
                     ignore=shutil.ignore_patterns(
                         ".prep-*", "Review-*", ".story-cache"
                     ),
@@ -318,8 +319,16 @@ if __name__ == "__main__":
             cmd + ["--no-browser"],
             stdout=subprocess.PIPE,
         )
+        # ASHLAR flushes thumbnail progress on each field. Keep consuming the
+        # pipe after the startup line, including on Windows with a small buffer.
+        def drain():
+            while proc.stdout.read(16384):
+                pass
+
+        reader = Thread(target=drain, daemon=True)
         try:
             url = proc.stdout.readline().decode().strip()
+            reader.start()
             assert url.startswith("http://127.0.0.1")
             results = check(browser, url, projects, args.snaps, args.sample)
             results.update(
@@ -343,3 +352,6 @@ if __name__ == "__main__":
             else:
                 proc.terminate()
             proc.wait(timeout=30)
+            if reader.ident is not None:
+                reader.join(timeout=5)
+            proc.stdout.close()
