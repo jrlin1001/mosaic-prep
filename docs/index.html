@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Mosaic Prep v0.9 · Multiplex image tutorial</title>
+  <title>Mosaic Prep · Multiplex image tutorial</title>
   <meta name="description" content="Build a virtual slide, measure cells, append new cycles to a stitched OME-TIFF and open the result in Mosaic Data. Explore the synthetic three-cycle demo and Exemplar-002 comparison.">
   <link rel="icon" href="assets/mosaic.svg">
   <link rel="stylesheet" href="style.css">
@@ -21,7 +21,7 @@
   <a class="skip" href="#start">Skip to walkthrough</a>
   <header>
     <nav class="wrap" aria-label="Main navigation">
-      <a class="brand" href="#top"><img src="assets/mosaic.svg" alt="" width="34" height="34">Mosaic Prep <span>v0.9</span></a>
+      <a class="brand" href="#top"><img src="assets/mosaic.svg" alt="" width="34" height="34">Mosaic Prep <span>v1.0</span></a>
 
       <div class="links">
         <a href="#start">Start</a>
@@ -40,12 +40,12 @@
     <div class="hero">
       <div class="wrap">
         <div class="intro">
-          <p class="eyebrow">Interactive tutorial · v0.9.0</p>
+          <p class="eyebrow">Source v1.0 · Windows preview v0.9</p>
           <h1>From image tiles <span>to single cells</span></h1>
           <p class="lede">Start from raw fields or an Orion slide. Add later cycles, check where tissue changed and resume a batch on your own computer.</p>
           <div class="actions">
             <a href="#start" class="button primary">Start tutorial <svg aria-hidden="true" class="down"><use href="#right"/></svg></a>
-            <a class="button secondary" data-windows href="https://github.com/jrlin1001/mosaic-prep/releases/download/v0.9.0/Mosaic-Prep-0.9.0-Windows-x64.zip"><svg aria-hidden="true"><use href="#download"/></svg><span>Windows ZIP</span></a>
+            <a class="button secondary" data-windows href="https://github.com/jrlin1001/mosaic-prep/releases/download/v0.9.0/Mosaic-Prep-0.9.0-Windows-x64.zip"><svg aria-hidden="true"><use href="#download"/></svg><span>Windows v0.9 ZIP</span></a>
           </div>
           <a class="watch" href="#orion">Already have an Orion slide? <svg aria-hidden="true"><use href="#right"/></svg></a>
         </div>
@@ -90,7 +90,8 @@
             <li><a href="#export">Save and share</a></li>
           </ol>
           <a href="#validation">Exemplar benchmarks</a>
-          <a href="#gpu-benchmark">CPU vs. T4 GPU</a>
+          <a href="#gpu-v1">Full slide · CPU vs. T4</a>
+          <a href="#gpu-benchmark">Earlier v0.9 results</a>
           <a href="#help">Troubleshooting</a>
           <a href="https://jrlin1001.github.io/mosaic/">Mosaic suite ↗</a>
         </nav>
@@ -101,7 +102,7 @@
           <h2>Run a small test on your computer</h2>
           <p>The built-in demo has two synthetic imaging cycles. Use it to check that registration works before trying a full slide. For a real specimen, compare the eight- and ten-cycle views <a href="#top">above</a> or follow the <a href="#validation">Exemplar-002 experiment</a>.</p>
           <div class="setup">
-            <strong>Windows x64</strong>
+            <strong>Windows x64 · CPU preview v0.9</strong>
             <p id="install">Extract the unsigned ZIP to a short, writable folder. Check it against the <a href="https://github.com/jrlin1001/mosaic-prep/releases/download/v0.9.0/Mosaic-Prep-0.9.0-Windows-x64.zip.sha256">SHA-256 checksum</a>. The CPU build includes Python, Java and both Cellpose models. Keep its contents together and double-click <code>Start Mosaic Prep.exe</code>. You can also <a href="https://github.com/jrlin1001/mosaic-prep#readme">run from source</a> with Python 3.12.</p>
             <a data-windows class="download" href="https://github.com/jrlin1001/mosaic-prep/releases/download/v0.9.0/Mosaic-Prep-0.9.0-Windows-x64.zip"><svg aria-hidden="true"><use href="#download"/></svg><span>Download Windows ZIP</span></a>
           </div>
@@ -176,7 +177,8 @@
               Open in Colab <svg aria-hidden="true"><use href="#external"/></svg>
             </a>
           </div>
-          <p>The notebook runs <strong>eight CUDA tests</strong> and processes the <a href="#append-demo">three-cycle append demo</a> on both CPU and GPU. It downloads the public inputs automatically. Do not upload clinical data.</p>
+          <p>For all ten Exemplar-002 cycles, including Cellpose, use the <a href="#gpu-v1">v1.0 full-slide notebook</a>.</p>
+          <p>The shorter v0.9 notebook above runs <strong>eight CUDA tests</strong> and processes the <a href="#append-demo">three-cycle append demo</a> on both CPU and GPU. It downloads the public inputs automatically. Do not upload clinical data.</p>
           <ol>
             <li>Choose <strong>Runtime → Change runtime type</strong>, select an NVIDIA GPU and save. The notebook requires a GPU.</li>
             <li>For an optional ninth test, check <code>INCLUDE_EXEMPLAR</code> in the first cell. This adds a registration check on public Exemplar-002 images (about 1.1 GB).</li>
@@ -352,7 +354,7 @@ sample/markers.csv</code></pre>
         <section id="validation">
           <p class="eyebrow">CPU benchmark · 10 cycles × 4 channels</p>
           <h2>From fields to a cell table</h2>
-          <p>For timings on the same hardware with and without CUDA, see the <a href="#gpu-benchmark">Colab T4 comparison</a>.</p>
+          <p>For timings on the same hardware with and without CUDA, see the <a href="#gpu-v1">Colab T4 comparison</a>.</p>
           <p>We used the same nuclear masks, markers and supplied illumination profiles in both workflows. Prep measured the virtual slide. Upstream ASHLAR rendered a full OME-TIFF before MCQuant measured the cells.</p>
           <div class="timings"><div class="timingLegend"><span>Registration and assembly</span><span>Quantification</span></div>
 <h3>Exemplar-001 · 13,685 nuclei</h3>
@@ -398,9 +400,44 @@ sample/markers.csv</code></pre>
           </details>
           <a class="next" href="https://github.com/jrlin1001/mosaic-prep/tree/main/validation/v05">View the earlier stitched-reference experiment <svg aria-hidden="true"><use href="#right"/></svg></a>
         </section>
+        <section id="gpu-v1">
+          <p class="eyebrow">Source v1.0 · Google Colab · January 1, 2027</p>
+          <h2>Full-slide CPU and GPU comparison</h2>
+          <p>With Mosaic Prep 1.0, processing Exemplar-002 took <strong>1 min 44 s on a Tesla T4</strong> and 18 min 20 s on two Intel Xeon vCPUs. Cellpose accounted for most of the time saved. Both runs used the same cycle 1 image and all 270 incoming fields from cycles 2–10.</p>
+          <table>
+            <caption>One run per device on the same Colab machine. Ratios use unrounded times and exclude setup and export.</caption>
+            <thead><tr><th scope="col">Stage</th><th scope="col">CPU (s)</th><th scope="col">T4 (s)</th><th scope="col">Ratio</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Register 270 fields</th><td>40.81</td><td>13.38</td><td>3.05×</td></tr>
+              <tr><th scope="row">Segment nuclei</th><td>984.72</td><td>52.89</td><td>18.62×</td></tr>
+              <tr><th scope="row">Measure 40 channels</th><td>74.60</td><td>37.58</td><td>1.99×</td></tr>
+              <tr><th scope="row">Total</th><td>1100.13</td><td>103.84</td><td>10.59×</td></tr>
+            </tbody>
+          </table>
+          <p class="check"><svg aria-hidden="true"><use href="#check"/></svg><span><strong>All 40 Colab tests passed</strong>, including 15 checks that require CUDA.</span></p>
+          <p>Cellpose identified 43,175 nuclei on CPU and 43,083 on the T4. Foreground Dice was 0.9937 and instance F1 was 0.9935. These scores measure agreement between devices. We did not compare either mask with manual annotations.</p>
+          <details>
+            <summary>Did registration and cell measurements agree?</summary>
+            <p>Both devices registered all 270 fields directly. The largest coordinate difference was 0.00000455 pixel per axis. Using the same CPU mask, the mean absolute difference across 1,727,000 nuclear intensities was 0.000438 intensity units. With identical CUDA-rendered pixels and masks, NumPy reproduced all 1,727,000 GPU means exactly.</p>
+            <p>Each timed run used its own mask. We repeated quantification on the CPU mask to compare the same cells. These times exclude installation, downloads, creation of the shared cycle 1 reference, extra comparison runs, QC, story generation and final OME-TIFF export.</p>
+          </details>
+          <details>
+            <summary>What did parallel reads and batching contribute?</summary>
+            <p>We registered the same 60 fields from cycles 9 and 10 four times per configuration after warm-up. With four fields per batch, a second reader reduced median time by 18.9%. With two readers, increasing the batch from one field to four increased median time by 9.9%.</p>
+          </details>
+          <div class="colabHead">
+            <div><p class="eyebrow">Ten cycles · 40 channels</p><h3>Repeat the full-slide comparison</h3></div>
+            <a class="button" target="_blank" rel="noopener noreferrer" href="https://colab.research.google.com/github/jrlin1001/mosaic-prep/blob/main/notebooks/Mosaic_Prep_v1_Exemplar_002.ipynb" aria-label="Open the v1.0 Exemplar-002 comparison in Colab">
+              <svg class="colabMark" viewBox="0 0 34 20" aria-hidden="true"><path stroke="#ffd064" d="M14 5a7 7 0 1 0 0 10"/><circle stroke="#f79c33" cx="24" cy="10" r="7"/></svg>
+              Open in Colab <svg aria-hidden="true"><use href="#external"/></svg>
+            </a>
+          </div>
+          <p>Start a fresh NVIDIA GPU runtime and choose <strong>Runtime → Run all</strong>. Allow about 3.6 GiB for public data plus space for dependencies and results. Save the output ZIP before disconnecting.</p>
+          <a class="next" href="https://github.com/jrlin1001/mosaic-prep/tree/main/validation/v10">Protocols, measurements and controls <svg aria-hidden="true"><use href="#right"/></svg></a>
+        </section>
         <section id="gpu-benchmark">
           <p class="eyebrow">Google Colab · v0.9.0 · January 1, 2027</p>
-          <h2>How much faster was the T4?</h2>
+          <h2>Earlier tests with a fixed mask</h2>
           <p>On one Colab host, the NVIDIA Tesla T4 registered 60 Exemplar-002 fields <strong>4.99× faster</strong> than the Intel Xeon CPU. For a separate synthetic slide, adding two cycles and exporting the results was <strong>1.33× faster</strong>.</p>
           <figure class="timings">
             <div class="timingLegend"><span>Intel Xeon CPU</span><span>NVIDIA Tesla T4</span></div>

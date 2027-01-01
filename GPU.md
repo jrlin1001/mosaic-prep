@@ -6,6 +6,8 @@ Mosaic Prep defaults to CPU. An NVIDIA GPU can run the PyTorch operations listed
 
 [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/jrlin1001/mosaic-prep/blob/main/notebooks/Mosaic_Prep_v1_Exemplar_002.ipynb) · [Notebook source](notebooks/Mosaic_Prep_v1_Exemplar_002.ipynb) · [Exemplar-002 measurements and methods](validation/v10/)
 
+On one Google Colab machine, registration, Cellpose and quantification together took **1,100.13 s on the CPU and 103.84 s on the T4** (10.59×). Both devices registered all 270 fields directly. The largest coordinate difference was 0.00000455 pixel per axis. Using the same CPU mask, the mean absolute difference across 1,727,000 nuclear intensities was 0.000438 intensity units. With identical CUDA-rendered pixels and masks, NumPy reproduced all 1,727,000 GPU means exactly. These are single-run measurements. See the [methods and repeated reader controls](validation/v10/) for scope and limitations.
+
 For the full test, start a fresh Colab GPU runtime and select **Runtime → Run all**. This notebook verifies all 31 public inputs (about 3.6 GiB), builds a common cycle 1 reference and appends cycles 2–10 on each device. It runs Cellpose on the entire reference twice and quantifies the 40 channels directly from each virtual assembly. Allow time for the CPU run. The last cell exports a ZIP with stage timings, per-field and per-channel comparisons, model and mask metadata and test logs. Save it before disconnecting.
 
 For consistent cell IDs across devices, use the additional shared-mask comparison. The two independent Cellpose runs can split or merge nuclei differently. Inspect mask overlaps before attributing a difference in intensity to image processing.

@@ -18,6 +18,10 @@ In cycle 3 a square of simulated signal loss covers 103 nuclei completely. Compa
 
 Choose **CUDA GPU** in a CUDA-enabled source installation to register batches of incoming fields against a stitched slide and measure groups of markers. **Cell analysis** inherits the selected device and allows an independent Cellpose device. Prep reads image blocks in parallel with bounded queues and preserves acquisition order. Cellpose adjusts the GPU patch batch to available memory. The full Exemplar-002 comparison uses all 40 channels and runs Cellpose on the full reference image.
 
+On one Google Colab machine, registration, Cellpose and quantification together took **1,100.13 s on the CPU and 103.84 s on the T4** (10.59×). Cellpose identified 43,175 nuclei on CPU and 43,083 on the T4. Foreground Dice was 0.9937 and instance F1 was 0.9935. The times cover one full-slide run per device on public Exemplar-002. All 40 tests in the Colab suite passed.
+
+[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/jrlin1001/mosaic-prep/blob/main/notebooks/Mosaic_Prep_v1_Exemplar_002.ipynb) · [Full-slide results and controls](validation/v10/) · [CUDA setup](GPU.md#set-up-the-source-edition)
+
 The Windows preview linked below is the earlier CPU build. Existing 0.9 project files remain readable. Resume a paused 0.9 queue with its original application or start a fresh 1.0 output folder.
 
 ## Earlier 0.9 CPU and GPU results in Google Colab
