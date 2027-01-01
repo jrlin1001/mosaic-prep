@@ -1,6 +1,6 @@
 # Mosaic Prep slide workspace
 
-Mosaic Prep v1.9 connects the slide workspace to [Batch Manager](BATCH_MANAGER.md). Select a field in **Cohort QC** and choose **Open project** to inspect the registration, image quality and measurements. Use the [Windows standalone](README.md#windows-x64-standalone) or [source launchers](README.md#install-from-source-on-windows).
+Mosaic Prep connects the slide workspace to [Batch Manager](BATCH_MANAGER.md). Select a field in **Cohort QC** and choose **Open project** to inspect the registration, image quality and measurements. Use the [Windows standalone](README.md#windows-x64-standalone) or [source launchers](README.md#install-from-source-on-windows).
 
 ## Open a slide
 

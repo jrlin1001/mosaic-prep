@@ -1,4 +1,4 @@
-# Mosaic Prep 2.0 beta • Batch Manager
+# Mosaic Prep 2.0 RC1 • Batch Manager
 
 Use **Batch** on the import page or **Assemble → Batch processing** with a slide open. A queue runs on the local computer. Keep the source images available and leave the application running.
 
@@ -16,8 +16,8 @@ The [batch tutorial](https://jrlin1001.github.io/mosaic-prep/#batch) covers both
 
 | Synthetic example | First run | What to check |
 | --- | --- | --- |
-| [Batch24 · 46.5 MB](https://github.com/jrlin1001/mosaic-prep/releases/download/v1.9.0/Mosaic_Prep_v1.9_Batch24.zip) · [SHA-256](https://github.com/jrlin1001/mosaic-prep/releases/download/v1.9.0/Mosaic_Prep_v1.9_Batch24.zip.sha256) | `Batch24/Inputs/pilot4.json` | Four fields with paired H&E, including one control and three deliberate imaging defects |
-| [Quick50 · 4.4 MB](https://github.com/jrlin1001/mosaic-prep/releases/download/v1.9.0/Mosaic_Prep_v1.9_Quick50.zip) · [SHA-256](https://github.com/jrlin1001/mosaic-prep/releases/download/v1.9.0/Mosaic_Prep_v1.9_Quick50.zip.sha256) | `Mosaic_Quick50/batch.json` | 50 small images with alternating DNA channel positions and five clipped CD45 fields |
+| [Batch24 · 46.5 MB](https://github.com/jrlin1001/mosaic-prep/releases/download/v2.0.0-rc.1/Mosaic_Prep_v1.9_Batch24.zip) · [SHA-256](https://github.com/jrlin1001/mosaic-prep/releases/download/v2.0.0-rc.1/Mosaic_Prep_v1.9_Batch24.zip.sha256) | `Batch24/Inputs/pilot4.json` | Four fields with paired H&E, including one control and three deliberate imaging defects |
+| [Quick50 · 4.4 MB](https://github.com/jrlin1001/mosaic-prep/releases/download/v2.0.0-rc.1/Mosaic_Prep_v1.9_Quick50.zip) · [SHA-256](https://github.com/jrlin1001/mosaic-prep/releases/download/v2.0.0-rc.1/Mosaic_Prep_v1.9_Quick50.zip.sha256) | `Mosaic_Quick50/batch.json` | 50 small images with alternating DNA channel positions and five clipped CD45 fields |
 
 ### Batch24 · Registration, measurement and cohort review
 
@@ -59,7 +59,7 @@ To try spreadsheet import, save the [Excel example](validation/v19/sample-sheet.
 - **Folder** finds raw samples, saved projects, and prestitched acquisitions. Check every automatic pairing and all discovery warnings, especially for serial sections. Use **+ Add slide** to enter an additional specimen manually. Select **+ Later acquisition** for the same specimen.
 - **Excel / CSV** accepts one row per acquisition. The sheet buttons export the input list or a blank header when no slides are listed. Store the sheet with the original images if using relative paths. [File naming, columns and examples](BATCH_INPUTS.md)
 - **JSON manifest** retains per-slide settings. Select another template to override the common processing and output settings. **Save run plan** downloads the resolved JSON including absolute paths. Templates save the common analysis, diameter, illumination, H&E method, image QC and export settings locally under the user's home directory in .mosaic-prep/batch-templates.json. They exclude source paths, section identities and hardware settings. [Manifest options](BATCH.md)
-- **Resources** sets an automatic or explicit concurrency limit. The planner considers logical CPU availability, estimated RAM per slide and CUDA demand. Default GUI estimates reserve 3 GiB per slide with 1 GiB headroom. Increase this for large fields, dense masks or heavy models. Estimates control admission and do not enforce a memory limit. CPU slides can overlap. One CUDA slide runs at a time. The Windows beta uses CPU or the optional NVIDIA add-on. [Scheduling and recovery](BATCH_SCHEDULING.md)
+- **Resources** sets an automatic or explicit concurrency limit. The planner considers logical CPU availability, estimated RAM per slide and CUDA demand. Default GUI estimates reserve 3 GiB per slide with 1 GiB headroom. Increase this for large fields, dense masks or heavy models. Estimates control admission and do not enforce a memory limit. CPU slides can overlap. One CUDA slide runs at a time. The Windows release candidate uses CPU or the optional NVIDIA add-on. [Scheduling and recovery](BATCH_SCHEDULING.md)
 
 ## Interpret the results
 

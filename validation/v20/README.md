@@ -1,11 +1,17 @@
-# Beta validation
+# Mosaic Prep 2.0 validation
+
+[RC1 downloads and Windows reports](https://github.com/jrlin1001/mosaic-prep/releases/tag/v2.0.0-rc.1) · [T4 results on the beta engine](colab-t4/) · [Repeat the full comparison in Colab](https://colab.research.google.com/github/jrlin1001/mosaic-prep/blob/v2.0.0-rc.1/notebooks/Mosaic_Prep_v2_Benchmark.ipynb)
+
+The Windows CPU checks cover the extracted executable, demo workflows and CPU fallback. The Linux GPU tests below cover registration, segmentation and quantification. End-to-end GPU execution on Windows remains unverified.
+
+## Earlier beta runs
 
 The [Windows build](https://github.com/jrlin1001/mosaic-prep/actions/runs/53162447860), [two add-on checks](https://github.com/jrlin1001/mosaic-prep/actions/runs/53161968176) and [Linux queue runs](https://github.com/jrlin1001/mosaic-prep/actions/runs/53162447839) check different parts of the system. The Windows runners have no physical GPU. Both official Windows wheels were downloaded, verified and imported separately on CPU hosts. The launcher selected CPU when CUDA could not initialize.
 
 ## Run on an NVIDIA Windows workstation
 
-1. Extract the Windows beta. Open **GPU setup**, choose the optional download and restart after verification.
-2. Extract [the beta repository](https://github.com/jrlin1001/mosaic-prep/archive/refs/heads/windows-gpu-v2.0-beta.zip) to a separate folder. The checkout contains the validation scripts and both synthetic cohorts.
+1. Extract Windows RC1. Open **GPU setup**, choose the optional download and restart after verification.
+2. Extract [the matching RC1 source](https://github.com/jrlin1001/mosaic-prep/archive/refs/tags/v2.0.0-rc.1.zip) to a separate folder. The checkout contains the validation scripts and both synthetic cohorts.
 3. In Command Prompt, from the extracted folder containing **Start Mosaic Prep.exe**, replace the first path below with the path to the checkout. Use a fresh result folder.
 
 ~~~bat
@@ -39,7 +45,7 @@ python -I validation/v20/check_revisions.py results/ex results/batches results/r
 
 ## Optional CUDA validation on Linux or Colab
 
-[Open the pinned test notebook in Colab](https://colab.research.google.com/github/jrlin1001/mosaic-prep/blob/windows-gpu-v2.0-beta/notebooks/Mosaic_Prep_v2_GPU.ipynb). Select a T4 runtime, run all cells and save the report. Disconnect the runtime afterwards.
+[Open the pinned test notebook in Colab](https://colab.research.google.com/github/jrlin1001/mosaic-prep/blob/v2.0.0-rc.1/notebooks/Mosaic_Prep_v2_GPU.ipynb). Select a T4 runtime, run all cells and save the report. Disconnect the runtime afterwards.
 
 Use a fresh GPU runtime with Python 3.12 in the source checkout. The Windows
 runtime installer has separate tests. In Colab, run these shell commands in a
@@ -77,8 +83,8 @@ benchmarking. The optional `--cpu-smoke` flag uses the Batch24 four-field pilot,
 all of Quick50 and the same Exemplar fields, explicitly recording
 `cuda_validated` as false. None of these checks measures biological accuracy.
 
-## Windows test results
+## Archived beta Windows test results
 
-[Windows build record and checksum](windows-checks.json) · [Tested beta archive](https://github.com/jrlin1001/mosaic-prep/actions/runs/53162447860/artifacts/18411381742). Sign in to GitHub to download the artifact, then extract the inner Windows ZIP. The artifact is scheduled to expire on January 31, 2027.
+[Windows build record and checksum](windows-checks.json).
 
 The packaged Windows app reviewed 10 Exemplar-002 cycles with 40 channels and flagged 11 of the 270 follow-up fields for inspection. The full synthetic queues processed 24 and 50 slides and reused all 294 stages on resume. All 79,936 Batch24 means matched the reference and all five Quick50 clipping controls were detected. A separate four-field test verified paired story export after H&E review. These are CPU results.

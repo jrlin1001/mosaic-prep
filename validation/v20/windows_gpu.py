@@ -24,7 +24,7 @@ def main():
     check = src / "validation/v20/check_cuda.py"
     if not (src / "examples/batch/prepare.py").is_file():
         raise SystemExit(
-            "Use the GPU check from the beta repository together with its examples directory."
+            "Use the GPU check from the matching source repository together with its examples directory."
         )
     probe = subprocess.run(
         [exe, "--gpu-status"], capture_output=True, check=True, timeout=180

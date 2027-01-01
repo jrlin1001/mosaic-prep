@@ -1,0 +1,16 @@
+Processing {'order': 0, 'device': 'cpu', 'dataset': 'Batch24'}
+Validated Batch24 cpu 24 54.401122 s
+Processing {'order': 0, 'device': 'cpu', 'dataset': 'Mosaic_Quick50'}
+Validated Mosaic_Quick50 cpu 50 8.669664 s
+Processing {'order': 1, 'device': 'cuda', 'dataset': 'Mosaic_Quick50'}
+Validated Mosaic_Quick50 cuda 50 9.100008 s
+Processing {'order': 1, 'device': 'cuda', 'dataset': 'Batch24'}
+Validated Batch24 cuda 24 52.659186 s
+Processing {'order': 2, 'device': 'cuda', 'dataset': 'Batch24'}
+Validated Batch24 cuda 24 52.614113 s
+Processing {'order': 2, 'device': 'cuda', 'dataset': 'Mosaic_Quick50'}
+Validated Mosaic_Quick50 cuda 50 8.722419 s
+Processing {'order': 3, 'device': 'cpu', 'dataset': 'Mosaic_Quick50'}
+Validated Mosaic_Quick50 cpu 50 8.404471 s
+Processing {'order': 3, 'device': 'cpu', 'dataset': 'Batch24'}
+Validated Batch24 cpu 24 54.115882 s

@@ -157,6 +157,14 @@ class Scheduler(unittest.TestCase):
         self.assertEqual(resumed["status"], "complete")
         self.assertEqual(resumed["slides"][0]["skipped"], ["import"])
 
+    def test_resume_gpu_beta_queue(self):
+        with patch.object(batch, "VERSION", "2.0.0-beta.1"):
+            initial = batch.run(self.manifest, self.output, log=quiet, pause_after=1)
+        self.assertEqual(initial["status"], "paused")
+        resumed = batch.run(None, self.output, log=quiet)
+        self.assertEqual(resumed["status"], "complete")
+        self.assertEqual(resumed["slides"][0]["skipped"], ["import"])
+
     def test_exact_pause_and_legacy_version(self):
         with patch.object(batch, "VERSION", "1.8.0"):
             r = batch.run(

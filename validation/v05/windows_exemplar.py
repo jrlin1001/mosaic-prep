@@ -128,7 +128,7 @@ def launch(work, source):
                 if line.startswith(b"http://127.0.0.1:") and line.endswith(b"/"):
                     client = Client(line.decode("ascii"))
                     require(
-                        b"v2.0.0-beta.1" in client.request("", html=True)
+                        b"v2.0.0-rc.1" in client.request("", html=True)
                         and all(
                             client.request(asset, html=True)
                             for asset in (

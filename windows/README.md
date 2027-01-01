@@ -1,4 +1,6 @@
-Mosaic Prep 2.0.0-beta.1 | Windows x64 with optional NVIDIA acceleration
+Mosaic Prep 2.0.0-rc.1 | Windows x64 with optional NVIDIA acceleration
+
+Release candidate for testing. CPU processing and add-on fallback have been checked on Windows. Native Windows GPU testing is pending.
 
 1. Extract the entire ZIP to a short local path, for example C:\Mosaic.
 2. Double-click Start Mosaic Prep.exe. Keep its console open while using the local browser interface. Close it with Ctrl+C.
@@ -10,7 +12,7 @@ Mosaic Prep 2.0.0-beta.1 | Windows x64 with optional NVIDIA acceleration
 
 6. Choose Batch > JSON manifest for a synthetic cohort. Download Batch24 or Quick50 from https://jrlin1001.github.io/mosaic-prep/#batch and extract it separately. Open Batch24/Inputs/pilot4.json for four fields, Batch24/Inputs/batch.json for 24 fields or Mosaic_Quick50/batch.json for 50 small images. Keep the slide settings from JSON, choose an empty output folder outside the dataset and select Check inputs > Start batch.
 
-7. See app/BATCH_MANAGER.md for Excel import, templates, checkpoint recovery and cohort QC. Inspect automatic H&E fits before transfer. See app/FOLLOWUP.md for reimaging, partial acquisitions and histology pairing.
+7. See app/BATCH_MANAGER.md for Excel import, templates, checkpoint recovery and cohort QC. Inspect automatic H&E fits before transfer. Use Revise to repeat selected slides or stages in a new folder. Look in Run monitor for resource use and estimated time and storage. See app/FOLLOWUP.md for reimaging, partial acquisitions and histology pairing.
 
 This portable research build is unsigned. Verify the SHA-256 against the release. No separate Python, Java, Cellpose or Mosaic Data installation is required. Both model files are included. CPU works offline. Use a current 64-bit Windows PC with a modern browser. Use trusted local projects only and protect the local session URL.
 

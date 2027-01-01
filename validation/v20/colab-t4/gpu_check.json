@@ -1,0 +1,80 @@
+{
+  "version": "2.0.0-beta.1",
+  "platform": "Linux",
+  "torch": "2.7.1+cu126",
+  "source": "f17c4bdc7b18cef2bcd83d86a74d0caaf660b1ee",
+  "device": "cuda",
+  "gpu": {
+    "cuda": true,
+    "name": "Tesla T4",
+    "reason": "",
+    "memory_mb": 14912
+  },
+  "cuda_runtime": "12.6",
+  "exemplar002": {
+    "raw_cycles": [
+      9,
+      10
+    ],
+    "fields": [
+      0,
+      10,
+      17,
+      27
+    ],
+    "max_shift_difference_px": 3.814698175119702e-07,
+    "max_error_difference": 3.692294942961305e-05,
+    "cellpose_crop_yx": [
+      512,
+      512
+    ],
+    "field": 0,
+    "cycle": 9,
+    "objects": 179,
+    "model_device": "cuda:0",
+    "cuda_forward_batches": 1,
+    "means_checked": 716,
+    "cuda_reduction_batches": 1,
+    "peak_torch_allocated_bytes": 614661120,
+    "check_seconds": 39.99
+  },
+  "batch24": {
+    "objects": 9992,
+    "means_checked": 79936,
+    "max_abs_mean_error": 0.0,
+    "labels_preserved": true,
+    "qc_targets": 6,
+    "cycle_max_error_px": 0.0,
+    "he_probe_count": 840,
+    "he_mean_error_px": 0.0138255880653186,
+    "he_max_error_px": 0.0681487435828889,
+    "fits_awaiting_review": 24,
+    "slides": 24,
+    "pilot": false,
+    "device": "cuda",
+    "cuda_reduction_batches": 48,
+    "reused_stages": 144,
+    "peak_torch_allocated_bytes": 28180992,
+    "check_seconds": 61.097
+  },
+  "quick50": {
+    "planes_checked": 100,
+    "clipping": [
+      "Case-010",
+      "Case-020",
+      "Case-030",
+      "Case-040",
+      "Case-050"
+    ],
+    "slides": 50,
+    "pilot": false,
+    "device": "cuda",
+    "means_checked": 400,
+    "cuda_reduction_batches": 50,
+    "reused_stages": 150,
+    "peak_torch_allocated_bytes": 8864256,
+    "check_seconds": 14.109
+  },
+  "passed": true,
+  "cuda_validated": true
+}

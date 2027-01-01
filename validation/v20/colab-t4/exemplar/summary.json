@@ -1,0 +1,121 @@
+{
+  "hardware": {
+    "gpu": "Tesla T4",
+    "gpu_mib": 14912,
+    "cpu": "Intel(R) Xeon(R) CPU @ 2.00GHz",
+    "visible_cpus": 2,
+    "python": "3.12.3",
+    "torch": "2.7.1+cu126",
+    "cuda": "12.6",
+    "source": "f17c4bdc7b18cef2bcd83d86a74d0caaf660b1ee"
+  },
+  "registration_cpu": {
+    "seconds": 40.8499,
+    "fields": 270,
+    "matched": 270,
+    "max_batch": 1,
+    "batches": 0,
+    "io_workers": 3
+  },
+  "registration_cuda": {
+    "seconds": 12.5341,
+    "fields": 270,
+    "matched": 270,
+    "max_batch": 4,
+    "batches": 72,
+    "io_workers": 3
+  },
+  "positions": {
+    "max_axis_px": 4.5485940063372254e-06,
+    "max_ncc_delta": 1.1920928955078125e-06,
+    "estimated_disagreements": 0
+  },
+  "segment_cuda": {
+    "seconds": 52.2553,
+    "count": 43083,
+    "model_device": "cuda:0",
+    "max_forward_batch": 32,
+    "cuda_forward_batches": 50,
+    "oom_retries": 0,
+    "inference_seconds": 48.7469,
+    "normalization": [
+      [
+        167.0,
+        64041.109999999986
+      ]
+    ],
+    "weights_sha256": "89ca45e4a45048d5010d29621466b1274b91b3dcb9714dce9f9e90a9a8671303"
+  },
+  "quant_cuda": {
+    "seconds": 38.7949,
+    "objects": 43083,
+    "channels": 40,
+    "backend": "torch.int64.scatter_add",
+    "device": "cuda",
+    "io_workers": 2,
+    "max_batch_channels": 4,
+    "label_uploads": 100,
+    "batches": 100,
+    "local_ids": false
+  },
+  "segment_cpu": {
+    "seconds": 1023.1742,
+    "count": 43175,
+    "model_device": "cpu",
+    "max_forward_batch": null,
+    "cuda_forward_batches": 0,
+    "oom_retries": 0,
+    "inference_seconds": 1019.4644,
+    "normalization": [
+      [
+        167.0,
+        64041.109999999986
+      ]
+    ],
+    "weights_sha256": "89ca45e4a45048d5010d29621466b1274b91b3dcb9714dce9f9e90a9a8671303"
+  },
+  "quant_cpu": {
+    "seconds": 75.5155,
+    "objects": 43175,
+    "channels": 40,
+    "backend": "numpy.bincount",
+    "device": "cpu",
+    "io_workers": 2,
+    "max_batch_channels": 1,
+    "label_uploads": 0,
+    "batches": 0
+  },
+  "mask_comparison": {
+    "foreground_dice": 0.993705244429918,
+    "matched_iou_gt_half": 42848,
+    "instance_f1": 0.9934846622921932,
+    "median_matched_iou": 1.0
+  },
+  "quant_cuda_cpu_mask": {
+    "seconds": 36.7995,
+    "objects": 43175,
+    "backend": "torch.int64.scatter_add",
+    "device": "cuda",
+    "io_workers": 2,
+    "max_batch_channels": 4,
+    "label_uploads": 100,
+    "batches": 100,
+    "local_ids": false
+  },
+  "shared_mask": {
+    "means": 1727000,
+    "exact": 1649409,
+    "mean_abs": 0.0004383865458939387,
+    "max_abs": 0.1153846153865743,
+    "min_pearson": 0.9999999998348634,
+    "worst_marker": "DNA_6"
+  },
+  "registration_speedup": 3.2591011720027763,
+  "segment_speedup": 19.580295204505575,
+  "quant_speedup": 1.9465316317350994,
+  "totals": {
+    "cpu": 1139.5396,
+    "cuda": 103.5843,
+    "speedup": 11.001084141129496
+  }
+}

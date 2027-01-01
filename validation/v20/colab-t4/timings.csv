@@ -1,0 +1,7 @@
+﻿Workload,Time statistic,CPU seconds,T4 seconds,CPU seconds / T4 seconds,Change in elapsed time using T4 (%)
+Exemplar-002 • Registration,One pass,40.8499,12.5341,3.259101,-69.317
+Exemplar-002 • Cellpose,One pass,1023.1742,52.2553,19.580295,-94.893
+Exemplar-002 • Quantification,One pass,75.5155,38.7949,1.946532,-48.627
+Exemplar-002 • Three-stage total,Sum of three stages,1139.5396,103.5843,11.001084,-90.91
+Batch24,Mean of two fresh queues,54.258502,52.63665,1.030812,-2.989
+Quick50,Mean of two fresh queues,8.537067,8.911214,0.958014,4.383
