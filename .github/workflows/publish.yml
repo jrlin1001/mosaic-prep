@@ -2,12 +2,12 @@ name: Publish verified Windows release
 on:
   push:
     branches: [main]
-    paths: ['release/v1.6.0.json']
+    paths: ['release/v1.8.0.json']
   workflow_dispatch:
 permissions:
   actions: read
   contents: write
-concurrency: windows-release-v1.6.0
+concurrency: windows-release-v1.8.0
 jobs:
   publish:
     runs-on: ubuntu-latest
@@ -23,7 +23,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          meta=release/v1.6.0.json
+          meta=release/v1.8.0.json
           build=$(jq -er '.run_id | numbers' "$meta")
           sha=$(jq -er .commit "$meta")
           expected_size=$(jq -er .windows_bytes "$meta")
@@ -33,10 +33,10 @@ jobs:
           # Tag the release commit containing its provenance. The packaged code must match.
           git diff --exit-code "$sha" HEAD -- . ':(exclude)docs/**' ':(exclude)release/**' ':(exclude).github/workflows/publish.yml'
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$build" |
-            jq -e --arg sha "$sha" '.head_sha==$sha and .head_branch=="adaptive-multimodal-v1.6" and .path==".github/workflows/windows.yml" and .conclusion=="success" and (.event=="push" or .event=="workflow_dispatch")'
+            jq -e --arg sha "$sha" '.head_sha==$sha and .head_branch=="workspace-v1.8" and .path==".github/workflows/windows.yml" and .conclusion=="success" and (.event=="push" or .event=="workflow_dispatch")'
           gh run download "$build" -n Mosaic-Prep-Windows-x64 -D binaries
           cd binaries
-          f=Mosaic-Prep-1.6.0-Windows-x64.zip
+          f=Mosaic-Prep-1.8.0-Windows-x64.zip
           [[ "$(stat -c %s "$f")" == "$expected_size" ]]
           [[ "$(sha256sum "$f" | cut -d' ' -f1)" == "$expected_sha" ]]
           [[ "$(sha256sum "$f")" == "$(tr -d '\r' < "$f.sha256")" ]]
@@ -45,7 +45,7 @@ jobs:
           [[ "$(sha256sum "$orion")" == "$(tr -d '\r' < "$orion.sha256")" ]]
           unzip -tq "$orion"
           jq -e --arg sha "$(sha256sum "$orion" | cut -d' ' -f1)" '
-            .passed and .synthetic and .version=="1.6.0" and .platform=="Windows"
+            .passed and .synthetic and .version=="1.8.0" and .platform=="Windows"
             and .package_sha256==$sha and .cycles==2 and .channels==8 and .objects==679
             and (.cycle_error_px | numbers) < 0.5 and .he_probe_count==35
             and (.he_mean_error_px | numbers) < 1 and (.roi_max_error_px | numbers) < 1
@@ -54,6 +54,15 @@ jobs:
             and .application.executable=="Start Mosaic Prep.exe"
             and .application.fit_reopened and .application.objects==.objects
           ' orion-demo.json
+          jq -e '
+            .passed and .built_from_raw and .version=="1.8.0" and .platform=="Windows"
+            and .executable=="Start Mosaic Prep.exe"
+            and .orion.channels==8 and .orion.image_qc_windows==4 and .orion.alignment_toggle
+            and .orion.data_rows==679 and (.orion.data_application | contains("Mosaic Data"))
+            and .orion.unchanged_files>=5 and .full.unchanged_files>=1
+            and .full.cycles==10 and .full.reference_fields==30
+            and .full.fields==270 and .full.channels==40
+          ' workspace.json
           version=$(basename "$meta" .json)
           jq -e --arg version "${version#v}" --arg platform Windows -f ../validation/append_demo/verify.jq append-demo.json
           # Attach the exact fixture verified by the Windows job.
@@ -61,14 +70,31 @@ jobs:
           cp "../validation/append_demo/$file.sha256" .
           curl -fsSL --retry 3 -o "$file" "https://github.com/$GITHUB_REPOSITORY/releases/download/v0.9.0/$file"
           sha256sum -c "$file.sha256"
-      - name: Publish the tested archive, SHA-256 checksum and three regression reports and two examples
+      - name: Publish the tested archive, checksums, four reports and two examples
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          gh release create v1.6.0 --latest --target "$GITHUB_SHA" \
-            --title 'Mosaic Prep 1.6.0 · Adaptive cycling and paired histology' \
-            --notes-file release/v1.6.0.md binaries/Mosaic-Prep-1.6.0-Windows-x64.zip \
-            binaries/Mosaic-Prep-1.6.0-Windows-x64.zip.sha256 binaries/exemplar.json binaries/append-demo.json binaries/orion-demo.json \
+          gh release create v1.8.0 --latest --target "$GITHUB_SHA" \
+            --title 'Mosaic Prep 1.8.0 · Slide workspace and interactive QC' \
+            --notes-file release/v1.8.0.md binaries/Mosaic-Prep-1.8.0-Windows-x64.zip \
+            binaries/Mosaic-Prep-1.8.0-Windows-x64.zip.sha256 binaries/exemplar.json binaries/workspace.json binaries/append-demo.json binaries/orion-demo.json \
             binaries/Mosaic_Prep_Append_Demo.zip binaries/Mosaic_Prep_Append_Demo.zip.sha256 \
             binaries/Mosaic_Prep_Orion_Demo.zip binaries/Mosaic_Prep_Orion_Demo.zip.sha256
+
+      - name: Verify the public release and all ten published assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/v1.8.0" > published.json
+          jq -e --arg sha "$GITHUB_SHA" '
+            .tag_name=="v1.8.0" and .target_commitish==$sha and (.draft|not)
+            and (.prerelease|not) and (.assets|length)==10
+          ' published.json
+          for file in binaries/*; do
+            test -f "$file"
+            jq -e --arg name "${file##*/}" --arg digest "sha256:$(sha256sum "$file" | cut -d' ' -f1)" '
+              any(.assets[]; .state=="uploaded" and .name==$name and .digest==$digest)
+            ' published.json
+          done

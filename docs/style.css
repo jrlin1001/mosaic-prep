@@ -293,3 +293,54 @@ aside ol .aside-demo a:before{counter-increment:none;content:"";width:9px;height
  .pairLab .lab-head,.pairFoot{justify-content:space-between}.pairFoot button,.pairLab .mode{width:100%}
  .pairLab .mode button{flex:1}.pinPanel dd{font-size:13px}
 }
+
+/* Slide workspace practice */
+.setup .deskChecks{margin-top:14px;font-size:14px}
+.deskTour{background:#1d1d30;color:#f7f6ff;border-radius:14px;overflow:hidden;font-size:14px;line-height:1.5}
+.deskTour button,.deskTour input{touch-action:manipulation}
+.deskTour :focus-visible{outline:2px solid var(--mint);outline-offset:1px}
+.deskTop,.deskTabs,.deskButtons,#deskMarkers>div{display:flex;align-items:center;gap:10px}
+.deskTop{padding:10px 18px;border-bottom:1px solid #ffffff20}
+.deskTop span,.deskTour small{color:#bec1d6;font-size:13px}
+.deskTop button{margin-left:auto;color:var(--lavender);padding:5px 2px}
+.deskTabs{gap:0;background:#25253b}
+.deskTabs button{flex:1;padding:12px 0;border-bottom:3px solid transparent;color:#c9cbe1;font-weight:700}
+.deskTabs button[aria-pressed=true]{background:#323248;border-color:var(--mint);color:var(--mint)}
+.deskBody{overflow:hidden;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(268px,1fr)}
+.deskField{display:grid;align-items:center;background:#000;min-width:0}
+.deskStage{position:relative;width:100%;min-width:0}
+#deskCanvas{width:100%}
+.deskStage span{position:absolute;font-size:12px;color:white;text-shadow:0 1px 2px black;letter-spacing:.2px}
+#deskCaption{top:12px;left:12px;padding:4px 10px;background:#10101edf;border:1px solid #ffffff33;border-radius:6px}
+.deskScale{width:15.385%;bottom:13px;left:14px;padding:1px 0;text-align:center;background:#10101eba;border-bottom:3px solid #fff}
+.deskControls{align-self:center;padding:22px}
+.deskControls b{font-size:16px}
+.deskControls p{color:#d1d4e4;margin:6px 0 13px}
+.deskControls a{display:block;color:var(--lavender);margin-top:10px}
+.deskControls small{display:block;margin-top:10px;min-height:2.9em}
+.deskButtons{margin:14px 0 10px;flex-wrap:wrap;gap:8px}
+.deskButtons button{background:#35354e;color:white;border:1px solid #595a73;font-size:13px;padding:8px 12px;border-radius:7px;font-weight:700}
+.deskButtons button[aria-pressed=true],#deskSave{background:var(--lavender);color:#19192a;border-color:transparent}
+.deskTour button:hover:enabled{filter:brightness(1.16);text-decoration:underline}
+.deskTour button:disabled{opacity:.55;cursor:default}
+#deskMarkers>div{min-height:38px;gap:7px}
+#deskMarkers button{width:66px;font-weight:700;text-align:left;padding:6px 0}
+#deskMarkers button[aria-pressed=false]{color:#afb2c6;text-decoration:line-through}
+#deskMarkers input{margin:0;cursor:pointer}
+#deskMarkers input[type=color]{appearance:none;background:none;border:0;width:27px;height:33px;padding:0}
+#deskMarkers input::-webkit-color-swatch{border-radius:5px;border:1px solid #fff4}
+#deskMarkers input[type=range]{min-width:0;width:0;flex:1;accent-color:var(--lavender)}
+#deskSelection{font-weight:700;color:var(--mint);margin-bottom:17px}
+@media(max-width:680px){
+  .deskBody{display:block}
+  .deskStage{max-width:400px;margin:auto}
+  .deskControls{padding:18px}
+  .deskTop{padding:8px 12px}
+  .deskTabs button{font-size:13px}
+}
+@media(max-width:390px){
+  .deskTop span,.deskTabs button{font-size:12px}
+  .deskTop{gap:6px}
+  .deskButtons button{padding:8px}
+}
+@media(max-width:350px){.deskTop span{display:none}}
