@@ -166,7 +166,7 @@ class Reader(reg.Reader):
         return self.cached(series, c) if c == self.anchor else self.load(series, c)
 
 
-def align(groups, cfg, folder, log, parent=None):
+def align(groups, cfg, folder, log, parent=None, *, moving_anchor=None):
     ref = None
     shape = None
     audit = []
@@ -230,10 +230,15 @@ def align(groups, cfg, folder, log, parent=None):
                         "warning",
                         f"{tag} · {name} fit reached its iteration limit. Inspect the profile.",
                     )
-        reader = Reader(group, cfg)
+        # A later panel can move the DNA marker without changing the fixed
+        # reference reader or the channel order of any acquisition.
+        anchor = moving_anchor if parent and moving_anchor is not None else cfg["anchor"]
+        reader = Reader(group, {**cfg, "anchor": anchor})
         log("align", f"{tag} · registering {len(reader.files)} tiles")
-        params = dict(channel=cfg["anchor"], max_shift=cfg["shift"], filter_sigma=1)
+        params = dict(channel=anchor, max_shift=cfg["shift"], filter_sigma=1)
         info = dict(cycle=j + 1, files=list(map(str, reader.files)), profiles=records)
+        if anchor != cfg["anchor"]:
+            info["anchor"] = anchor
         if ref is None:
             a = FastEdge(reader, do_make_thumbnail=len(groups) > 1, **params)
             # Bypass the unbounded ASHLAR cache in favor of our bounded reader.

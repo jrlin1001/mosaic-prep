@@ -136,7 +136,7 @@ def append(
             )
         else:
             opts["device"] = device
-            build(src, stage, opts, log, parent=v)
+            build(src, stage, opts, log, parent=v, moving_anchor=moving_anchor)
         new = VirtualImage(stage)
         if before:
             out = stage / ("Cells-" + key())
@@ -177,7 +177,7 @@ if __name__ == "__main__":
     p.add_argument(
         "--moving-anchor",
         type=int,
-        help="Zero-based matching marker. By default, detect DNA on stitched inputs and use channel 0 on raw tiles.",
+        help="Zero-based matching marker. For raw-to-raw append the reference index is used by default. For a stitched reference, raw tiles default to channel 0.",
     )
     p.add_argument("--overlap", type=float, default=10)
     p.add_argument(

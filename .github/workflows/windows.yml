@@ -32,7 +32,7 @@ jobs:
           OMP_NUM_THREADS: "1"
         run: |
           Set-Location 'D:\test\Mosaic Prep\app'
-          ..\runtime\python.exe -I -X utf8 -c "import sys,os,unittest; sys.path.insert(0,os.getcwd()); unittest.main(module=None,argv=['tests','-v','test_registration_qc','test_orion','test_accelerate','test_local_registration','test_tissue_loss','test_adaptive','test_batch'])"
+          ..\runtime\python.exe -I -X utf8 -c "import sys,os,unittest; sys.path.insert(0,os.getcwd()); unittest.main(module=None,argv=['tests','-v','test_registration_qc','test_orion','test_accelerate','test_local_registration','test_tissue_loss','test_adaptive','test_batch','test_v04'])"
       - name: Exercise adaptive append of Exemplar-002 cycles 9 and 10 including a Cellpose crop
         run: |
           Set-Location 'D:\test\Mosaic Prep'

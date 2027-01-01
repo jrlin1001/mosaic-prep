@@ -51,7 +51,7 @@ def overview(path, parent=None):
     )
 
 
-def build(path, folder, options, log=print, parent=None):
+def build(path, folder, options, log=print, parent=None, *, moving_anchor=None):
     start = time.perf_counter()
     groups = new_groups(path, parent)
     if parent:
@@ -61,6 +61,14 @@ def build(path, folder, options, log=print, parent=None):
         if len(parent.groups[0]["files"]) < 2:
             raise ValueError("Append requires a tiled reference.")
         old = parent.groups[0]
+        if moving_anchor is None:
+            moving_anchor = parent.settings["anchor"]
+        if type(moving_anchor) is not int or any(
+            not 0 <= moving_anchor < len(g["names"]) for g in groups
+        ):
+            raise ValueError(
+                "Select a matching channel present in every incoming cycle."
+            )
         seen = {
             (os.stat(f).st_dev, os.stat(f).st_ino)
             for g in parent.groups
@@ -104,7 +112,12 @@ def build(path, folder, options, log=print, parent=None):
         (
             "anchor",
             0,
-            min(len(g["names"]) for g in groups if g.get("kind") != "stitched") - 1,
+            (
+                len(groups[0]["names"])
+                if parent
+                else min(len(g["names"]) for g in groups)
+            )
+            - 1,
         ),
     ]:
         if (
@@ -157,7 +170,9 @@ def build(path, folder, options, log=print, parent=None):
     if len(groups[0]["files"]) > 1:
         from stitch import align
 
-        shape, audit = align(groups, cfg, folder, emit, parent)
+        shape, audit = align(
+            groups, cfg, folder, emit, parent, moving_anchor=moving_anchor
+        )
     else:
         shape = groups[0]["size"]
         audit = [dict(positions_yx=[[0, 0]])]

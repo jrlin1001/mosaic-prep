@@ -112,6 +112,30 @@ class Tests(unittest.TestCase):
                 v2.meta["alignment"][1]["offset_yx"], [5, -7], atol=0.6
             )
 
+            # Simulate a later panel with the shared DNA stain last.
+            for tile in (base / "2/cycle02").glob("*.tif"):
+                image = tf.imread(tile)
+                tf.imwrite(
+                    tile,
+                    image[[1, 2, 0]],
+                    photometric="minisblack",
+                    metadata={
+                        "axes": "CYX",
+                        "Channel": {"Name": ["CD45", "CD31", "DNA2"]},
+                        "PhysicalSizeX": 0.5,
+                        "PhysicalSizeY": 0.5,
+                    },
+                )
+            from registration_qc import anchors
+
+            with self.assertRaisesRegex(ValueError, "matching channel"):
+                append(v, base / "2", base / "bad", moving_anchor=3)
+            moved = append(v, base / "2", base / "reordered", moving_anchor=2)
+            self.assertEqual(anchors(moved), [0, 4])
+            self.assertEqual(moved.names[4], "DNA2")
+            np.testing.assert_array_equal(img, moved.read(0))
+            np.testing.assert_allclose(moved.positions[1], v2.positions[1], atol=1e-6)
+
 
 if __name__ == "__main__":
     unittest.main()

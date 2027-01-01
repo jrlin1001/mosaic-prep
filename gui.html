@@ -79,7 +79,7 @@ details{margin-top:15px}summary{color:#d0c2ff}
 <p id="appendStats"></p>
 <label for="newNames">New markers in acquisition order · one per line</label>
 <textarea id="newNames" rows="6"></textarea>
-<p id="appendPolicy"></p><div id="extra"><label>Matching channel in each new cycle</label><select id="moving"></select><div class="row"><div class="grow"><label>New tile correction</label><select id="correction"><option value="auto">Use profiles if present</option><option value="fit">Fit BaSiCPy</option><option value="supplied">Require profiles</option><option value="none">None</option></select></div><div id="gridOption"><label>Grid overlap (%)</label><input id="pitch" type="number" value="10" min="1" max="45"></div></div></div>
+<p id="appendPolicy"></p><label for="moving">Matching channel in each new cycle</label><select id="moving"></select><div id="extra"><div class="row"><div class="grow"><label>New tile correction</label><select id="correction"><option value="auto">Use profiles if present</option><option value="fit">Fit BaSiCPy</option><option value="supplied">Require profiles</option><option value="none">None</option></select></div><div id="gridOption"><label>Grid overlap (%)</label><input id="pitch" type="number" value="10" min="1" max="45"></div></div></div>
 <label class="row"><input id="checkAppend" type="checkbox" checked>Adaptive cycling · check registration and tissue retention</label>
 <label class="row"><input id="reuse" type="checkbox" checked>Reuse the latest mask and any existing measurements</label>
 <p>The new project uses the same reference and canvas. The original project is preserved. Inspect the new channels for tissue loss and misalignment.</p>
@@ -179,10 +179,10 @@ async function inspect(demo,path){
  $('newNames').value=source.names.join('\n')
  txt('appendPolicy','Reference channel '+(v.anchor+1)+' · Correction mode '+v.correction)
  show('extra',v.stitched)
- if(v.stitched){
- txt('appendPolicy','Match incoming fields to '+v.names[v.anchor]+' in the original TIFF. Keep one common channel index across cycles.')
+ if(v.stitched)txt('appendPolicy','Match incoming fields to '+v.names[v.anchor]+' in the original TIFF. Keep one common channel index in this group of new cycles.')
  $('moving').replaceChildren(...source.names.slice(0,Math.min(...source.counts)).map((n,i)=>new Option((i+1)+' · '+n,i)))
- show('gridOption',source.grid)}
+ if(!v.stitched)$('moving').value=String(v.anchor)
+ show('gridOption',source.grid)
  $('reuse').checked=!!v.cells;$('reuse').disabled=!v.cells
  return}
  document.querySelector("details").open=false;let s=source;modal('setup','Assembly settings');txt('pathLabel',s.path)
@@ -310,7 +310,7 @@ $('resume').onclick=()=>reviewJob('review',false,true)
 $('native').onclick=()=>reviewJob(reviewing?'review':'ome',true)
 $('write').onclick=()=>reviewJob(reviewing?'review':'export')
 $('append').onclick=()=>pick(false,true)
-$('addCycles').onclick=()=>job('append',{adaptive:$('checkAppend').checked,folder:v.folder,path:source.path,names:$('newNames').value.trim().split('\n').map(n=>n.trim()),reuse:$('reuse').checked,options:v.stitched?{moving_anchor:+$('moving').value,correction:$('correction').value,overlap:+$('pitch').value}:{}})
+$('addCycles').onclick=()=>{if(!$('moving').value)throw Error('Select the repeated marker for the incoming cycles.');return job('append',{adaptive:$('checkAppend').checked,folder:v.folder,path:source.path,names:$('newNames').value.trim().split('\n').map(n=>n.trim()),reuse:$('reuse').checked,options:v.stitched?{moving_anchor:+$('moving').value,correction:$('correction').value,overlap:+$('pitch').value}:{moving_anchor:+$('moving').value}})}
 const pathVal=k=>$(k).value.trim().replace(/^"|"$/g,'')
 let adding=false,baseInfo
 function openStitched(append){
