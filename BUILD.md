@@ -5,7 +5,7 @@ Run from a clean source checkout on a 64-bit Windows machine with Python 3.12. T
 ```powershell
 python -m pip install uv ziglang==0.13.0
 python windows/build.py
-Expand-Archive -LiteralPath dist/Mosaic-Prep-1.2.0-Windows-x64.zip -DestinationPath dist/check
+Expand-Archive -LiteralPath dist/Mosaic-Prep-1.6.0-Windows-x64.zip -DestinationPath dist/check
 Set-Location 'dist/check/Mosaic Prep'
 & '.\Start Mosaic Prep.exe' --check
 .\runtime\python.exe -I -X utf8 -u app\validation\v05\windows_exemplar.py --cellpose
@@ -29,4 +29,15 @@ The [Windows job](.github/workflows/windows.yml) verifies the [example ZIP](http
 
 The original v0.9.0 Windows ZIP predates this runner. Its GUI can process the dataset using the included batch manifest. Use the example's `check_run.py` to check an existing result.
 
-For the next release, retain both `append-demo.json` and `exemplar.json` in the Windows build artifact. The [publisher](.github/workflows/publish.yml) verifies the tested build and checks the [demo metrics](validation/append_demo/verify.jq) against the target version. When updating the application version, keep the demo download pinned to its original release. See [test details and tolerances](validation/append_demo/).
+Retain `append-demo.json` and `exemplar.json` in the Windows build artifact. The [publisher](.github/workflows/publish.yml) verifies the tested build and checks the [demo metrics](validation/append_demo/verify.jq) against the target version. When updating the application version, keep the demo download pinned to its original release. See [test details and tolerances](validation/append_demo/).
+
+## Two-cycle Orion and H&E check
+
+Run these commands from the extracted package directory. Use a clean output folder. The first check generates a synthetic example with known geometric transforms and measures registration and coordinate transfer. The second checks the example digest, extracts that same ZIP and drives **Start Mosaic Prep.exe** through its local interface. It tests both cycles, the linked H&E story, a native crop, the saved transform and exports. The regression simulates approval of the synthetic fit.
+
+```powershell
+.\runtime\python.exe -I -B -X utf8 app\validation\v16\orion_demo.py D:\OrionTest --report D:\orion-demo.json --package D:\Mosaic_Prep_Orion_Demo.zip
+.\runtime\python.exe -I -B -X utf8 app\validation\v16\windows_orion.py D:\Mosaic_Prep_Orion_Demo.zip D:\orion-demo.json
+```
+
+Retain the resulting **orion-demo.json**, example ZIP and SHA-256 file with the Windows build. A synthetic check establishes behavior under the imposed transforms. Real two-cycle Orion scans with independent landmarks still require evaluation.

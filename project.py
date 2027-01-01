@@ -184,7 +184,7 @@ def build(path, folder, options, log=print, parent=None, *, moving_anchor=None):
     if files != stamp(groups):
         raise ValueError("Files changed during registration.")
     meta = dict(
-        version="1.2.0",
+        version="1.6.0",
         shape=shape,
         groups=groups,
         settings=cfg,

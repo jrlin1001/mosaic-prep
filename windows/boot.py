@@ -30,6 +30,7 @@ if __name__ == "__main__":
         import orion, registration_qc, accelerate
         import adaptive, batch, local_registration, tissue_loss
         import background, image_qc, classical, comparison, optional_models
+        import paired, multimodal, modality_io, revisit
         from cellpose import models
 
         for asset in (
@@ -39,6 +40,9 @@ if __name__ == "__main__":
             "batch.js",
             "quality.js",
             "comparison.js",
+            "followup.js",
+            "followup.css",
+            "FOLLOWUP.md",
             "SEGMENTATION.md",
             "OPTIONAL_MODELS.md",
             "UNMICST.md",
@@ -51,6 +55,6 @@ if __name__ == "__main__":
 
         for model in ["nuclei", "cyto3"]:
             assert Path(models.model_path(model)).parent == root / "models"
-        print("Mosaic Prep 1.2.0 · runtime imports OK")
+        print("Mosaic Prep 1.6.0 · runtime imports OK")
     else:
         runpy.run_path(str(app / "app.py"), run_name="__main__")

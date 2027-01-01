@@ -1,0 +1,107 @@
+{
+  "first_to_last": {
+    "reference": "DNA_8",
+    "moving": "DNA_10",
+    "fields": 30,
+    "median_residual_px": 0.07539602317522165,
+    "median_ncc": 0.9421724081039429,
+    "reliable_fields": 30,
+    "flagged_fields": 1,
+    "flags": {
+      "possible signal loss": 1
+    }
+  },
+  "dataset": "Exemplar-002",
+  "cycles": [
+    8,
+    9,
+    10
+  ],
+  "device": "cpu",
+  "shape_yx": [
+    6228,
+    6192
+  ],
+  "segmentation": "watershed, diameter 17 px, cycle 8 DNA",
+  "calibration": "supplied flat and dark fields",
+  "objects": 24451,
+  "mask_sha256": "322c1ab6533dc4959a1077d96edeaa4e19f3acb45be762551203df1edb34146a",
+  "markers": [
+    "DNA_8",
+    "ECAD",
+    "FOXP3",
+    "NCAM",
+    "DNA_9",
+    "CD4",
+    "KERATIN",
+    "CD14",
+    "DNA_10",
+    "IBA1",
+    "CD1B",
+    "CD8A"
+  ],
+  "checks": [
+    {
+      "reference": "DNA_8",
+      "moving": "DNA_9",
+      "fields": 30,
+      "estimated_fields": 0,
+      "median_residual_px": 0.03657697795103583,
+      "median_ncc": 0.9755181670188904,
+      "reliable_fields": 30,
+      "flagged_fields": 0,
+      "flags": {},
+      "tissue_fractions": {
+        "retained": 0.9483565648504596,
+        "candidate": 0.005559437812447021,
+        "uncovered": 0.0,
+        "uncertain": 0.04608399733709338
+      },
+      "cell_counts": {
+        "background": 14,
+        "retained": 23684,
+        "candidate": 81,
+        "uncovered": 0,
+        "uncertain": 672
+      },
+      "coverage_mode": "reference_samples",
+      "reused_channels": 4,
+      "measured_channels": 4
+    },
+    {
+      "reference": "DNA_9",
+      "moving": "DNA_10",
+      "fields": 30,
+      "estimated_fields": 0,
+      "median_residual_px": 0.038191549582004256,
+      "median_ncc": 0.9392972886562347,
+      "reliable_fields": 30,
+      "flagged_fields": 0,
+      "flags": {},
+      "tissue_fractions": {
+        "retained": 0.926613169522352,
+        "candidate": 0.00749623930100792,
+        "uncovered": 0.0,
+        "uncertain": 0.06589059117664016
+      },
+      "cell_counts": {
+        "background": 108,
+        "retained": 23042,
+        "candidate": 66,
+        "uncovered": 0,
+        "uncertain": 1235
+      },
+      "coverage_mode": "all_pixels",
+      "reused_channels": 8,
+      "measured_channels": 4
+    }
+  ],
+  "prior_tables_exact": true,
+  "mask_unchanged": true,
+  "review_blanked_values": 588,
+  "wall_seconds": {
+    "base_08": 35.597,
+    "append_09": 26.101,
+    "append_10": 23.07
+  }
+}

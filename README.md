@@ -1,10 +1,19 @@
-# Mosaic Prep 1.2.0
+# Mosaic Prep 1.6.0
 
 [Interactive tutorial](https://jrlin1001.github.io/mosaic-prep/) · [Windows releases](https://github.com/jrlin1001/mosaic-prep/releases) · [Build and test logs](https://github.com/jrlin1001/mosaic-prep/actions/workflows/windows.yml) · [Mosaic suite](https://jrlin1001.github.io/mosaic/)
 
 Process multiplexed tissue images locally, from raw fields or a prestitched slide to a registered image, cell table, Mosaic story and a Mosaic Data review. A virtual assembly reads just the requested regions. The full stitched OME-TIFF is optional.
 
 [Try the interactive DNA registration example](https://jrlin1001.github.io/mosaic-prep/#qc) · [Check a prestitched Orion slide](https://jrlin1001.github.io/mosaic-prep/#orion)
+
+## Adaptive cycling and histology registration
+
+Version 1.6 brings the adaptive cycling and paired histology workflows together. [Get the standalone Windows app](https://github.com/jrlin1001/mosaic-prep/releases/download/v1.6.0/Mosaic-Prep-1.6.0-Windows-x64.zip) or [download the two-cycle Orion-style example with H&E](https://github.com/jrlin1001/mosaic-prep/releases/download/v1.6.0/Mosaic_Prep_Orion_Demo.zip).
+
+- **Revisit** a pinned region or a field flagged in cycle QC. Detect a new acquisition, match it to a marker in any earlier cycle and retain the original canvas. Carry verified annotation and gate columns into a new Mosaic Data review.
+- **Pair H&E / IHC** with an IF marker. Check an automatic or landmark-based fit, inspect native crops, then open a linked comparison in Mosaic Viewer. Transfer regions between sections or map cell coordinates and labels on the same section.
+
+[Try both workflows](FOLLOWUP.md) · [Exemplar-002 cycles 8–10](validation/v15/) · [Orion and H&E recovery test](validation/v16/)
 
 ## Segmentation comparison in 1.2
 
@@ -16,7 +25,7 @@ Use **Pin crop** to compare two to four segmentation settings on up to six tissu
 
 ## Try a stitched slide and two new cycles
 
-[Download the synthetic example (25.5 MiB)](https://github.com/jrlin1001/mosaic-prep/releases/download/v1.2.0/Mosaic_Prep_Append_Demo.zip) · [Explore all three cycles](https://jrlin1001.github.io/mosaic-prep/#append-demo) · [Test guide and ground truth](validation/append_demo/)
+[Download the synthetic example (25.5 MiB)](https://github.com/jrlin1001/mosaic-prep/releases/download/v1.6.0/Mosaic_Prep_Append_Demo.zip) · [Explore all three cycles](https://jrlin1001.github.io/mosaic-prep/#append-demo) · [Test guide and ground truth](validation/append_demo/)
 
 Extract the ZIP and open **Batch → JSON manifest**. Choose `AppendDemo/batch.json` and an empty output folder outside the example. Click **Start batch**. Prep uses the original slide, mask and cell table, appends 40 raw fields, and exports a 12-channel OME-TIFF and a portable story. No original cycle 1 tiles or model download are needed.
 
@@ -66,7 +75,7 @@ Choose **Runtime → Change runtime type → GPU**, then **Run all**. The notebo
 
 ## Windows x64 standalone
 
-[Download Windows x64 v1.2.0 (CPU)](https://github.com/jrlin1001/mosaic-prep/releases/download/v1.2.0/Mosaic-Prep-1.2.0-Windows-x64.zip) · [SHA-256](https://github.com/jrlin1001/mosaic-prep/releases/download/v1.2.0/Mosaic-Prep-1.2.0-Windows-x64.zip.sha256) · [Windows test results](https://github.com/jrlin1001/mosaic-prep/releases/download/v1.2.0/exemplar.json) · [Exemplar-002 and synthetic validation](validation/v12/)
+[Download Windows x64 v1.6.0 (CPU)](https://github.com/jrlin1001/mosaic-prep/releases/download/v1.6.0/Mosaic-Prep-1.6.0-Windows-x64.zip) · [SHA-256](https://github.com/jrlin1001/mosaic-prep/releases/download/v1.6.0/Mosaic-Prep-1.6.0-Windows-x64.zip.sha256) · [Windows test results](https://github.com/jrlin1001/mosaic-prep/releases/download/v1.6.0/exemplar.json) · [Synthetic Orion test](https://github.com/jrlin1001/mosaic-prep/releases/download/v1.6.0/orion-demo.json) · [Three-cycle append test](https://github.com/jrlin1001/mosaic-prep/releases/download/v1.6.0/append-demo.json)
 
 Check the downloaded ZIP against the published SHA-256. Extract the entire folder to a short writable path and double-click **Start Mosaic Prep.exe**. Keep the console open. The unsigned CPU package includes Python, Java, both Cellpose models and the Mosaic Data review interface. The GitHub-generated source archives require the installation steps below.
 
@@ -142,7 +151,7 @@ The reducer uses NumPy grouped sums and a global count per label. Each spatial b
 
 Open the parent project, then choose **Append cycles**. Select either a folder of new cycles or the same sample folder with the original files first and new cycles at the end. If the parent was built using supplied profiles, include matching new flat and dark fields. Keep the old markers.csv intact when working in a separate new folder. To extend the original sample folder directly, add the corresponding marker rows to its CSV. Check the names and ensure the same DNA index, pixel calibration, field dimensions, stage convention and correction policy are appropriate.
 
-**Create extended project** creates a sibling run and leaves the original untouched. The reference canvas and all original positions stay fixed. New cycles use the saved reference geometry and ASHLAR's layer alignment. With reuse enabled, the new project gets a copy of the latest mask. If the parent has a table, the program checks the mask, prior marker order and CSV integrity, then computes only the new columns. If the parent only has a mask, select **Quantify the current mask** afterwards. To rerun segmentation on a new stain, disable reuse. IDs are stable only when the original mask is reused.
+**Create extended project** creates a sibling run and leaves the original untouched. The reference canvas and all original positions stay fixed. By default, new cycles use the saved reference geometry and ASHLAR's layer alignment. To match fields directly to another cycle or place a cropped grid, [choose a registration marker or origin](FOLLOWUP.md). With reuse enabled, the new project gets a copy of the latest mask. If the parent has a table, the program checks the mask, prior marker order and CSV integrity, then computes only the new columns. If the parent only has a mask, select **Quantify the current mask** afterwards. To rerun segmentation on a new stain, disable reuse. IDs are stable only when the original mask is reused.
 
 Raw-tile projects need their original source files. To start instead from a previously stitched slide, use Open stitched / Orion. A portable story cannot serve as a quantitative reference. A v0.2 tiled project lacking the saved affine model must reproduce its original reference positions before append can continue. The reference frame clips new tissue outside its bounds. Inspect each added cycle for image shifts, missing tissue and deformation before using inherited masks. Quantitative measurements include uncovered pixels as zero. The separate adaptive review table uses blanks for candidate loss and uncovered labels.
 

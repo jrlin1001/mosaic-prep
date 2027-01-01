@@ -181,7 +181,7 @@ dialog button{position:absolute;right:10px;top:9px;background:#141424;border:1px
 #cycleText{font-size:14px;margin:0}
 
 /* Optional exercises keep the ten numbered steps intact. */
-aside ol .aside-demo a:before{counter-increment:none;content:"↳"}
+aside ol .aside-demo a:before{counter-increment:none;content:"";width:9px;height:7px;border-left:1px solid currentColor;border-bottom:1px solid currentColor;margin:0 3px 4px 2px;flex:none}
 .colabHead{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;background:var(--wash);border-radius:14px;padding:clamp(16px,2vw,24px);margin-bottom:18px}
 .colabHead h2{font-size:clamp(23px,2.2vw,30px);margin:6px 0 0}
 .colabHead .button{color:white;background:#211f39;gap:10px}
@@ -236,4 +236,60 @@ aside ol .aside-demo a:before{counter-increment:none;content:"↳"}
  #appendReadout div+div{margin:0}
  #appendReadout dd{font-size:14px}
  .appendLayers label{flex-direction:column;gap:6px}
+}
+
+/* Synthetic Orion comparison and the native-coordinate revisit exercise. */
+@media(min-width:941px) and (max-width:1020px){.links a[href="#review"]{display:none}.brand{white-space:nowrap}}
+@media(min-width:1071px) and (max-width:1190px){header nav{gap:32px}.links{gap:24px}.repo{padding-left:18px}}
+#pair .actions{gap:8px 12px;margin-top:20px}
+#pair .primary{background:var(--violet);color:white}
+#pair .primary:hover{background:#473596}
+#pair .button:not(.primary){color:var(--violet);padding-inline:8px}
+#pair h3{margin:24px 0 12px;letter-spacing:-.035em;color:var(--ink)}
+.pairLab,.pinLab{background:#18182b;color:#f0efff;border-radius:15px;overflow:hidden}
+.pairLab strong,.pinLab strong{color:white}
+.pairLab .lab-head{flex-wrap:wrap;gap:8px}
+.pairStage{--line-x:50%;position:relative;aspect-ratio:4/3;overflow:hidden;background:#11111c}
+.pairPlane,.pairBar,#wipe{position:absolute;inset:0}
+.pairPlane img{width:100%;height:100%;position:absolute;inset:0}
+.pairStage.zoomed img{transform:scale(2)}
+#pairedIF{clip-path:inset(0 calc(100% - var(--line-x)) 0 0)}
+.pairBar{width:2px;left:var(--line-x);background:white;box-shadow:0 0 5px #15102a99}
+.pairBar span{position:absolute;top:50%;left:50%;display:grid;place-items:center;transform:translate(-50%,-50%);border:2px solid white;color:white;border-radius:50%;width:40px;height:40px;background:#241d40cc;font:700 23px/1 Inter,sans-serif;box-shadow:0 2px 12px #17123755}
+#wipe{width:100%;height:100%;appearance:none;margin:0;background:transparent;cursor:ew-resize;touch-action:pan-y;opacity:0}
+#wipe::-webkit-slider-thumb{appearance:none;width:2px;height:800px}
+#wipe::-moz-range-thumb{width:2px;height:800px}
+.pairStage:focus-within{outline:3px solid var(--lavender);outline-offset:-3px}
+.pairFoot{font-size:13px;font-weight:700;display:flex;align-items:center;gap:12px 24px;flex-wrap:wrap;padding:11px 18px}
+.pairFoot span{display:flex;align-items:center;gap:7px}
+.pairFoot span:before{content:"";width:10px;height:10px;border-radius:50%;background:#62e6cb}
+.pairFoot span+span:before{background:#f9a3c9}
+.pairFoot button,.pinPanel button{border:1px solid #5a5873;font-size:13px;font-weight:700;border-radius:7px;padding:6px 10px;display:flex;align-items:center;justify-content:center;gap:8px}
+.pairFoot button{margin-left:auto}
+.pairFoot button:hover,.pinPanel button:hover{background:#302c47}
+.pairFoot button[aria-pressed=true]{color:var(--mint);border-color:#72e5cb}
+.pinLab{display:grid;grid-template-columns:minmax(0,1fr) 208px;align-items:center;gap:20px;padding:15px}
+#pinView{position:relative;cursor:crosshair;display:block;border-radius:9px;overflow:hidden}
+#pinView img{width:100%}
+#pinBox{position:absolute;border:2px solid var(--mint);box-shadow:0 0 0 200vw #11122577;pointer-events:none}
+#pinBox:before,#pinBox:after{content:"";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:12px;height:2px;background:var(--mint)}
+#pinBox:after{width:2px;height:12px}
+.pinPanel{display:grid;gap:8px;padding:0 5px;font-size:13px}
+.pinPanel strong,.pinPanel dd{font-size:16px;font-weight:700}
+.pinPanel label,.pinPanel dt{font-weight:400;color:#c4c0d6}
+.pinPanel select{border-radius:6px;padding:7px 9px;cursor:pointer;background:#28263c;color:#fff;border:1px solid #5a5873;font:inherit}
+.pinPanel dl{border-block:1px solid #43415a;padding:10px 0;display:grid;gap:7px;margin:6px 0;font-variant-numeric:tabular-nums}
+.pinPanel dd{color:var(--mint)}
+@media(max-width:740px){
+ .pinLab{display:block;padding:10px}.pinPanel{margin-top:14px;grid-template-columns:1fr auto;align-items:center}
+ .pinPanel dl{grid-template-columns:1fr 1fr;grid-column:1/-1}.pinPanel strong,.pinPanel dd{font-size:14px}.pinPanel button{grid-column:1/-1}.pinPanel label{display:none}
+}
+@media(max-width:520px){
+ .pairLab .lab-head{padding:10px 12px;font-size:13px}.pairFoot{padding:9px 12px;gap:8px 12px;font-size:12px}
+ .pairFoot button{padding:4px 8px;font-size:12px}.pairFoot button svg{display:none}
+ .pairBar span{width:32px;height:32px;font-size:20px}
+}
+@media(max-width:410px){
+ .pairLab .lab-head,.pairFoot{justify-content:space-between}.pairFoot button,.pairLab .mode{width:100%}
+ .pairLab .mode button{flex:1}.pinPanel dd{font-size:13px}
 }

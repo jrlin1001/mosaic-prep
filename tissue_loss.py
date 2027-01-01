@@ -103,6 +103,22 @@ def _rms(a):
     return np.sqrt(np.maximum(cv2.blur(a * a, (WINDOW, WINDOW)), 0))
 
 
+def _partial(v, ch):
+    """Detect cropped or incomplete acquisitions even without an explicit seed."""
+    j = v.channels[ch][0]
+    if v.meta["alignment"][j].get("origin_yx") is not None:
+        return True
+    g = v.groups[j]
+    canvas = np.array([v.h, v.w])
+    if g.get("kind") == "stitched":
+        return bool(np.any(g["size"] < canvas))
+    if g.get("rc") and np.prod(np.ptp(g["rc"], axis=0) + 1) > len(g["rc"]):
+        return True
+    # A full nominal grid can differ slightly after subpixel tile refinement.
+    extent = np.ptp(v.positions[j], axis=0) + g["size"]
+    return bool(np.any(extent + STEP < canvas))
+
+
 def _calibrate(v, ch):
     """Independent gain and noise estimates using at most 100 stratified patches."""
     size = 224
@@ -116,8 +132,19 @@ def _calibrate(v, ch):
 
     patches = []
     noises = []
-    for y in locations(v.h):
-        for x in locations(v.w):
+    # Sample small incoming crops within their acquisition footprint. Full-canvas
+    # stratification could miss a valid ROI completely on a whole slide.
+    j = v.channels[ch][0]
+    top, left, bottom, right = 0, 0, v.h, v.w
+    if _partial(v, ch) and not v.local_warps[j]:
+        top, left = np.maximum(0, np.floor(v.positions[j].min(axis=0))).astype(int)
+        bottom, right = np.minimum(
+            [v.h, v.w], np.ceil(v.positions[j].max(axis=0) + v.groups[j]["size"])
+        ).astype(int)
+    for yy in locations(bottom - top):
+        y = max(0, min(top + yy, v.h - size))
+        for xx in locations(right - left):
+            x = max(0, min(left + xx, v.w - size))
             rect = (x, y, min(v.w, size), min(v.h, size))
             valid = _interior(_coverage(v, ch, rect))
             if not valid.any():
@@ -235,7 +262,7 @@ def _summarize(grid, stage, v):
     return dict(zip(STATES, total.tolist())), rows
 
 
-def _cells(labels, grid, stage, v):
+def _cells(labels, grid, stage, v, strict_channel=None):
     mask = tf.memmap(labels, mode="r")
     try:
         if mask.shape != (v.h, v.w) or mask.dtype.kind != "u":
@@ -254,6 +281,12 @@ def _cells(labels, grid, stage, v):
                 (np.arange(y, y + h) // STEP)[:, None],
                 (np.arange(x, x + w) // STEP)[None, :],
             ]
+            if strict_channel is not None:
+                # Geometry is computed at native resolution, independently of
+                # marker intensity and the sampling stride of the loss map.
+                covered = _coverage(v, strict_channel, (x, y, w, h))
+                codes[~covered] = UNCOVERED
+                codes[covered & (codes == UNCOVERED)] = UNCERTAIN
             labels_in_block = a[positive].astype(np.int64)
             ids, frequencies = np.unique(
                 labels_in_block * len(STATES) + codes[positive], return_counts=True
@@ -280,7 +313,9 @@ def _cells(labels, grid, stage, v):
             bg, keep, loss, absent, unsure = values / values.sum()
             if bg == 1:
                 status = "background"
-            elif absent >= THRESHOLDS["uncovered_cell_fraction"]:
+            elif (strict_channel is not None and absent > 0) or absent >= THRESHOLDS[
+                "uncovered_cell_fraction"
+            ]:
                 status = "uncovered"
             elif loss >= THRESHOLDS["candidate_cell_fraction"]:
                 status = "candidate"
@@ -314,7 +349,8 @@ def detect(v, reference, moving, output, labels=None, log=print):
     target.parent.mkdir(exist_ok=True, parents=True)
     stage = Path(tempfile.mkdtemp(dir=target.parent, prefix="." + target.name + "-"))
     try:
-        log("loss", "Calibrating repeated DNA channels")
+        strict = _partial(v, moving) or v.channels[reference][0] != 0
+        log("loss", "Calibrating repeated structural markers")
         cal = [_calibrate(v, ch) for ch in (reference, moving)]
         warnings = []
         if not cal[0]["usable"]:
@@ -333,7 +369,7 @@ def detect(v, reference, moving, output, labels=None, log=print):
         try:
             total = math.ceil(v.h / BLOCK) * math.ceil(v.w / BLOCK)
             for i, rect in enumerate(_blocks(v.w, v.h), 1):
-                log("loss", f"Comparing DNA regions {i}/{total}")
+                log("loss", f"Comparing marker regions {i}/{total}")
                 x, y, _, _ = rect
                 block = _classify(v, reference, moving, rect, cal)
                 row, col = y // STEP, x // STEP
@@ -342,7 +378,13 @@ def detect(v, reference, moving, output, labels=None, log=print):
             cells = {}
             if labels:
                 log("loss", "Mapping tissue support to the label mask")
-                cells = _cells(labels, grid, stage, v)
+                cells = _cells(
+                    labels, grid, stage, v, strict_channel=moving if strict else None
+                )
+                if strict and cells.get("uncovered"):
+                    warnings.append(
+                        f"{v.names[moving]} · cells with any pixels outside the acquisition are flagged as uncovered."
+                    )
             grid.flush()
         finally:
             grid._mmap.close()
@@ -354,10 +396,11 @@ def detect(v, reference, moving, output, labels=None, log=print):
             )
         elif fractions["uncertain"] > 0.5:
             warnings.append(
-                "Over half of reference support is uncertain. Check registration and DNA signal."
+                "Over half of reference support is uncertain. Check registration and marker signal."
             )
         data = dict(
-            version="1.2.0",
+            version="1.6.0",
+            coverage_mode="all_pixels" if strict else "reference_samples",
             reference=reference,
             moving=moving,
             reference_name=v.names[reference],
@@ -371,7 +414,13 @@ def detect(v, reference, moving, output, labels=None, log=print):
             cell_counts=cells,
             reference_samples=tissue,
             calibration=cal,
-            thresholds=THRESHOLDS,
+            thresholds={
+                **THRESHOLDS,
+                "uncovered_cell_fraction": 0.0,
+                "uncovered_comparison": "greater_than",
+            }
+            if strict
+            else THRESHOLDS,
             warnings=warnings,
             region_count=num_regions,
             map="loss.npy",

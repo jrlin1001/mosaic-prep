@@ -17,3 +17,6 @@ dist/
 /exemplar-001/
 Revision-*/
 .venv-cuda/
+.story-cache/
+Pair-*/
+Revisit-*/

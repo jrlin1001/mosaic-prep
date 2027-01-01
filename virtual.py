@@ -12,6 +12,16 @@ from pixels import plane, profile
 from source import stamp
 
 
+@lru_cache(maxsize=3)
+def _blend_weights(th, tw):
+    """Feather each grid using its own tile dimensions."""
+
+    def edge(n):
+        return np.minimum(np.arange(n) + 1, n - np.arange(n)).astype("float32")
+
+    return np.minimum(np.minimum(edge(th)[:, None], edge(tw)), 64.0)
+
+
 class VirtualImage:
     def __init__(self, folder, device=None):
         self.folder = Path(folder)
@@ -47,8 +57,10 @@ class VirtualImage:
             raise ValueError("Cannot warp the reference acquisition.")
         self.verify()
         self.stitched = self.groups[0].get("kind") == "stitched"
-        th, tw = next(
-            (g["size"] for g in self.groups if g.get("kind") != "stitched"), (1, 1)
+        th, tw = max(
+            (g["size"] for g in self.groups if g.get("kind") != "stitched"),
+            key=math.prod,
+            default=(1, 1),
         )
         self.cache = lru_cache(maxsize=max(1, min(64, 192 * 1024**2 // (4 * th * tw))))(
             self._tile
@@ -56,10 +68,6 @@ class VirtualImage:
         # Keep flat/dark pairs for concurrently rendered channels, capped by bytes.
         capacity = max(1, min(8, (128 << 20) // (8 * th * tw)))
         self.fields = lru_cache(maxsize=capacity)(self._fields)
-        edge = lambda n: np.minimum(np.arange(n) + 1, n - np.arange(n)).astype(
-            "float32"
-        )
-        self.weights = np.minimum(np.minimum(edge(th)[:, None], edge(tw)), 64.0)
         self.background = {}
         if "background" in self.settings:
             from background import normalize
@@ -139,6 +147,7 @@ class VirtualImage:
 
             return region(self.groups[j], c, x, y, w, h, origin_yx=self.positions[j][0])
         th, tw = self.groups[j]["size"]
+        weights = _blend_weights(th, tw)
         pos = self.positions[j]
         at = np.floor(pos).astype(int)
         keep = np.flatnonzero(
@@ -156,8 +165,8 @@ class VirtualImage:
             out = np.s_[t - y : d - y, l - x : r - x]
             src = np.s_[t - a : d - a, l - b : r - b]
             tile = self.cache(j, c, i, corrected)
-            total[out] += tile[src] * self.weights[src]
-            weight[out] += self.weights[src]
+            total[out] += tile[src] * weights[src]
+            weight[out] += weights[src]
         np.divide(total, weight, where=weight > 0, out=total)
         return np.rint(total).clip(0, self.maxval).astype(self.dtype)
 

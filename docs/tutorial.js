@@ -259,3 +259,66 @@ async function appendExample() {
   trackSection();
 }
 appendExample().catch(() => {byId('appendExample').hidden = true;});
+
+// The two H&E views are the original and the registered output of the synthetic
+// Orion exercise. The reference IF image is Prep's three-channel rendering.
+function pairComparison() {
+  const stage = byId('pairStage'), wipe = byId('wipe'), zoom = byId('pairZoom');
+  const modes = all('[data-fit]');
+  function split() {
+    stage.style.setProperty('--line-x', wipe.value + '%');
+    wipe.setAttribute('aria-valuetext', wipe.value + '% fluorescence, ' + (100 - wipe.value) + '% H&E');
+  }
+  wipe.addEventListener('input', split);
+  modes.forEach(button => button.addEventListener('click', () => {
+    const aligned = button.dataset.fit === 'aligned';
+    modes.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+    byId('pairedHE').hidden = !aligned;
+  }));
+  zoom.addEventListener('click', () => {
+    zoom.setAttribute('aria-pressed', String(stage.classList.toggle('zoomed')));
+  });
+  split();
+  byId('pairExample').hidden = false;
+}
+
+// Match the desktop app's clipping and image-relative center coordinates.
+// Display-sized crops are scaled to the 1,536 × 1,248 px synthetic reference.
+function revisitExample() {
+  const view = byId('pinView'), box = byId('pinBox'), size = byId('pinSize');
+  const width = 1536, height = 1248;
+  let cx, cy;
+  function position(x, y) {
+    const side = Number(size.value);
+    const left = Math.max(0, Math.min(width - side, Math.floor(x) - side / 2));
+    const top = Math.max(0, Math.min(height - side, Math.floor(y) - side / 2));
+    cx = left + side / 2;
+    cy = top + side / 2;
+    box.style.left = 100 * left / width + '%';
+    box.style.top = 100 * top / height + '%';
+    box.style.width = 100 * side / width + '%';
+    box.style.height = 100 * side / height + '%';
+    byId('pinOrigin').textContent = left + ', ' + top + ' px';
+    byId('pinCenter').textContent = cx / 2 + ', ' + cy / 2 + ' µm';
+  }
+  function reset() { position(896, 612); }
+  view.addEventListener('click', e => {
+    if (!e.detail) return reset();
+    const b = view.getBoundingClientRect();
+    position((e.clientX - b.left) * width / b.width, (e.clientY - b.top) * height / b.height);
+  });
+  view.addEventListener('keydown', e => {
+    const d = {ArrowLeft:[-1,0], ArrowRight:[1,0], ArrowUp:[0,-1], ArrowDown:[0,1]}[e.key];
+    if (!d) return;
+    e.preventDefault();
+    const step = e.shiftKey ? 1 : 16;
+    position(cx + step * d[0], cy + step * d[1]);
+  });
+  size.addEventListener('change', () => position(cx, cy));
+  byId('pinReset').addEventListener('click', reset);
+  reset();
+  byId('pinExample').hidden = false;
+}
+pairComparison();
+revisitExample();
+trackSection();

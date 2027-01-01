@@ -28,6 +28,8 @@ jobs:
         env:
           APPEND_DEMO_REPORT: append-demo.json
         run: python -m unittest -v test_append_demo
+      - name: Check partial cycles, review transfer, paired registration and interactive story packaging
+        run: python -m unittest -v test_adaptive15 test_revisit test_multimodal test_modality_io test_story16 test_paired
       - name: Verify the regression report format and metrics
         run: |
           version=$(python -c 'import batch; print(batch.VERSION)')

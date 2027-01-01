@@ -85,6 +85,7 @@ def _check_pair(v, ref, mov, path, labels, log):
         median_shift=quality["median_shift"],
         fractions=loss["fractions"],
         reference_samples=loss["reference_samples"],
+        coverage_mode=loss["coverage_mode"],
         cell_counts=loss["cell_counts"],
         warnings=loss["warnings"],
         mask_sha256=loss["labels_sha256"],
@@ -121,7 +122,7 @@ def _report(root, summary):
         f = r["fractions"]
         tag = f"cycle-{r['cycle']:03d}"
         shift = "n/a" if r["median_shift"] is None else f"{r['median_shift']:.3f}"
-        rows.append(f"""<tr><th>{r["cycle"]} · {html.escape(r["marker"])}</th><td>{shift}</td>
+        rows.append(f"""<tr><th>{r["cycle"]} · {html.escape(r["marker"])}</th><td>{r["reference_cycle"]} · {html.escape(r["reference_marker"])}</td><td>{shift}</td>
 <td><a href="{tag}/registration.csv">{r["flagged"]} / {r["fields"]}</a></td>
 <td>{f["candidate"]:.2%}</td><td>{f["uncovered"]:.2%}</td><td>{f["uncertain"]:.2%}</td>
 <td><a href="{tag}/tissue/regions.csv">Regions</a>{' · <a href="' + tag + '/tissue/cells.csv">Cells</a>' if r["cell_counts"] else ""}</td></tr>""")
@@ -137,8 +138,9 @@ def _report(root, summary):
         f"""<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Adaptive cycling · Mosaic Prep</title>
 <style>body{{font:16px/1.55 system-ui;color:#212536;margin:auto;max-width:1050px;padding:5vh 5vw}}h1{{letter-spacing:-1px}}main{{overflow:auto}}table{{border-collapse:collapse;width:100%;font-size:14px}}th,td{{padding:14px 10px;text-align:right;border-bottom:1px solid #ddd}}th:first-child{{text-align:left}}thead{{background:#f2f0ff}}a,small{{color:#5542b4}}small{{font-weight:650;letter-spacing:1px}}li{{color:#924020}}</style>
 <small>MOSAIC PREP &nbsp; / &nbsp; ADAPTIVE CYCLING</small><h1>Cycle review</h1>
+<p>Fixed canvas · {summary["canvas_shape_yx"][1]} × {summary["canvas_shape_yx"][0]} px · original coordinates</p>
 <p>{summary["reused_channels"]} channels retained · {summary["measured_channels"]} measured · {len(rows)} cycles assessed</p>
-<main><table><thead><tr><th>Moving marker</th><th>Median shift (px)</th><th>Flagged fields</th><th>Possible loss</th><th>Uncovered</th><th>Uncertain</th><th>Details</th></tr></thead><tbody>{"".join(rows)}</tbody></table></main>
+<main><table><thead><tr><th>Moving marker</th><th>Reference marker</th><th>Median shift (px)</th><th>Flagged fields</th><th>Possible loss</th><th>Uncovered</th><th>Uncertain</th><th>Details</th></tr></thead><tbody>{"".join(rows)}</tbody></table></main>
 <p>Fractions use reference-supported image samples. Missing coverage, staining changes and misalignment can resemble tissue loss. Inspect the repeated markers before excluding cells.</p><ul>{warning}</ul>
 {table}<p><a href="review_fields.csv">Fields for review</a> · <a href="summary.json">Run metadata</a></p></html>""",
         encoding="utf8",
@@ -180,6 +182,11 @@ def _assess(old, v, new_pairs, log):
                 f"Cycle {j + 1} · checking {v.names[mov]} against {v.names[ref]}",
             )
             r = _check_pair(v, ref, mov, dst, labels, log)
+        r.update(
+            reference_marker=v.names[ref],
+            reference_cycle=v.channels[ref][0] + 1,
+            origin_yx=v.meta["alignment"][j].get("origin_yx"),
+        )
         res.append(r)
     with (root / "review_fields.csv").open("x", encoding="utf8", newline="") as f:
         out = csv.writer(f)
@@ -240,10 +247,11 @@ def _assess(old, v, new_pairs, log):
         review = "cells_review.csv"
         out.to_csv(root / review, index=False)
     doc = dict(
-        version="1.2.0",
+        version="1.6.0",
         project_sha256=sha(v.folder / "project.json"),
         analysis_sha256=sha(v.folder / "analysis.json") if analysis else None,
         cycles=res,
+        canvas_shape_yx=[v.h, v.w],
         reused_channels=measures.get("reused_channels", 0),
         measured_channels=measures.get("measured_channels", 0),
         mask_sha256=mask_hash,
@@ -304,7 +312,7 @@ def refresh(v, dest, log=print):
     def operation(stage):
         stage.mkdir(parents=True)
         meta = _read(v.folder / "project.json")
-        meta["version"] = "1.2.0"
+        meta["version"] = "1.6.0"
         meta["settings"]["device"] = v.settings.get("device", "cpu")
         meta["adaptive_refresh"] = {
             "parent": str(v.folder.resolve()),
@@ -334,13 +342,17 @@ def refresh(v, dest, log=print):
 
 
 def extend(v, src, dest, log=print, **options):
-    """Add later acquisitions and compare their repeated anchor to the first acquisition."""
+    """Add later acquisitions and compare each repeated marker on the original canvas."""
 
     def operation(stage):
         new = append(v, src, stage, log=log, **options)
         anchors = qc.anchors(new)
         return new, {
-            j: (anchors[0], anchors[j]) for j in range(len(v.groups), len(new.groups))
+            j: (
+                new.meta["alignment"][j].get("reference_channel", anchors[0]),
+                anchors[j],
+            )
+            for j in range(len(v.groups), len(new.groups))
         }
 
     return _revision(v, dest, operation, log)
@@ -399,6 +411,17 @@ if __name__ == "__main__":
     p.add_argument("destination")
     p.add_argument("--stitched-input", action="store_true")
     p.add_argument("--moving-anchor", type=int)
+    p.add_argument(
+        "--reference-channel",
+        type=int,
+        help="Existing global reference marker, starting at zero",
+    )
+    p.add_argument(
+        "--origin-yx",
+        type=float,
+        nargs=2,
+        help="Approximate top-left Y X in native canvas pixels, refined by registration",
+    )
     p.add_argument("--series", type=int)
     p.add_argument("--offset-yx", type=float, nargs=2)
     p.add_argument("--device", choices=["cpu", "cuda"])

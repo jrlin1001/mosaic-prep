@@ -312,7 +312,7 @@ def revise(v, dest, reference, moving, points, radius, log=print):
     if json.loads(parent.read_text(encoding="utf8")) != v.meta:
         raise ValueError("The parent project changed. Reopen the project.")
     meta = copy.deepcopy(v.meta)
-    meta["version"] = "1.2.0"
+    meta["version"] = "1.6.0"
     meta["settings"]["device"] = v.settings.get("device", "cpu")
     meta["alignment"][j].setdefault("local_warps", []).append(data)
     meta.setdefault("registration_edits", []).append(
