@@ -1,0 +1,43 @@
+name: Batch24 and Quick50 regression
+on:
+  pull_request:
+  push:
+    branches: [main, batch-manager-v1.9]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: validation/append_demo/requirements.txt
+      - name: Install CPU dependencies
+        run: |
+          python -m pip install -r validation/append_demo/requirements.txt psutil
+          # Translation of prestitched Orion acquisitions uses the PyTorch CPU kernel.
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu 'torch==2.7.1+cpu'
+      - name: Verify and extract the two published fixtures
+        run: python -I examples/batch/prepare.py "$RUNNER_TEMP/fixtures"
+      - name: Test both full queues and replay all 294 stages
+        run: |
+          python -I -u validation/batch_datasets/run.py "$RUNNER_TEMP/fixtures" "$RUNNER_TEMP/jobs" --report batch-datasets.json
+          python -I "$RUNNER_TEMP/fixtures/Batch24/check_results.py" "$RUNNER_TEMP/jobs/Batch24"
+          version=$(python -c 'import batch; print(batch.VERSION)')
+          jq -e --arg version "$version" --arg platform Linux -f validation/batch_datasets/verify.jq batch-datasets.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Batch-Datasets-Linux
+          path: batch-datasets.json
+          if-no-files-found: error

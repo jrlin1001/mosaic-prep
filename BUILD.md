@@ -5,7 +5,7 @@ Run from a clean source checkout on a 64-bit Windows machine with Python 3.12. T
 ```powershell
 python -m pip install uv ziglang==0.13.0
 python windows/build.py
-Expand-Archive -LiteralPath dist/Mosaic-Prep-1.8.0-Windows-x64.zip -DestinationPath dist/check
+Expand-Archive -LiteralPath dist/Mosaic-Prep-1.9.0-Windows-x64.zip -DestinationPath dist/check
 Set-Location 'dist/check/Mosaic Prep'
 & '.\Start Mosaic Prep.exe' --check
 .\runtime\python.exe -I -X utf8 -u app\validation\v05\windows_exemplar.py --cellpose
@@ -41,3 +41,11 @@ Run these commands from the extracted package directory. Use a clean output fold
 ```
 
 Retain the resulting **orion-demo.json**, example ZIP and SHA-256 file with the Windows build. A synthetic check establishes behavior under the imposed transforms. Real two-cycle Orion scans with independent landmarks still require evaluation.
+
+## Batch Manager regression
+
+The [v1.9 batch checks](validation/v19/README.md) run the four-slide synthetic Orion cohort through the extracted Windows launcher, including a pilot, pause, resume and cohort QC exports.
+
+The [dataset regression](validation/batch_datasets/) runs the [Batch24 and Quick50 examples](BATCH_MANAGER.md#run-a-downloadable-example) against the extracted application. Verify both ZIPs against their published checksums and extract them to a common directory containing `Batch24` and `Mosaic_Quick50`. Use a separate, fresh directory for results.
+
+Keep `batch-manager.json`, `orion-cohort.json` and `batch-datasets.json` with the Windows archive. Check the recorded results against the known image counts, label measurements, imposed transforms, QC targets and stage reuse. The [release reports](https://github.com/jrlin1001/mosaic-prep/releases/tag/v1.9.0) document the Windows checks.

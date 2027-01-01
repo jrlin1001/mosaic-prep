@@ -64,10 +64,12 @@ def write_tiff(path, data, names):
     )
 
 
-def generate(folder):
+def generate(
+    folder, *, seed=SEED, cycle_xy=(13, -9), he_angle=7, he_xy=(8, -5), he_scale=1
+):
     """Use the same synthetic tissue for two independent IF renderings and a stain proxy."""
     folder.mkdir()
-    rng = np.random.default_rng(SEED)
+    rng = np.random.default_rng(seed)
     yy, xx = np.mgrid[:H, :W].astype(np.float32)
     edge = (
         ((xx - 508) / 433) ** 2
@@ -135,7 +137,7 @@ def generate(folder):
     second = expose([0, 4, 5, 6])
     second[0] = (second[0] * 0.83).astype(np.uint16)
     # Known cycle 2 motion. Only the fixture truth uses the inverse.
-    shift = np.array([[1.0, 0, 13], [0, 1, -9]])
+    shift = np.array([[1.0, 0, cycle_xy[0]], [0, 1, cycle_xy[1]]])
     second = np.stack([cv2.warpAffine(a, shift, (W, H)) for a in second])
     eosin = (
         0.5 * bg
@@ -149,8 +151,8 @@ def generate(folder):
         0.34,
     ]
     color = np.uint8(np.clip(249 * np.exp(-od) + rng.normal(0, 1.4, (H, W, 3)), 0, 255))
-    he = cv2.getRotationMatrix2D(((W - 1) / 2, (H - 1) / 2), 7, 1)
-    he[:, 2] += [8, -5]
+    he = cv2.getRotationMatrix2D(((W - 1) / 2, (H - 1) / 2), he_angle, he_scale)
+    he[:, 2] += he_xy
     companion = cv2.warpAffine(color, he, (W, H), borderValue=(249, 249, 249))
     write_tiff(folder / "cycle1.ome.tif", first, NAMES[:4])
     write_tiff(folder / "cycle2.ome.tif", second, NAMES[4:])
@@ -196,7 +198,7 @@ def generate(folder):
     )
     truth = dict(
         synthetic=True,
-        seed=SEED,
+        seed=seed,
         objects=count,
         channels=NAMES,
         pixel_um=PIXEL,
@@ -215,7 +217,7 @@ GUIDE = """# Synthetic two-cycle Orion-style IF and H&E
 This entirely simulated same-section example contains no patient data. Both IF images are
 four-channel prestitched OME-TIFFs. All three images are 1,024 × 768 pixels at 0.325 µm/px.
 
-1. In Mosaic Prep 1.8, open **Batch** and select **batch.json**. Use a new output folder outside this example.
+1. In Mosaic Prep 1.9, select **Batch → JSON manifest** and open **batch.json**. Use a new output folder outside this example.
 2. Open the project at **OrionDemo/append-001/project** in the batch output. Check DNA_1 and DNA_2 with **Review → Registration QC**. Registration should shift cycle 2 left 13 px and down 9 px.
 3. Select **Assemble → Pair H&E / IHC**, use DNA_1, choose **HE.ome.tif** and select the same section. Inspect the images and run automatic affine registration.
 4. Check the overlay at native scale. A 7° rotation with a translation of +8, −5 px was applied to produce H&E. Inspect **truth.json** for the precise coordinate maps.
@@ -344,7 +346,7 @@ def check(folder, destination):
         platform=platform.system(),
         version=VERSION,
         synthetic=True,
-        seed=SEED,
+        seed=truth["seed"],
         cycles=2,
         channels=len(NAMES),
         objects=len(ids),

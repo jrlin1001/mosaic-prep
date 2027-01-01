@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "dataset": "MCMICRO Exemplar-002",
+  "device": "cpu",
+  "method": "SciPy region means on the saved segmentation and Prep virtual image",
+  "objects": 25874,
+  "areas_exact": true,
+  "story_channel_order_matches": true,
+  "channels": 40,
+  "means_checked": 1034960,
+  "max_absolute_error": 0.0
+}

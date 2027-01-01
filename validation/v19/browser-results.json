@@ -1,0 +1,18 @@
+{
+  "executable": "app.py",
+  "version": "1.9.0-dev",
+  "passed": true,
+  "slides": 4,
+  "peak_parallel": 2,
+  "stages": 24,
+  "reused": 4,
+  "pilot": "Orion-02",
+  "thumbnails": 8,
+  "layouts": [
+    390,
+    1024,
+    1366
+  ],
+  "browser": "133.0.6943.141",
+  "exemplar_reopened": true
+}

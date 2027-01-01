@@ -33,19 +33,5 @@
 #qPlace[aria-pressed=true] {background:#614893;color:white}
 #qLocal {padding-bottom:4px}
 #cycleReport {padding:6px 10px;color:var(--mint);font-size:12px}
-#batchDialog {width:min(885px,96vw);padding:24px 28px}
-#batchDialog fieldset {margin:0 0 14px;padding:0;border:none;min-width:0}
-#batchDialog details {margin-top:18px;border-top:1px solid var(--edge)}
-#batchDialog summary {font-size:14px;color:#c5b5ff;padding:14px 0}
-#batchDialog .bSlide {padding:14px 14px 8px;margin-bottom:12px;border-radius:12px;background:#131620;border:1px solid #36394c}
-.bSlide .bId {width:135px}.bAcquisition .anchor {width:65px}.bAcquisition .kind {width:142px}
-.bAcquisition .path {min-width:128px}.bAcquisition {margin:10px 0 2px}
-#batchDialog .extra {color:var(--accent);padding:6px 0}
-#bProgress,#bResults,#bError {overflow-wrap:anywhere;font-size:13px}
-#bResults small {display:block;margin:4px 0}
-#bProgress {color:var(--mint)}
-#bError,#bResults .error {color:#ff92a9}
-.bResult {border-top:1px solid var(--edge);margin-top:10px;padding-top:12px}
-.bResult progress {width:110px;accent-color:var(--mint)}
 @media(max-width:1250px){header{gap:6px;padding:0 12px}header button{font-size:12px;padding:7px 8px}header .wide{display:none}}
 @media(max-width:1050px){header{height:auto;min-height:68px;flex-wrap:wrap;padding:7px 10px}header button{padding:6px}body{overflow:auto}}

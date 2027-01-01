@@ -220,6 +220,7 @@ def start(task, d):
                     output,
                     log=report,
                     stop=batch_pause.is_set,
+                    schedule=d.get("schedule"),
                 )
                 with lock:
                     state["batch"] = result
@@ -546,6 +547,13 @@ def api(task, d):
         from pairview import preview as pair_preview
 
         return pair_preview(v, d)
+    if task in (
+        "batchInputs", "batchSheet", "batchTemplates", "batchCapacity",
+        "batchCards", "batchPlan", "batchReport",
+    ):
+        from batch_manager import request
+
+        return request(task, d)
     if task == "batchpause":
         with lock:
             if state.get("task") != "batchrun" or not state["running"]:
@@ -814,6 +822,7 @@ class Handler(BaseHTTPRequestHandler):
             prefix + "qc.js",
             prefix + "qc.css",
             prefix + "batch.js",
+            prefix + "batch.css",
             prefix + "quality.js",
             prefix + "comparison.js",
             prefix + "followup.js",
@@ -873,8 +882,12 @@ class Handler(BaseHTTPRequestHandler):
             )
         except Exception as e:
             data = json.dumps({"failure": str(e) or type(e).__name__})
-        self.headers_for("application/json", len(data))
-        self.wfile.write(data.encode("ascii"))
+        try:
+            self.headers_for("application/json", len(data))
+            self.wfile.write(data.encode("ascii"))
+        except (BrokenPipeError, ConnectionResetError):
+            # Reloading the monitor can close an outstanding status request.
+            return
 
 
 if __name__ == "__main__":

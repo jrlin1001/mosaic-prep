@@ -1,0 +1,9 @@
+﻿id,kind,path,cycle,anchor,he,he_channel,section,mode,mask,mask_kind,table,pixel,correction
+Orion-01,stitched,Orion-01/cycle1.ome.tif,1,0,Orion-01/HE.ome.tif,0,same,affine,Orion-01/labels.tif,nuclei,,,
+Orion-01,stitched,Orion-01/cycle2.ome.tif,2,0
+Orion-02,stitched,Orion-02/cycle1.ome.tif,1,0,Orion-02/HE.ome.tif,0,same,affine,Orion-02/labels.tif,nuclei,,,
+Orion-02,stitched,Orion-02/cycle2.ome.tif,2,0
+Orion-03,stitched,Orion-03/cycle1.ome.tif,1,0,Orion-03/HE.ome.tif,0,same,affine,Orion-03/labels.tif,nuclei,,,
+Orion-03,stitched,Orion-03/cycle2.ome.tif,2,0
+Orion-04,stitched,Orion-04/cycle1.ome.tif,1,0,Orion-04/HE.ome.tif,0,same,affine,Orion-04/labels.tif,nuclei,,,
+Orion-04,stitched,Orion-04/cycle2.ome.tif,2,0

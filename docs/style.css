@@ -344,3 +344,25 @@ aside ol .aside-demo a:before{counter-increment:none;content:"";width:9px;height
   .deskButtons button{padding:8px}
 }
 @media(max-width:350px){.deskTop span{display:none}}
+
+/* Batch Manager examples */
+#batch h3{margin:26px 0 12px;color:var(--ink);letter-spacing:-.035em;font-size:20px;line-height:1.3}
+.batchExamples{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:22px 0 30px}
+.batchExamples>div{display:flex;flex-direction:column;align-items:flex-start;border:1px solid #ded8f9;border-radius:14px;padding:20px;background:#f7f5ff}
+#batch .batchExamples h3{margin:0 0 6px;font-size:23px}
+.batchExamples p{font-size:15px;line-height:1.55;margin-bottom:18px}
+.batchExamples .button{margin-top:auto;background:var(--violet);color:#fff;padding-inline:16px}
+.batchExamples .button:hover{background:#473596}
+.batchExamples>div+div{background:#f1fbf7;border-color:#cce9e1}
+.batchExamples>div+div .button{background:#196457}
+.batchExamples>div+div .button:hover{background:#104b40}
+.batchExamples>div+div a:not(.button){color:#176050}
+.batchExamples>div>div{display:flex;align-items:center;flex-wrap:wrap;gap:6px 16px;margin-top:12px;font-size:14px}
+.batchFlags{margin:8px 0 15px}
+.batchFlags td{text-align:left;font-weight:400}
+.batchFlags thead th{font-weight:700;color:var(--ink)}
+@media(max-width:665px){.batchExamples{grid-template-columns:1fr}.batchExamples>div{padding:16px}}
+@media(min-width:941px){header .brand,header .links a,header .repo{white-space:nowrap}}
+@media(min-width:941px) and (max-width:1070px){header nav{gap:20px}.links{gap:15px}.repo{padding-left:12px}}
+@media(min-width:1071px) and (max-width:1190px){header nav{gap:26px}.links{gap:19px}}
+@media(min-width:1191px) and (max-width:1300px){header nav{gap:33px}.links{gap:25px}}

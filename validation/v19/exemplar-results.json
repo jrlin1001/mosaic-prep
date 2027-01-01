@@ -1,0 +1,27 @@
+{
+  "version": "1.9.0-dev",
+  "dataset": "MCMICRO Exemplar-002",
+  "inputs_verified": 31,
+  "cycles": 10,
+  "reference_fields": 30,
+  "channels": 40,
+  "model": "watershed",
+  "objects": 25874,
+  "grid_windows": 4,
+  "flagged_channels": 3,
+  "warnings": [
+    "2 separate tile groups. Inspect seams and the reference channel.",
+    "3 channels flagged"
+  ],
+  "story_bytes": 22268393,
+  "seconds": {
+    "assemble": 67.595,
+    "segment": 20.724,
+    "quant": 72.636,
+    "image_qc": 18.605,
+    "story": 57.12
+  },
+  "stages_reused": 5,
+  "table_unchanged": true,
+  "passed": true
+}

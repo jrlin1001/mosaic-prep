@@ -79,7 +79,7 @@ def check(browser, url, projects, snaps, sample=None):
 
     p.goto(url)
     p.wait_for_selector("#importPath")
-    assert "v1.8.0" in p.text_content("header")
+    assert "v1.9.0" in p.text_content("header")
     snap("import")
     results = {}
     for name, folder in projects.items():
@@ -332,7 +332,7 @@ if __name__ == "__main__":
             assert url.startswith("http://127.0.0.1")
             results = check(browser, url, projects, args.snaps, args.sample)
             results.update(
-                version="1.8.0",
+                version="1.9.0",
                 platform=platform.system(),
                 browser=browser.version,
                 executable="Start Mosaic Prep.exe" if args.standalone else "app.py",

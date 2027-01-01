@@ -1,14 +1,16 @@
-Mosaic Prep 1.8.0 | Windows x64 CPU edition
+Mosaic Prep 1.9.0 | Windows x64 CPU edition
 
 1. Extract the entire ZIP to a short local path, for example C:\Mosaic.
 2. Double-click Start Mosaic Prep.exe. Keep its console open while using the local browser interface. Close it with Ctrl+C.
-3. Choose Try synthetic demo, check an input path or browse to a slide. See app/WORKSPACE.md for the new controls. See app/README.md for the complete reference and https://jrlin1001.github.io/mosaic-prep/ for the tutorial.
+3. Choose Try synthetic demo, check an input path or browse to a slide. See app/WORKSPACE.md for the slide controls. See app/README.md for the complete reference and https://jrlin1001.github.io/mosaic-prep/ for the tutorial.
 
 4. Use Assemble > Background and Review > Image QC to review calibrated intensities. See app/QUALITY.md. Select Measure > Pin crop and Cell analysis to compare segmentation settings. See app/SEGMENTATION.md. The included Cellpose and watershed options can run offline. Mesmer and UnMICST require separate installations.
 
 5. To add new acquisitions, open app/ADAPTIVE.md. See app/LOCAL.md for landmark corrections, app/LOSS.md for interpretation and app/BATCH.md for saved queues. The paired Orion template is in app/validation/v09/orion-pair.json. Copy it beside the images before editing the paths.
 
-6. Use Batch with OrionDemo/batch.json from the separate synthetic Orion ZIP. See app/FOLLOWUP.md for reimaging, partial acquisitions and pairing IF with H&E or IHC.
+6. Choose Batch > JSON manifest for a synthetic cohort. Download Batch24 or Quick50 from https://jrlin1001.github.io/mosaic-prep/#batch and extract it separately. Open Batch24/Inputs/pilot4.json for four fields, Batch24/Inputs/batch.json for 24 fields or Mosaic_Quick50/batch.json for 50 small images. Keep the slide settings from JSON, choose an empty output folder outside the dataset and select Check inputs > Start batch.
+
+7. See app/BATCH_MANAGER.md for Excel import, templates, checkpoint recovery and cohort QC. Inspect automatic H&E fits before transfer. See app/FOLLOWUP.md for reimaging, partial acquisitions and histology pairing.
 
 This portable research build is unsigned. Verify the SHA-256 against the release. No separate Python, Java, Cellpose or Mosaic Data installation is required. Both model files are included. Choose CPU. Use a current 64-bit Windows PC with a modern browser. Use trusted local projects only and protect the local session URL.
 

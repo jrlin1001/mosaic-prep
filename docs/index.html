@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Mosaic Prep · Multiplex image tutorial</title>
-  <meta name="description" content="Use Mosaic Prep 1.8 to assemble multiplex images, review alignment across cycles and pair fluorescence with H&amp;E. Try a synthetic two-cycle Orion slide and the Exemplar-002 tutorial.">
+  <meta name="description" content="Use Mosaic Prep 1.9 to assemble and review multiplex images. Practice batch processing, H&amp;E registration, QC and recovery with the Batch24 and Quick50 datasets.">
   <link rel="icon" href="assets/mosaic.svg">
   <link rel="stylesheet" href="style.css">
   <script src="tutorial.js" defer></script>
@@ -22,7 +22,7 @@
   <a class="skip" href="#start">Skip to walkthrough</a>
   <header>
     <nav class="wrap" aria-label="Main navigation">
-      <a class="brand" href="#top"><img src="assets/mosaic.svg" alt="" width="34" height="34">Mosaic Prep <span>v1.8</span></a>
+      <a class="brand" href="#top"><img src="assets/mosaic.svg" alt="" width="34" height="34">Mosaic Prep <span>v1.9</span></a>
 
       <div class="links">
         <a href="#start">Start</a>
@@ -31,6 +31,7 @@
         <a href="#qc">QC</a>
         <a href="#cells">Measure</a>
         <a href="#append">Append</a>
+        <a href="#batch">Batch</a>
         <a href="#review">Data</a>
         <a href="#windows-test">Results</a>
         <label class="jump">All steps ↓<select aria-label="Jump to a tutorial section"><option value="">All steps</option></select></label>
@@ -42,14 +43,14 @@
     <div class="hero">
       <div class="wrap">
         <div class="intro">
-          <p class="eyebrow">v1.8.0 · Local processing for Windows and Python</p>
+          <p class="eyebrow">v1.9.0 · Local processing for Windows and Python</p>
           <h1>From image tiles <span>to single cells</span></h1>
-          <p class="lede">Start with raw fields or a stitched slide. Check alignment across cycles, measure cells and compare fluorescence with H&amp;E in one local workspace.</p>
+          <p class="lede">Start with raw tiles or stitched images. Align cycles, measure cells and compare fluorescence with H&amp;E. Run the same workflow across a cohort with Batch Manager.</p>
           <div class="actions">
             <a href="#start" class="button primary">Start tutorial <svg aria-hidden="true" class="down"><use href="#right"/></svg></a>
-            <a class="button secondary" data-windows href="https://github.com/jrlin1001/mosaic-prep/releases/download/v1.8.0/Mosaic-Prep-1.8.0-Windows-x64.zip"><svg aria-hidden="true"><use href="#download"/></svg><span>Windows v1.8 ZIP</span></a>
+            <a class="button secondary" data-windows href="https://github.com/jrlin1001/mosaic-prep/releases/download/v1.9.0/Mosaic-Prep-1.9.0-Windows-x64.zip"><svg aria-hidden="true"><use href="#download"/></svg><span>Windows v1.9 ZIP</span></a>
           </div>
-          <a class="watch" href="#workspace">Explore the new slide workspace <svg aria-hidden="true"><use href="#right"/></svg></a>
+          <a class="watch" href="#batch">Try Batch Manager with synthetic data <svg aria-hidden="true"><use href="#right"/></svg></a>
         </div>
         <div class="practice">
           <div id="lab" hidden>
@@ -91,7 +92,7 @@
             <li><a href="#append">Add cycles to a TIFF</a></li>
             <li><a href="#adaptive">Check tissue and correct</a></li>
             <li class="aside-demo"><a href="#revisit">Plan a partial scan</a></li>
-            <li><a href="#batch">Resume a batch</a></li>
+            <li><a href="#batch">Run Batch Manager</a></li>
             <li><a href="#review">Open Mosaic Data</a></li>
             <li><a href="#export">Save and share</a></li>
           </ol>
@@ -107,12 +108,12 @@
         <section id="start">
           <p class="eyebrow">01 · Getting started</p>
           <h2>Run a small test on your computer</h2>
-          <p>Try the built-in test below to check your installation. For prestitched slides, jump to the <a href="#pair">Orion and H&amp;E example</a>. To add raw tiles to an existing image, use the <a href="#append-demo">three-cycle demo</a>.</p>
+          <p>Try the built-in test below to check your installation. To process multiple slides, start with <a href="#batch">Batch24 or Quick50</a>. For prestitched slides, jump to the <a href="#pair">Orion and H&amp;E example</a>. To add raw tiles to an existing image, use the <a href="#append-demo">three-cycle demo</a>.</p>
           <div class="setup">
-            <strong>Windows x64 · CPU v1.8.0</strong>
-            <p id="install">Check the unsigned ZIP against its <a href="https://github.com/jrlin1001/mosaic-prep/releases/download/v1.8.0/Mosaic-Prep-1.8.0-Windows-x64.zip.sha256">SHA-256 checksum</a> and extract the entire archive to a short, writable path such as <code>C:\Mosaic</code>. The CPU build includes Python, Java and both Cellpose models. Keep its contents together and double-click <code>Start Mosaic Prep.exe</code>. You can also <a href="https://github.com/jrlin1001/mosaic-prep#readme">run from source</a> with Python 3.12.</p>
-            <a data-windows class="download" href="https://github.com/jrlin1001/mosaic-prep/releases/download/v1.8.0/Mosaic-Prep-1.8.0-Windows-x64.zip"><svg aria-hidden="true"><use href="#download"/></svg><span>Download Windows ZIP</span></a>
-            <p class="deskChecks"><a href="#windows-test">Windows checks</a> · JSON reports for <a href="https://github.com/jrlin1001/mosaic-prep/releases/download/v1.8.0/exemplar.json">Exemplar-002</a>, <a href="https://github.com/jrlin1001/mosaic-prep/releases/download/v1.8.0/orion-demo.json">Orion + H&amp;E</a> and the <a href="https://github.com/jrlin1001/mosaic-prep/releases/download/v1.8.0/workspace.json">workspace</a></p>
+            <strong>Windows x64 · CPU v1.9.0</strong>
+            <p id="install">Check the unsigned ZIP against its <a href="https://github.com/jrlin1001/mosaic-prep/releases/download/v1.9.0/Mosaic-Prep-1.9.0-Windows-x64.zip.sha256">SHA-256 checksum</a> and extract the entire archive to a short, writable path such as <code>C:\Mosaic</code>. The CPU build includes Python, Java and both Cellpose models. Keep its contents together and double-click <code>Start Mosaic Prep.exe</code>. You can also <a href="https://github.com/jrlin1001/mosaic-prep#readme">run from source</a> with Python 3.12.</p>
+            <a data-windows class="download" href="https://github.com/jrlin1001/mosaic-prep/releases/download/v1.9.0/Mosaic-Prep-1.9.0-Windows-x64.zip"><svg aria-hidden="true"><use href="#download"/></svg><span>Download Windows ZIP</span></a>
+            <p class="deskChecks"><a href="#windows-test">Windows checks</a> · JSON reports for <a href="https://github.com/jrlin1001/mosaic-prep/releases/download/v1.9.0/exemplar.json">Exemplar-002</a>, <a href="https://github.com/jrlin1001/mosaic-prep/releases/download/v1.9.0/orion-demo.json">Orion + H&amp;E</a>, the <a href="https://github.com/jrlin1001/mosaic-prep/releases/download/v1.9.0/workspace.json">workspace</a> and <a href="https://github.com/jrlin1001/mosaic-prep/releases/download/v1.9.0/batch-datasets.json">batch datasets</a></p>
           </div>
           <ol>
             <li>Keep the launcher open. Prep runs on your computer and opens a local browser tab.</li>
@@ -123,7 +124,7 @@
           <a class="next" href="#workspace">Explore the slide workspace <svg aria-hidden="true"><use href="#right"/></svg></a>
         </section>
         <section id="workspace">
-          <p class="eyebrow">Interactive tour · New in v1.8</p>
+          <p class="eyebrow">Interactive tour · Slide workspace</p>
           <h2>Follow one field from markers to measurements</h2>
           <p>Try the four panels on this crop from the <a href="#pair">synthetic Orion slide</a>. Change the marker colors, inspect a deliberately shifted control and check the nuclear outlines. You can practice here without installing Prep.</p>
           <figure>
@@ -194,7 +195,7 @@
             <li>Enter a note and choose <strong>Revisit</strong>, <strong>Accept</strong> or <strong>Set pending</strong> to save it. Check <strong>Review history</strong> for earlier decisions. Automated flags and quantitative measurements remain unchanged.</li>
             <li>In <strong>Measure</strong>, pin a few fields before running cell analysis. In <strong>Share</strong>, check which group is selected. An IF story uses that group even while you are comparing DNA channels. For a linked H&amp;E story, <a href="#pair">use the pairing dialog</a>.</li>
           </ol>
-          <p>For a private backup, include the hidden <code>.prep-*.json</code> files with the project and retain the source images. Review history is specific to the assembly and analysis. A new analysis starts a separate record. See the <a href="https://github.com/jrlin1001/mosaic-prep/blob/v1.8.0/WORKSPACE.md">workspace guide</a>.</p>
+          <p>For a private backup, include the hidden <code>.prep-*.json</code> files with the project and retain the source images. Review history is specific to the assembly and analysis. A new analysis starts a separate record. See the <a href="https://github.com/jrlin1001/mosaic-prep/blob/v1.9.0/WORKSPACE.md">workspace guide</a>.</p>
           <a class="next" href="#append-demo">Try the three-cycle append demo <svg aria-hidden="true"><use href="#right"/></svg></a>
         </section>
         <section id="append-demo">
@@ -202,7 +203,7 @@
           <h2>Add two cycles to a stitched slide</h2>
           <p>Start with a four-channel OME-TIFF, a nuclear mask and a cell table. Add two rounds of raw tiles without the original cycle 1 fields. In cycle 3, we removed all four signals from a 224 × 224 pixel square.</p>
           <div class="actions">
-            <a class="button primary" href="https://github.com/jrlin1001/mosaic-prep/releases/download/v1.8.0/Mosaic_Prep_Append_Demo.zip"><svg aria-hidden="true"><use href="#download"/></svg>Download demo ZIP · 25.5 MiB</a>
+            <a class="button primary" href="https://github.com/jrlin1001/mosaic-prep/releases/download/v1.9.0/Mosaic_Prep_Append_Demo.zip"><svg aria-hidden="true"><use href="#download"/></svg>Download demo ZIP · 25.5 MiB</a>
             <a class="button" href="https://github.com/jrlin1001/mosaic-prep/tree/main/validation/append_demo">Demo guide <svg aria-hidden="true"><use href="#external"/></svg></a>
             <a class="button" href="#colab">Test on a Colab GPU <svg aria-hidden="true" class="down"><use href="#right"/></svg></a>
           </div>
@@ -246,7 +247,7 @@
             <p>In the final project, <code>adaptive/cells_review.csv</code> has 336 blank values across the four cycle 3 markers for the 84 candidates. The analysis table <code>cells.csv</code> retains the measurements. The largest tile placement errors were 0.0015 px for cycle 2 and 0.0221 px for cycle 3.</p>
             <p>From the extracted <code>AppendDemo</code> folder, run the included checker with Python 3.10 or later. Replace the quoted path with your batch output folder.</p>
             <pre><code>python check_run.py "PATH_TO_RESULTS"</code></pre>
-            <p>Compare the ZIP against its <a href="https://github.com/jrlin1001/mosaic-prep/releases/download/v1.8.0/Mosaic_Prep_Append_Demo.zip.sha256">SHA-256 checksum</a> or see the <a href="https://github.com/jrlin1001/mosaic-prep/actions/workflows/append-demo.yml">automated regression results</a>.</p>
+            <p>Compare the ZIP against its <a href="https://github.com/jrlin1001/mosaic-prep/releases/download/v1.9.0/Mosaic_Prep_Append_Demo.zip.sha256">SHA-256 checksum</a> or see the <a href="https://github.com/jrlin1001/mosaic-prep/actions/workflows/append-demo.yml">automated regression results</a>.</p>
           </details>
         </section>
         <section id="colab">
@@ -319,8 +320,8 @@ sample/markers.csv</code></pre>
           <h2>Pair fluorescence with H&amp;E</h2>
           <p>These images show the same synthetic section. The second fluorescence acquisition is shifted. The H&amp;E image is also rotated by 7°. Start by matching the two fluorescence cycles, then align hematoxylin-stained nuclei to the DNA channel.</p>
           <div class="actions">
-            <a class="button primary" href="https://github.com/jrlin1001/mosaic-prep/releases/download/v1.8.0/Mosaic_Prep_Orion_Demo.zip"><svg aria-hidden="true"><use href="#download"/></svg>Download Orion demo</a>
-            <a class="button" href="https://github.com/jrlin1001/mosaic-prep/releases/download/v1.8.0/Mosaic_Prep_Orion_Demo.zip.sha256">SHA-256 checksum</a>
+            <a class="button primary" href="https://github.com/jrlin1001/mosaic-prep/releases/download/v1.9.0/Mosaic_Prep_Orion_Demo.zip"><svg aria-hidden="true"><use href="#download"/></svg>Download Orion demo</a>
+            <a class="button" href="https://github.com/jrlin1001/mosaic-prep/releases/download/v1.9.0/Mosaic_Prep_Orion_Demo.zip.sha256">SHA-256 checksum</a>
             <a class="button" href="#windows-test">Validation results <svg aria-hidden="true" class="down"><use href="#right"/></svg></a>
           </div>
           <figure id="pairExample" hidden>
@@ -528,18 +529,77 @@ sample/markers.csv</code></pre>
           </details>
         </section>
         <section id="batch">
-          <p class="eyebrow">08 · Resumable batches</p>
-          <h2>Pick up at the last completed stage</h2>
+          <p class="eyebrow">08 · Batch Manager · New in v1.9</p>
+          <h2>Run a cohort and find the fields to review</h2>
+          <p>Start with four fields to check how the software handles missing signal, banding and clipping. Then run all 24 fields. To test how Prep resumes an interrupted run, try <a href="#quick50">Quick50</a>. Both examples use synthetic images.</p>
+          <div class="batchExamples">
+            <div>
+              <h3>Batch24</h3>
+              <p>12 specimens, two fields each. Every field has two IF cycles, a nuclear mask and a paired H&amp;E image.</p>
+              <a class="button primary" href="https://github.com/jrlin1001/mosaic-prep/releases/download/v1.9.0/Mosaic_Prep_v1.9_Batch24.zip"><svg aria-hidden="true"><use href="#download"/></svg>Batch24 ZIP · 46.5 MB</a>
+              <div><a href="./batch24.html">Preview all 24 fields</a><a aria-label="Batch24 SHA-256 checksum" href="https://github.com/jrlin1001/mosaic-prep/releases/download/v1.9.0/Mosaic_Prep_v1.9_Batch24.zip.sha256">SHA-256</a></div>
+            </div>
+            <div>
+              <h3>Quick50</h3>
+              <p>50 small OME-TIFFs. DAPI and CD45 swap channel order between slides. Five images have clipped CD45 signal.</p>
+              <a class="button primary" href="https://github.com/jrlin1001/mosaic-prep/releases/download/v1.9.0/Mosaic_Prep_v1.9_Quick50.zip"><svg aria-hidden="true"><use href="#download"/></svg>Quick50 ZIP · 4.4 MB</a>
+              <div><a href="#quick50">Run the queue test</a><a aria-label="Quick50 SHA-256 checksum" href="https://github.com/jrlin1001/mosaic-prep/releases/download/v1.9.0/Mosaic_Prep_v1.9_Quick50.zip.sha256">SHA-256</a></div>
+            </div>
+          </div>
+          <h3 id="batch24">Try the four-field pilot</h3>
           <ol>
-            <li>Choose <strong>Batch</strong> at import or <strong>Assemble → Batch processing</strong> from a slide. Choose an empty local output folder outside the inputs. Give each slide a distinct ID, select a project, raw tiles or a stitched image, and confirm the DNA channel. The first channel in the batch editor is 0. Set the DNA index for each acquisition when the panel order changes.</li>
-            <li>Use <strong>+ Later acquisition</strong> for another cycle on the same section. Use <strong>+ Add slide</strong> for another specimen. Select the outputs and click <strong>Start batch</strong>.</li>
-            <li>Click <strong>Pause after stage</strong> and wait for the paused status before closing. After a restart, choose the same output folder, check the saved run and select <strong>Resume</strong>. If an interrupted stage was unfinished, Prep reruns that stage.</li>
-            <li>Open each completed project and check the cycle report. Fix any failed inputs before retrying. Changes to saved input content or settings require a fresh output folder.</li>
+            <li>Extract the whole Batch24 ZIP. In Prep, select <strong>Batch</strong> on the import page or <strong>Assemble → Batch processing</strong> from an open slide.</li>
+            <li>Choose <strong>JSON manifest</strong>. Browse to <code>Batch24/Inputs/pilot4.json</code>, click <strong>Load plan</strong> and keep <strong>Use slide settings from JSON</strong>. Confirm four rows. Each row represents one field with two IF acquisitions.</li>
+            <li>Choose a new, empty output folder outside the example. Select <strong>Check inputs → Start batch</strong>. Keep Prep running and follow the stages in <strong>Run monitor</strong>.</li>
+            <li>Open <strong>Cohort QC</strong> and select <strong>QC warnings</strong>. Find S02-B (PanCK clipping), S06-B (missing CD20) and S10-B (Ki67 banding). Switch back to <strong>All slides</strong> to compare these fields with the control, S01-A.</li>
           </ol>
+          <figure>
+            <a class="shot" href="assets/batch24-pilot.png"><img src="assets/batch24-pilot.png" width="1198" height="701" loading="lazy" alt="Batch24 pilot in Cohort QC. Three of four fields have channel flags. S02-B has 496 objects and an H&amp;E fit awaiting review."><svg aria-hidden="true"><use href="#zoom"/></svg></a>
+            <figcaption>All four fields finished processing. The selected field S02-B has one flagged channel. Scroll down in its details to see <strong>PanCK · Clipping</strong>. Use <strong>Open project</strong> to inspect the <a href="#pair">H&amp;E fit</a> at several sites before accepting it for export.</figcaption>
+          </figure>
+          <h3>Run all 24 fields</h3>
+          <p>Choose <strong>Back to setup</strong>, load <code>Batch24/Inputs/batch.json</code> and use a fresh output folder. Keep the JSON settings and start the run. Each specimen has two independent fields, A and B. Prep counts each field as a separate slide.</p>
+          <p class="check"><svg aria-hidden="true"><use href="#check"/></svg><span><strong>Expected result</strong> &nbsp;144 completed stages, 9,992 nuclear labels, 79,936 marker means and 24 H&amp;E fits awaiting review.</span></p>
+          <p>Download the <strong>QC table</strong> or <strong>HTML report</strong>. Both include the full cohort even when a filter is active. Compare the table with <code>Expected/reference_qc.csv</code>. Check identifiers and tissue thumbnails before sharing a report from your own study.</p>
+          <details>
+            <summary>Which six problems should I find?</summary>
+            <table class="batchFlags">
+              <caption>Deliberate changes to individual channels in Batch24</caption>
+              <thead><tr><th scope="col">Fields</th><th scope="col">Channel</th><th scope="col">Expected flag</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">S02-B, S08-B</th><td>PanCK</td><td>Clipping</td></tr>
+                <tr><th scope="row">S04-B, S10-B</th><td>Ki67</td><td>Banding</td></tr>
+                <tr><th scope="row">S06-B, S12-B</th><td>CD20</td><td>Mostly zero</td></tr>
+              </tbody>
+            </table>
+            <p>Missing CD20 may also trigger <strong>Narrow range</strong>. Differences in the simulated distribution of cells can trigger <strong>Uneven signal</strong>. Review the sampled regions before discarding any data.</p>
+            <p>To check the completed full run, open a terminal in the extracted <code>Batch24</code> folder with Python 3.9 or later. Replace the quoted path with your output folder. Add <code>--pilot</code> for the four-field run.</p>
+            <pre><code>python check_results.py "PATH_TO_RESULTS"</code></pre>
+            <p>The checker compares cell IDs and marker means against the expected CSVs. It also checks the required QC flags, saved H&amp;E fit records and IF stories. The example supplies the masks, so it tests label preservation and measurement. It cannot establish segmentation accuracy on real tissue.</p>
+          </details>
+          <h3 id="quick50">Pause and resume with Quick50</h3>
+          <ol>
+            <li>Extract the Quick50 ZIP, open <strong>Batch → JSON manifest</strong> and load <code>Mosaic_Quick50/batch.json</code>. Keep the JSON settings and choose a fresh output folder. <strong>Check inputs</strong> should find 50 slides.</li>
+            <li>Click <strong>Start batch</strong>, then <strong>Pause after stage</strong>. Wait for active stages to finish before closing Prep. After restarting, open <strong>Batch</strong>, select the same output folder and choose <strong>Open saved run → Resume</strong>. Keep the original inputs and output folder in place.</li>
+            <li>In <strong>Cohort QC</strong>, export the table and compare it with <code>expected_qc.csv</code>. Look for <strong>CD45 · Clipping</strong> in Case-010, 020, 030, 040 and 050. You may see additional DAPI warnings.</li>
+          </ol>
+          <p class="check"><svg aria-hidden="true"><use href="#check"/></svg><span><strong>Expected result</strong> &nbsp;50 imports, 50 image QC reports and 50 stories. The automated test reruns the unchanged queue to verify that Prep reuses all 150 stages.</span></p>
+          <details>
+            <summary>Use a folder, Excel or CSV instead of JSON</summary>
+            <p>Choose <strong>Folder → Discover</strong> on <code>Batch24/Inputs</code> or <code>Mosaic_Quick50/inputs</code>. Alternatively select <strong>Excel / CSV</strong> and import <code>samples.xlsx</code> or <code>samples.csv</code>. The sheets are in <code>Batch24/Inputs</code> and <code>Mosaic_Quick50</code>. Keep the sheet in its original location so relative paths work.</p>
+            <p><strong>Batch24</strong> lists two acquisition rows per field. Choose <strong>Existing masks + QC + story</strong>. For <strong>Quick50</strong>, use <strong>Image QC + story</strong>. Set <strong>Windows per axis</strong> to 2, <strong>Width in pixels</strong> to 64 and <strong>Mosaic story</strong> to 2× downsampled. Skip cell analysis and OME-TIFF export.</p>
+            <p>For your own study, confirm the DNA channel and section identity for each input. The first channel is 0. Use <strong>+ Later acquisition</strong> for another cycle on one section and <strong>+ Add slide</strong> for a different field or specimen. See the <a href="https://github.com/jrlin1001/mosaic-prep/blob/main/BATCH_INPUTS.md">sample sheet columns and naming examples</a>.</p>
+          </details>
+          <details>
+            <summary>Test a template and choose how many slides run together</summary>
+            <p>Choose a processing template, select one representative slide and click <strong>Test one slide</strong>. Prep writes the trial to a separate folder. Use <strong>Back to setup → Save as…</strong> to keep common settings for another run. <strong>Start batch</strong> processes every slide, including the test slide.</p>
+            <p><strong>Automatic</strong> scheduling uses CPU and available memory. Increase the RAM estimate for large fields or models. Windows standalone runs on CPU. A CUDA-enabled installation runs at most one GPU slide at a time per queue. These small synthetic fields cannot predict whole-slide throughput.</p>
+            <p>If a file is temporarily unavailable, restore it and resume. Other slides can finish while one fails. Use a new output folder if you change the inputs or scientific settings. See <a href="https://github.com/jrlin1001/mosaic-prep/blob/main/BATCH_SCHEDULING.md">scheduling and recovery</a> or the <a href="https://github.com/jrlin1001/mosaic-prep/blob/main/BATCH.md">JSON manifest guide</a>.</p>
+          </details>
           <details><summary>What happened in the ten-cycle test?</summary>
             <p>We opened a measured eight-cycle project, added cycle 9, then stopped. A fresh process verified both checkpoints, added cycle 10 and wrote the story. All 1,727,000 marker means agreed with the one-pass result. Another launch skipped all four stages. Segmentation stayed fixed throughout.</p>
-            <p>Use a <a href="https://github.com/jrlin1001/mosaic-prep/blob/main/BATCH.md">JSON manifest</a> for individual settings, different slide formats or a repeatable queue.</p>
           </details>
+          <a class="next" href="#windows-test">See the Windows regression checks <svg aria-hidden="true"><use href="#right"/></svg></a>
         </section>
         <section id="review">
           <p class="eyebrow">09 · Linked review</p>
@@ -570,20 +630,31 @@ sample/markers.csv</code></pre>
         </section>
         <section id="windows-test">
           <p class="eyebrow">Windows x64 · Release checks</p>
-          <h2>What did we test in v1.8?</h2>
-          <p>We extracted the <a href="https://github.com/jrlin1001/mosaic-prep/releases/tag/v1.8.0">Windows x64 CPU package</a> and launched <strong>Start Mosaic Prep.exe</strong>. The <a href="https://github.com/jrlin1001/mosaic-prep/actions/runs/53145421786">Windows run</a> passed 161 unit tests and skipped 20 hardware or data-dependent checks. Open the reports below to compare your results.</p>
+          <h2>What did we test in v1.9?</h2>
+          <p>We extracted the <a href="https://github.com/jrlin1001/mosaic-prep/releases/tag/v1.9.0">Windows x64 CPU package</a> and launched <strong>Start Mosaic Prep.exe</strong>. The <a href="https://github.com/jrlin1001/mosaic-prep/actions/workflows/windows.yml">Windows workflow</a> tests the extracted archive. Open the JSON reports below to compare your results.</p>
           <dl class="outputs">
-            <dt><a href="https://github.com/jrlin1001/mosaic-prep/releases/download/v1.8.0/workspace.json">Slide workspace</a></dt>
-            <dd>Prep assembled all 10 cycles of Exemplar-002 from raw inputs. Comparing the DNA marker in cycle 1 with each later cycle at 30 locations produced 270 field comparisons across the 40-channel slide. Prep flagged 11 for visual review. A saved note and decision persisted after reopening the project.</dd>
-            <dt><a href="https://github.com/jrlin1001/mosaic-prep/releases/download/v1.8.0/exemplar.json">Exemplar-002 append</a></dt>
-            <dd>All 30 fields from cycle 10 matched the stitched cycle 9 image without the original cycle 9 tiles. Four prior channels were unchanged. The test checked 70,256 means across 8,782 control regions. A separate 512 × 512 px Cellpose preview detected 461 objects.</dd>
-            <dt><a href="https://github.com/jrlin1001/mosaic-prep/releases/download/v1.8.0/orion-demo.json">Orion and H&amp;E</a></dt>
-            <dd>Prep recovered the simulated shift of −13 px in X and +9 px in Y and retained all 679 cell IDs. Mean H&amp;E error was 0.0064 px across 35 synthetic control points. ID-aware mask Dice was 0.9990. The workspace switched between original and aligned H&amp;E and opened a 679-row review in Mosaic Data.</dd>
-            <dt><a href="https://github.com/jrlin1001/mosaic-prep/releases/download/v1.8.0/append-demo.json">Tile append</a></dt>
+            <dt><a href="https://github.com/jrlin1001/mosaic-prep/releases/download/v1.9.0/batch-datasets.json">Batch24 and Quick50</a></dt>
+            <dd>The <a href="#batch">two synthetic datasets</a> cover 74 fields and 294 stages. The tests check marker means, QC flags and reuse of completed stages. Batch24 also checks alignment against known transforms. Quick50 tests alternating DAPI channel order.</dd>
+            <dt><a href="https://github.com/jrlin1001/mosaic-prep/releases/download/v1.9.0/batch-manager.json">Batch Manager</a></dt>
+            <dd>A separate <a href="https://github.com/jrlin1001/mosaic-prep/releases/download/v1.9.0/orion-cohort.json">four-slide Orion test</a> exercises spreadsheet import, a saved template, a one-slide trial, pause and resume, and CSV and HTML exports. The synthetic slides contain 2,703 labels and 21,624 marker means.</dd>
+            <dt><a href="https://github.com/jrlin1001/mosaic-prep/releases/download/v1.9.0/workspace.json">Slide workspace</a></dt>
+            <dd>Prep assembled all 10 cycles of Exemplar-002 from raw inputs. Comparing the DNA marker in cycle 1 with each later cycle at 30 locations produced 270 field comparisons across the 40-channel slide. The test reopens the project and checks that a saved note and decision persist.</dd>
+            <dt><a href="https://github.com/jrlin1001/mosaic-prep/releases/download/v1.9.0/exemplar.json">Exemplar-002 append</a></dt>
+            <dd>All 30 fields from cycle 10 matched the stitched cycle 9 image without the original cycle 9 tiles. Four prior channels were unchanged. The test checked 70,256 means across 8,782 control regions. The test also runs Cellpose and watershed on a 512 × 512 px crop.</dd>
+            <dt><a href="https://github.com/jrlin1001/mosaic-prep/releases/download/v1.9.0/orion-demo.json">Orion and H&amp;E</a></dt>
+            <dd>Prep recovered the simulated shift of −13 px in X and +9 px in Y and retained all 679 cell IDs. The report gives H&amp;E errors across 35 synthetic control points and ID-aware mask Dice. The workspace switched between original and aligned H&amp;E and opened a 679-row review in Mosaic Data.</dd>
+            <dt><a href="https://github.com/jrlin1001/mosaic-prep/releases/download/v1.9.0/append-demo.json">Tile append</a></dt>
             <dd>With a stitched reference and 40 new tiles, the test retained 2,780 labels and left 336 marker measurements blank in the QC review.</dd>
           </dl>
-          <p>Use <strong>Review → Next flagged</strong> to inspect the DNA overlap. A flag can reflect weak signal, missing tissue or a local shift. The <a href="https://github.com/jrlin1001/mosaic-prep/tree/v1.8.0/validation/v18">Linux workspace exercise</a> also covers a deliberately displaced field and preservation of measurements during review.</p>
+          <p>Use <strong>Review → Next flagged</strong> to inspect the DNA overlap. A flag can reflect weak signal, missing tissue or a local shift. The <a href="https://github.com/jrlin1001/mosaic-prep/tree/v1.9.0/validation/v18">Linux workspace exercise</a> also covers a deliberately displaced field and preservation of measurements during review.</p>
           <p>These tests do not establish accuracy on independently acquired Orion pairs. In a separate <a href="https://github.com/jrlin1001/mosaic-prep/tree/main/validation/v16">public CRC33_01 exercise</a>, Prep recovered 12 imposed transforms on a previously aligned Orion and H&amp;E pair. Mean errors ranged from 0.044 to 0.305 thumbnail pixels across trials.</p>
+          <details>
+            <summary>Repeat both batch regressions on Windows</summary>
+            <p>Extract <a href="#batch">Batch24 and Quick50</a> so that <code>D:\Fixtures</code> contains both <code>Batch24</code> and <code>Mosaic_Quick50</code>. Open PowerShell in the extracted <strong>Mosaic Prep</strong> folder. Use new output and report paths.</p>
+            <pre><code>.\runtime\python.exe -I -B -X utf8 -u app\validation\batch_datasets\run.py D:\Fixtures D:\Batches --standalone --report D:\batch-datasets.json</code></pre>
+            <p>The runner opens the local application, checks folder discovery and spreadsheet import, and runs each full plan. It compares the output with the original pixels and known transforms, checks the cohort exports, then reopens the queues. Expect 144 and 150 reused stages. The five injected clipping cases in Quick50 and the six deliberate defects in Batch24 must all be detected.</p>
+            <p>The <a href="https://github.com/jrlin1001/mosaic-prep/actions/workflows/batch-datasets.yml">Linux workflow</a> runs both datasets for pull requests and changes to main. The <a href="https://github.com/jrlin1001/mosaic-prep/tree/v1.9.0/examples/batch">repository copy</a> can recreate both ZIPs offline.</p>
+          </details>
           <details>
             <summary>Repeat the two-cycle Orion test on Windows</summary>
             <p>From the extracted application folder, run this PowerShell command. Choose a new directory for each run. The script generates synthetic inputs, adds the second IF acquisition, fits H&amp;E and compares the recovered transform with the known geometry at 35 points.</p>
@@ -591,7 +662,7 @@ sample/markers.csv</code></pre>
           </details>
           <details>
             <summary>Repeat the Exemplar-002 append test on Windows</summary>
-            <p>Open PowerShell in the extracted folder. The command downloads and verifies seven public files, starts the packaged application, tests the workflow and saves a JSON report for cycles 9 and 10. Allow several GB of temporary disk space. For all 10 cycles, follow the <a href="https://github.com/jrlin1001/mosaic-prep/tree/v1.8.0/validation/v18#packaged-windows-check">automated browser test instructions</a>.</p>
+            <p>Open PowerShell in the extracted folder. The command downloads and verifies seven public files, starts the packaged application, tests the workflow and saves a JSON report for cycles 9 and 10. Allow several GB of temporary disk space. For all 10 cycles, follow the <a href="https://github.com/jrlin1001/mosaic-prep/tree/v1.9.0/validation/v18#packaged-windows-check">automated browser test instructions</a>.</p>
             <pre><code>.\runtime\python.exe -I -X utf8 -u .\app\validation\v05\windows_exemplar.py --cellpose --report exemplar.json</code></pre>
           </details>
         </section>
