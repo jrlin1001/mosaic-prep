@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Mosaic Prep v0.5 · Multiplex image tutorial</title>
+  <meta name="description" content="Build a virtual slide, measure cells, append new cycles to a stitched OME-TIFF and open the result in Mosaic Data. Try the interactive Exemplar-002 comparison.">
+  <link rel="icon" href="assets/mosaic.svg">
+  <link rel="stylesheet" href="style.css">
+  <script src="tutorial.js" defer></script>
+</head>
+<body id="top">
+  <svg hidden aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+    <symbol id="right" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+    <symbol id="external" viewBox="0 0 24 24"><path d="M5 19 19 5M7 5h12v12"/></symbol>
+    <symbol id="link" viewBox="0 0 24 24"><path d="M10 13a4.8 4.8 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2m3 6a4.8 4.8 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+    <symbol id="zoom" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></symbol>
+  </svg>
+  <a class="skip" href="#start">Skip to walkthrough</a>
+  <header>
+    <nav class="wrap" aria-label="Main navigation">
+      <a class="brand" href="#top"><img src="assets/mosaic.svg" alt="" width="34" height="34">Mosaic Prep <span>v0.5</span></a>
+
+      <div class="links">
+        <a href="#start">Start</a>
+        <a href="#assemble">Assemble</a>
+        <a href="#cells">Measure</a>
+        <a href="#append">Append</a>
+        <a href="#review">Review</a>
+        <a href="#help">Help</a>
+        <label class="jump">All steps ↓<select aria-label="Jump to a tutorial section"><option value="">All steps</option></select></label>
+      </div>
+      <a class="repo" href="https://github.com/jrlin1001/mosaic-prep">GitHub <svg aria-hidden="true"><use href="#external"/></svg></a>
+    </nav>
+  </header>
+  <main>
+    <div class="hero">
+      <div class="wrap">
+        <div class="intro">
+          <p class="eyebrow">Interactive tutorial · v0.5.0</p>
+          <h1>From image tiles <span>to single cells</span></h1>
+          <p class="lede">Assemble multiplex images on your computer. Segment cells, measure each marker and add new imaging cycles to a stitched slide, even if the original tiles are gone.</p>
+          <div class="actions">
+            <a href="#start" class="button primary">Start tutorial <svg aria-hidden="true" class="down"><use href="#right"/></svg></a>
+            <a class="button secondary" data-windows href="https://github.com/jrlin1001/mosaic-prep/releases"><svg aria-hidden="true"><use href="#download"/></svg><span>Windows releases</span></a>
+          </div>
+          <a class="watch" href="#append">Already have an OME-TIFF? <svg aria-hidden="true"><use href="#right"/></svg></a>
+        </div>
+        <div class="practice">
+          <div id="lab" hidden>
+            <div class="lab-head">
+              <strong>Exemplar-002</strong>
+              <div class="mode" role="group" aria-label="Choose how many imaging cycles to display">
+                <button data-cycles="8" aria-pressed="false">8 cycles</button>
+                <button data-cycles="10" aria-pressed="true">10 cycles</button>
+              </div>
+            </div>
+            <canvas id="tissue" width="600" height="310" role="img" aria-label="Exemplar-002 tissue crop at fourfold downsampling"></canvas>
+            <div class="markers" role="group" aria-label="Toggle marker visibility">
+              <button data-layer="0" aria-pressed="true" style="--color:#91a0ff">DNA_1</button>
+              <button data-layer="2" aria-pressed="true" style="--color:#ff6097">CD45</button>
+              <button data-layer="1" aria-pressed="true" style="--color:#42efd1">KERATIN</button>
+              <button data-layer="5" aria-pressed="true" style="--color:#ffd34b">CD8A</button>
+            </div>
+          </div>
+          <img id="fallback" src="assets/prep.png" width="1440" height="930" alt="Exemplar-002 in Mosaic Prep, with two cycles added to the original slide.">
+          <p id="hint">A registered tissue section from MCMICRO Exemplar-002</p>
+        </div>
+      </div>
+    </div>
+    <div class="guide wrap">
+      <aside>
+        <nav aria-label="On this page">
+          <p class="eyebrow">On this page</p>
+          <ol>
+            <li><a href="#start">Run the demo</a></li>
+            <li><a href="#assemble">Assemble raw tiles</a></li>
+            <li><a href="#cells">Measure single cells</a></li>
+            <li><a href="#append">Add cycles to a TIFF</a></li>
+            <li><a href="#review">Open Mosaic Data</a></li>
+            <li><a href="#export">Save and share</a></li>
+          </ol>
+          <a href="#validation">Exemplar-002 results</a>
+          <a href="#help">Troubleshooting</a>
+          <a href="https://jrlin1001.github.io/mosaic/">Mosaic suite ↗</a>
+        </nav>
+      </aside>
+      <article>
+        <section id="start">
+          <p class="eyebrow">01 · Getting started</p>
+          <h2>Run a small test on your computer</h2>
+          <p>The built-in demo has two synthetic imaging cycles. Use it to check that registration works before trying a full slide. For a real specimen, compare the eight- and ten-cycle views <a href="#top">above</a> or follow the <a href="#validation">Exemplar-002 experiment</a>.</p>
+          <div class="setup">
+            <strong>Windows x64</strong>
+            <p id="install">Once the standalone ZIP is available, extract it to a writable folder. The release includes a SHA-256 checksum for the unsigned ZIP. The CPU build includes Python, Java and both Cellpose models. Keep its contents together and double-click <code>Start Mosaic Prep.exe</code>. You can also <a href="https://github.com/jrlin1001/mosaic-prep#readme">run from source</a> with Python 3.12.</p>
+            <a data-windows class="download" href="https://github.com/jrlin1001/mosaic-prep/releases"><svg aria-hidden="true"><use href="#download"/></svg><span>Check Windows release availability</span></a>
+          </div>
+          <ol>
+            <li>Keep the launcher open. Prep runs on your computer and opens a local browser tab.</li>
+            <li>Choose <strong>Try synthetic demo</strong>. Review the settings and select <strong>Build virtual assembly</strong>.</li>
+            <li>Click the tissue to inspect a full-resolution crop. Toggle the DNA channels from the two cycles to check whether the same nuclei line up. Use <strong>Fit slide</strong> to zoom out.</li>
+          </ol>
+          <p class="check"><svg aria-hidden="true"><use href="#check"/></svg><span><strong>Expected result</strong> &nbsp;An 832 × 832 pixel virtual slide with five channels across two cycles.</span></p>
+        </section>
+        <section id="assemble">
+          <p class="eyebrow">02 · Registration</p>
+          <h2>Build a virtual slide from raw tiles</h2>
+          <p>Prep stores the position of each field and reads the pixels it needs from the source files. You can inspect the slide and measure cells before writing a full-resolution mosaic.</p>
+          <ol>
+            <li>Choose <strong>New assembly</strong>, select your sample folder and click <strong>Inspect</strong>. If your starting image is already stitched, <a href="#append">open the TIFF instead</a>.</li>
+            <li>Check pixel size, channel names and marker order. Choose a shared marker such as DNA for the <strong>ASHLAR reference channel</strong>. Use the same channel index across these raw cycles.</li>
+            <li>Select supplied flat and dark fields when available. To estimate a flat field, choose <strong>Fit flat fields with BaSiCPy</strong> and use at least four fields. Choose <strong>Off</strong> if your inputs are already corrected.</li>
+            <li>Click <strong>Build virtual assembly</strong>. Inspect the <strong>Tile map</strong> and look at native crops near field boundaries. With correction enabled, use <strong>Raw</strong> to compare intensities before and after correction.</li>
+          </ol>
+          <details>
+            <summary>How should I organize the input files?</summary>
+            <p>For an MCMICRO sample, select the folder containing <code>raw/</code>. Each acquisition cycle is one multi-series OME-TIFF with stage coordinates. A matching <code>markers.csv</code> has one <code>marker_name</code> row per channel, in acquisition order.</p>
+            <pre><code>sample/raw/cycle01.ome.tiff
+sample/raw/cycle02.ome.tiff
+sample/illumination/cycle01-ffp.tif
+sample/illumination/cycle01-dfp.tif
+sample/illumination/cycle02-ffp.tif
+sample/illumination/cycle02-dfp.tif
+sample/markers.csv</code></pre>
+            <p>For regular grids, place files such as <code>r00_c00.ome.tif</code> in a separate folder for each cycle, named <code>cycle01</code>, <code>cycle02</code> and so on. Enter the actual tile overlap for the acquisition.</p>
+          </details>
+        </section>
+        <section id="cells">
+          <p class="eyebrow">03 · Segmentation and quantification</p>
+          <h2>Check a crop before measuring the slide</h2>
+          <ol>
+            <li>Click a representative tissue region, then open <strong>Cell analysis</strong>. Select <strong>Nuclei</strong> with the DNA marker, or choose <strong>Cyto3</strong> for whole cells with an appropriate membrane or cytoplasmic marker.</li>
+            <li>Set the approximate object diameter in native pixels. Choose <strong>Test crop</strong>. Source installations may need internet access to download weights on first use. Check outlines in both crowded and sparse tissue.</li>
+            <li>Select <strong>Segment and quantify all markers</strong> and click <strong>Run analysis</strong>. If you already have a verified label mask, use <strong>Quantify the current mask</strong>.</li>
+            <li>Choose <strong>Review mask</strong>. Check for split or merged nuclei and examine boundaries. In <strong>Results</strong>, save the mask TIFF and CSV. Each positive label corresponds to one <code>CellID</code> in the table.</li>
+          </ol>
+          <p class="check"><svg aria-hidden="true"><use href="#check"/></svg><span><strong>Keep the compartment in mind.</strong> A nuclear mask measures signal inside nuclei. Check whole-cell or membrane markers with a suitable mask.</span></p>
+        </section>
+        <section id="append">
+          <p class="eyebrow">04 · Adding later acquisitions</p>
+          <h2>Append cycles to a stitched OME-TIFF</h2>
+          <p>Suppose you saved eight CyCIF cycles as a single OME-TIFF. After reviewing the slide, you acquired two more cycles. Use the shared DNA channel to register the new fields directly to the saved image.</p>
+          <ol>
+            <li>Choose <strong>Open stitched TIFF</strong> and <strong>Inspect</strong>. Select the original DNA marker as the reference. Check pixel size and channel names.</li>
+            <li>If you want to preserve cell IDs, add the original native label TIFF. Supply the matching unedited measurements CSV to keep the old marker values. Select <strong>Create project</strong>.</li>
+            <li>Choose <strong>Append cycles</strong>. Supply only the newly acquired fields and their profiles. Confirm marker names and the matching DNA index within each new cycle. Check grid overlap if applicable.</li>
+            <li>Keep <strong>Reuse the latest mask and any existing measurements</strong> selected if the tissue remains aligned. Click <strong>Create extended project</strong>. Prep retains the parent project and measures the new markers when a table is present.</li>
+            <li>Check <strong>Details</strong> for estimated positions. Compare the old and new DNA channels at native resolution, especially at tissue edges. Check for tissue loss before interpreting new marker values.</li>
+          </ol>
+          <figure>
+            <a class="shot" href="assets/prep.png"><img src="assets/prep.png" width="1440" height="930" loading="lazy" alt="Prep showing four tissue regions, 43,175 nuclei and 40 markers after two cycles were added to the stitched reference."><svg aria-hidden="true"><use href="#zoom"/></svg></a>
+            <figcaption>Exemplar-002 after adding cycles 9 and 10. The first 32 channels remain in the stitched reference. Eight new channels come from the two added acquisitions.</figcaption>
+          </figure>
+          <details>
+            <summary>Which TIFFs, masks and tables can I reuse?</summary>
+            <p>Use a self-contained OME-TIFF with one 2D image, unsigned 8- or 16-bit channels, square pixels and YX or CYX axes. Prep reads level zero of a pyramid. Match the reference bit depth, calibration, orientation and coverage when acquiring new tiles.</p>
+            <p>An imported TIFF mask must contain one integer plane at the original image dimensions. Use consecutive IDs from 1 to N and zero for background. Choose nuclei or cells.</p>
+            <p>The unannotated CSV needs ascending <code>CellID</code>, a column for each original marker, <code>X_centroid</code>, <code>Y_centroid</code> and <code>Area</code>. Prep checks geometry. If you cannot confirm where the measurements came from, import just the mask and quantify again.</p>
+          </details>
+        </section>
+        <section id="review">
+          <p class="eyebrow">05 · Linked review</p>
+          <h2>Open the image and cells in Mosaic Data</h2>
+          <ol>
+            <li>After quantification, click <strong>Open in Mosaic Data</strong>. Choose <strong>Review story</strong> for a quick visual check. To inspect quantitative image intensities at full resolution, choose <strong>Review native TIFF</strong> and allow space to write the file.</li>
+            <li>Choose <strong>Launch Mosaic Data</strong> and leave Prep running. The new tab opens the image, original-resolution labels and a working copy of the table together.</li>
+            <li>Select cells in the table or scatter plot, then zoom in to check the outlines. In Exemplar-002, try coloring by <strong>CD8A</strong> to inspect a marker added in cycle 10.</li>
+          </ol>
+          <figure>
+            <a class="shot" href="assets/data.png"><img src="assets/data.png" width="1440" height="930" loading="lazy" alt="Mosaic Data displaying the Exemplar-002 tissue composite and linked table with nuclear labels and CD45 coloring."><svg aria-hidden="true"><use href="#zoom"/></svg></a>
+            <figcaption>The 4× downsampled story uses full-resolution label coordinates. The opening group combines DNA_1, KERATIN, CD45 and SMA.</figcaption>
+          </figure>
+          <p>Save any new gates to the review CSV. <strong>Resume last review</strong> reopens the latest review for that analysis. Prep keeps its own measurements unchanged for future appends. Transfer annotations by CellID only after confirming that both analyses use the same labels.</p>
+          <a class="next" href="https://jrlin1001.github.io/mosaic-data/">Continue to the Mosaic Data gating tutorial <svg aria-hidden="true"><use href="#right"/></svg></a>
+        </section>
+        <section id="export">
+          <p class="eyebrow">06 · Collaboration</p>
+          <h2>Choose what to share</h2>
+          <dl class="outputs">
+            <dt>For a quick look</dt><dd>Choose <strong>Export → Create offline HTML</strong>. Select visible markers or all channels. Send the single story file for visual review. The display values are unsuitable for remeasurement.</dd>
+            <dt>For joint gating</dt><dd>Share the complete <strong>Review</strong> folder with a collaborator who uses Mosaic Data. Keep the image, mask, table and session settings together. Check for identifiers in labels, file names and tables before sharing.</dd>
+            <dt>For another round</dt><dd>Use <strong>Export → All channels · OME-TIFF</strong>. Verify the combined file before moving source data. You can reopen it with the latest mask and table as the next reference.</dd>
+          </dl>
+          <p>To keep working in Prep, use <strong>Open project</strong> and select <code>project.json</code> or its folder. A virtual project still needs the files it references. Keep the original stitched image and the newly added fields in place.</p>
+        </section>
+        <section id="validation">
+          <p class="eyebrow">Worked example · CyCIF</p>
+          <h2>What changed in Exemplar-002?</h2>
+          <p>We rendered cycles 1–8 as an OME-TIFF, removed the original raw series from the test and added cycles 9 and 10. We reused a Cellpose nuclear mask and compared the results to a previous run using raw tiles for all ten cycles.</p>
+          <table>
+            <caption>Stitched-reference test · Mosaic Prep 0.5.0 on Linux</caption>
+            <tbody>
+              <tr><th scope="row">New fields matched directly</th><td>60 of 60</td></tr>
+              <tr><th scope="row">Median position difference from ASHLAR</th><td>0.251 px</td></tr>
+              <tr><th scope="row">Largest position difference</th><td>0.633 px</td></tr>
+              <tr><th scope="row">Original channels preserved pixel for pixel</th><td>32 of 32</td></tr>
+              <tr><th scope="row">Nuclear IDs retained</th><td>43,175</td></tr>
+              <tr><th scope="row">New marker means compared with the raw-tile run</th><td>Pearson r<br>0.99889–0.99990</td></tr>
+            </tbody>
+          </table>
+          <p>All 1,727,000 nuclear means matched a separate calculation from the exported TIFF. These checks establish agreement on one sample. They do not establish segmentation accuracy or performance on other scanners.</p>
+          <details>
+            <summary>Try the full Exemplar-002 sample</summary>
+            <p>Allow about 3.6 GiB for the acquisition and additional space for output. In the standalone Windows folder, open PowerShell and run the included downloader.</p>
+            <pre><code>.\runtime\python.exe -I .\app\get_example.py exemplar-002</code></pre>
+            <p>For a <a href="https://github.com/jrlin1001/mosaic-prep#readme">source installation</a>, activate the Python environment in the project folder and use this command instead.</p>
+            <pre><code>python get_example.py exemplar-002</code></pre>
+            <p>Choose <strong>New assembly</strong> and inspect the downloaded <code>exemplar-002</code> directory. Select the supplied illumination profiles and the first DNA channel. A full sample has ten cycles of 30 fields and four channels per cycle.</p>
+          </details>
+          <a class="next" href="https://github.com/jrlin1001/mosaic-prep/tree/main/validation/v05">View the validation scripts and results <svg aria-hidden="true"><use href="#right"/></svg></a>
+        </section>
+        <section id="help">
+          <p class="eyebrow">Troubleshooting</p>
+          <h2>When something looks wrong</h2>
+          <details>
+            <summary>The new fields do not line up</summary>
+            <p>Check that both reference markers show the same tissue structure. Compare pixel spacing, overlap, orientation and field of view. The stitched-reference method matches local translations. Large rotations, flips and strong tissue deformation require separate correction. Any overhang is clipped to the reference bounds.</p>
+          </details>
+          <details>
+            <summary>The mask still covers tissue that has disappeared</summary>
+            <p>Compare the DNA channels at the same location. Prep includes zero-valued pixels in the means and does not automatically exclude tissue loss. Review affected regions before interpreting weak signals. If the tissue changed substantially, disable mask reuse and segment again.</p>
+          </details>
+          <details>
+            <summary>Open in Mosaic Data is missing</summary>
+            <p>Check that your project has a completed table. For a mask-only project, open <strong>Cell analysis</strong> and choose <strong>Quantify the current mask</strong>. The review CSV limit is 256 MiB.</p>
+          </details>
+          <details>
+            <summary>The story is too large</summary>
+            <p>Increase the downsampling factor or select fewer channels. Each rendered story plane is limited to 18 million pixels, and the combined compressed PNG tiles are limited to 500 MB before encoding. Native OME-TIFF export uses blocks for larger slides.</p>
+          </details>
+          <p>For other issues, <a href="https://github.com/jrlin1001/mosaic-prep/issues">open a GitHub issue</a> with the app version, input format and error text. Remove identifying data and private paths first.</p>
+        </section>
+      </article>
+    </div>
+  </main>
+  <footer>
+    <div class="wrap">
+      <div><a href="https://jrlin1001.github.io/mosaic/">Mosaic suite</a> · <a href="https://mcmicro.org/">MCMICRO Exemplar-002</a> · Research use</div>
+      <a href="#top">Back to top ↑</a>
+    </div>
+  </footer>
+  <dialog aria-label="Enlarged tutorial image">
+    <button type="button" aria-label="Close image">×</button>
+    <img alt="">
+  </dialog>
+</body>
+</html>
