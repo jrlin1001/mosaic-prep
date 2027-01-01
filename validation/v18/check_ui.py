@@ -3,6 +3,8 @@
 import argparse
 import hashlib
 import json
+import os
+import platform
 from pathlib import Path
 import shutil
 import subprocess
@@ -29,9 +31,9 @@ def fingerprints(folder):
     }
 
 
-def check(browser, url, projects, snaps):
+def check(browser, url, projects, snaps, sample=None):
     p = browser.new_page(viewport={"width": 1366, "height": 768})
-    p.set_default_timeout(90000)
+    p.set_default_timeout(180000)
     errors = []
     p.on("pageerror", lambda e: errors.append(str(e)[:140]))
     p.on(
@@ -76,17 +78,35 @@ def check(browser, url, projects, snaps):
 
     p.goto(url)
     p.wait_for_selector("#importPath")
+    assert "v1.8.0" in p.text_content("header")
     snap("import")
     results = {}
     for name, folder in projects.items():
-        before = fingerprints(folder)
         if name != "orion":
             click("goImport")
         p.fill("#importPath", str(folder))
         click("detectInput")
         click("importContinue")
-        p.wait_for_function("path=>v?.folder===path", arg=str(folder))
+        if name == "full" and sample:
+            p.wait_for_selector("#setup")
+            assert p.input_value("#mode") == "supplied"
+            assert p.locator("#names").input_value().count("\n") == 39
+            p.locator("#setup summary").click()
+            p.fill("#output", str(projects["orion"].parent))
+            p.fill("#workers", "2")
+            click("run")
+            p.wait_for_function(
+                "v?.names.length===40 && !$('desk').hidden", timeout=900000
+            )
+            folder = Path(p.evaluate("v.folder"))
+            assert (
+                p.evaluate("v.anchors.length") == 10
+                and p.evaluate("v.positions.length") == 30
+            )
+        else:
+            p.wait_for_function("path=>v?.folder===path", arg=str(folder))
         ready()
+        before = fingerprints(folder)
         result = {"channels": p.locator("#list .item").count()}
         print(name, result, flush=True)
         snap(name + "-if")
@@ -165,6 +185,8 @@ def check(browser, url, projects, snaps):
         rail("review")
         review_ready()
         if name == "full":
+            result["cycles"] = p.evaluate("v.anchors.length")
+            result["reference_fields"] = p.evaluate("v.positions.length")
             assert result["channels"] == 40
             click("qdScan")
             review_ready()
@@ -232,7 +254,15 @@ def check(browser, url, projects, snaps):
             assert (
                 table.is_file() and sum(1 for _ in table.open(encoding="utf8")) == 680
             )
+            with p.context.expect_page() as popup:
+                click("goData")
+            data_page = popup.value
+            data_page.wait_for_selector("#file")
+            assert "Mosaic Data" in data_page.title()
+            result["data_application"] = data_page.title()
+            data_page.close()
             result["data_rows"] = 679
+            result["alignment_toggle"] = True
             click("close")
         assert before == fingerprints(folder)
         result["unchanged_files"] = len(before)
@@ -246,7 +276,15 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--orion", type=Path, required=True)
     parser.add_argument("--exemplar", type=Path)
-    parser.add_argument("--full", type=Path)
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--full", type=Path)
+    group.add_argument(
+        "--sample",
+        type=Path,
+        help="Build and review a complete raw Exemplar-002 sample through the GUI.",
+    )
+    parser.add_argument("--standalone", action="store_true")
+    parser.add_argument("--report", type=Path)
     parser.add_argument("--snaps", type=Path)
     parser.add_argument("--chrome")
     parser.add_argument("--python", default=sys.executable)
@@ -265,19 +303,43 @@ if __name__ == "__main__":
                         ".prep-*", "Review-*", ".story-cache"
                     ),
                 )
+        if args.sample:
+            projects["full"] = args.sample.resolve()
         browser = pw.chromium.launch(
             executable_path=args.chrome,
             args=["--disable-gpu", "--disable-dev-shm-usage"],
         )
+        cmd = (
+            [str(ROOT.parent / "Start Mosaic Prep.exe")]
+            if args.standalone
+            else [args.python, "-u", str(ROOT / "app.py")]
+        )
         proc = subprocess.Popen(
-            [args.python, "-u", str(ROOT / "app.py"), "--no-browser"],
+            cmd + ["--no-browser"],
             stdout=subprocess.PIPE,
         )
         try:
             url = proc.stdout.readline().decode().strip()
             assert url.startswith("http://127.0.0.1")
-            print(json.dumps(check(browser, url, projects, args.snaps), indent=2))
+            results = check(browser, url, projects, args.snaps, args.sample)
+            results.update(
+                version="1.8.0",
+                platform=platform.system(),
+                browser=browser.version,
+                executable="Start Mosaic Prep.exe" if args.standalone else "app.py",
+                built_from_raw=bool(args.sample),
+                passed=True,
+            )
+            text = json.dumps(results, indent=2, allow_nan=False)
+            if args.report:
+                args.report.write_text(text + "\n", encoding="utf8")
+            print(text)
         finally:
             browser.close()
-            proc.terminate()
-            proc.wait()
+            if args.standalone and os.name == "nt":
+                subprocess.run(
+                    ["taskkill", "/PID", str(proc.pid), "/T", "/F"], check=False
+                )
+            else:
+                proc.terminate()
+            proc.wait(timeout=30)

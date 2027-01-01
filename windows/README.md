@@ -1,4 +1,4 @@
-Mosaic Prep 1.8.0-dev | Windows x64 CPU edition
+Mosaic Prep 1.8.0 | Windows x64 CPU edition
 
 1. Extract the entire ZIP to a short local path, for example C:\Mosaic.
 2. Double-click Start Mosaic Prep.exe. Keep its console open while using the local browser interface. Close it with Ctrl+C.

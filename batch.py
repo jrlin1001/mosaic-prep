@@ -15,7 +15,9 @@ from segment import sha
 from virtual import VirtualImage
 from workflow import analyze, copy_mask, current, key, publish
 
-VERSION = "1.6.0"
+VERSION = "1.8.0"
+# The workspace update retains the v1.6 checkpoint format and processing engine.
+COMPATIBLE_QUEUES = ("1.6.0", VERSION)
 LOCK = ".prep-batch.lock"
 RECEIPT = ".checkpoint.json"
 
@@ -109,7 +111,14 @@ def _manifest(source):
     _fields(m, ("slides", "version"))
     if not isinstance(m.get("slides"), list) or not m["slides"]:
         raise ValueError("Specify at least one batch slide.")
-    if m.get("version", VERSION) not in (1, "0.9.0", "1.0.0", "1.1.0", "1.2.0", VERSION):
+    if m.get("version", VERSION) not in (
+        1,
+        "0.9.0",
+        "1.0.0",
+        "1.1.0",
+        "1.2.0",
+        *COMPATIBLE_QUEUES,
+    ):
         raise ValueError("Unsupported batch manifest version.")
 
     def absolute(path):
@@ -489,7 +498,7 @@ def _load(root):
         raise ValueError("The batch file cannot be a link.")
     state = _read(path)
     if (
-        state["version"] != VERSION
+        state["version"] not in COMPATIBLE_QUEUES
         or state["output"] != str(root)
         or state["manifest_sha256"] != _digest(state["manifest"])
     ):
@@ -604,7 +613,13 @@ def run(manifest, output, log=print, stop=None, retry=True, *, pause_after=None)
                         opts,
                         v,
                         log,
-                        [VERSION, state["manifest_sha256"], tag, step, previous],
+                        [
+                            state["version"],
+                            state["manifest_sha256"],
+                            tag,
+                            step,
+                            previous,
+                        ],
                         item["seals"].get(step),
                         hashes,
                     )

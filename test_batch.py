@@ -60,6 +60,17 @@ class TestBatch(TestCase):
     def run_queue(self, manifest=None, **kwargs):
         return batch.run(manifest, self.output, log=quiet, **kwargs)
 
+    def test_resume_v16_preserves_checkpoint_identity(self):
+        self.manifest["version"] = "1.6.0"
+        self.slide.update(story=dict(title="Test", scale=1, channels=[1, 0]))
+        with patch.object(batch, "VERSION", "1.6.0"):
+            first = self.run_queue(self.manifest, pause_after=1)
+        self.assertEqual(first["status"], "paused")
+        result = self.run_queue()
+        self.assertEqual(result["status"], "complete")
+        self.assertEqual(result["slides"][0]["skipped"], ["import"])
+        self.assertEqual(self.run_queue()["slides"][0]["skipped"], ["import", "story"])
+
     def test_qc_stages(self):
         self.slide.update(
             options=dict(anchor=1),

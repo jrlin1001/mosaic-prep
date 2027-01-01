@@ -1,6 +1,6 @@
 # Mosaic Prep slide workspace
 
-The v1.8 development build combines the v1.7 interface work and v1.8 review tools. It uses the v1.6 processing engine and project format, including batch checkpoints. Use the [source launchers](README.md#install-from-source-on-windows) on this branch. The public v1.6 Windows release has the earlier interface.
+Mosaic Prep v1.8 combines the v1.7 interface work and v1.8 review tools. It uses the v1.6 processing engine and project format, including batch checkpoints. Use the [Windows standalone](README.md#windows-x64-standalone) or [source launchers](README.md#install-from-source-on-windows).
 
 ## Open a slide
 

@@ -38,3 +38,15 @@ python validation/v18/check_ui.py --orion /data/output/OrionDemo/append-001/proj
 Use `--python` for a separate Prep interpreter and `--chrome` for an existing Chromium executable. The optional `--snaps` directory will contain screenshots of the selected datasets. The positive control is a separate manual check. Use an independent synthetic two-cycle copy, apply a 6 px translation to the moving acquisition in Registration QC, save a new revision and rescan it from Review.
 
 The Linux CPU suite ran with `MOSAIC_EXEMPLAR002` set to the complete project. Of 184 discovered tests, 165 passed. Fifteen CUDA checks and four optional external-fixture checks were skipped. No CUDA performance or native Windows runtime results are inferred from the browser checks.
+
+## Packaged Windows check
+
+The [Windows workflow](../../.github/workflows/windows.yml) verifies the original 31 Exemplar-002 files, tests the append of cycle 10 to a stitched cycle 9 image, and runs the two-cycle Orion and H&E ZIP through the extracted executable. A separate browser check starts the same executable and builds all ten cycles from the raw sample in the interface. It saves the queue, reopens it, and verifies that the measurements remain intact. The automated H&E and cell-mapping checks use synthetic data.
+
+From the extracted folder, after generating the [Orion fixture](../../BUILD.md) and installing Playwright and Chromium in a separate test interpreter, run the command below. Use the original sample folder containing raw, illumination and markers.csv.
+
+```powershell
+python -X utf8 app\validation\v18\check_ui.py --standalone --orion D:\OrionResult\second --sample D:\exemplar-002 --report workspace.json
+```
+
+The [Windows workspace results](https://github.com/jrlin1001/mosaic-prep/releases/download/v1.8.0/workspace.json) are separate from the Linux observations above.
