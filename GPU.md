@@ -2,7 +2,17 @@
 
 Mosaic Prep defaults to CPU. An NVIDIA GPU can run the PyTorch operations listed below when you launch the source edition in a CUDA-enabled environment. The standalone Windows build and default setup scripts install CPU PyTorch. Keep those installations separate.
 
+## Full-slide benchmark in 1.0
+
+[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/jrlin1001/mosaic-prep/blob/main/notebooks/Mosaic_Prep_v1_Exemplar_002.ipynb) · [Notebook source](notebooks/Mosaic_Prep_v1_Exemplar_002.ipynb) · [Exemplar-002 measurements and methods](validation/v10/)
+
+For the full test, start a fresh Colab GPU runtime and select **Runtime → Run all**. This notebook verifies all 31 public inputs (about 3.6 GiB), builds a common cycle 1 reference and appends cycles 2–10 on each device. It runs Cellpose on the entire reference twice and quantifies the 40 channels directly from each virtual assembly. Allow time for the CPU run. The last cell exports a ZIP with stage timings, per-field and per-channel comparisons, model and mask metadata and test logs. Save it before disconnecting.
+
+For consistent cell IDs across devices, use the additional shared-mask comparison. The two independent Cellpose runs can split or merge nuclei differently. Inspect mask overlaps before attributing a difference in intensity to image processing.
+
 ## Tesla T4 benchmark
+
+### Earlier 0.9 runs
 
 On 1 January 2027, Mosaic Prep 0.9.0 passed **9 CUDA tests, 7 CPU tests and 2 device-selection checks** in Google Colab. Each workload ran four times per device, alternating which device ran first. Speedup is the ratio of median wall times on the same host (Intel Xeon 2.00 GHz, 2 vCPUs, NVIDIA Tesla T4, PyTorch 2.7.1, CUDA 12.6).
 
@@ -21,7 +31,7 @@ To [repeat the four paired runs in Colab](https://colab.research.google.com/gith
 
 ## Run in Google Colab
 
-For a **quick hardware check**, the notebook below processes the synthetic slide once per device.
+For a **quick hardware check**, the earlier 0.9 notebook below processes the synthetic slide once per device.
 
 [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/jrlin1001/mosaic-prep/blob/main/notebooks/Mosaic_Prep_Colab_GPU.ipynb) · [Read the notebook](notebooks/Mosaic_Prep_Colab_GPU.ipynb) · [View the synthetic slide](https://jrlin1001.github.io/mosaic-prep/#append-demo)
 
@@ -57,11 +67,11 @@ python -m pip install torch==2.7.1 --index-url https://download.pytorch.org/whl/
 python -m pip install -r requirements.txt
 python -m pip check
 python -c "from accelerate import capabilities; print(capabilities())"
-python -m unittest -v test_accelerate
+python -m unittest -v test_accelerate test_registration_v10 test_io_v10 test_segment_v10 test_quant_v10
 python app.py
 ```
 
-Look for `'cuda': True` and the GPU name. Choose **CUDA GPU** in the compute device menu before opening or creating a project. Check **Inference device** when running Cellpose. An explicit CUDA request fails if the device cannot initialize. If memory runs short, reduce the number of registration workers or select CPU. Reopen any project with `python app.py --project MyProject --device cpu` to use CPU for this session.
+Look for `'cuda': True` and the GPU name. Choose **CUDA GPU** in the compute device menu before opening or creating a project. Check **Inference device** when running Cellpose. An explicit CUDA request fails if the device cannot initialize. If memory runs short, close other GPU workloads, reduce **Measurement I/O workers** or select CPU. Reopen any project with `python app.py --project MyProject --device cpu` to use CPU for this session.
 
 For example, the following commands build a project with paired illumination profiles and then segment nuclei and quantify the channels. Use a new output folder. Change `supplied` to `fit` for BaSiCPy estimation on a sufficiently large set of raw fields.
 
@@ -75,11 +85,21 @@ python workflow.py both MyProject --device cuda
 | Stage | Work on CUDA | Work on CPU |
 | --- | --- | --- |
 | Raw field assembly | BaSiCPy fitting if requested, ASHLAR pair filtering, FFT registration and subpixel shift estimation | TIFF decoding, thumbnail offsets, final edge checks and ASHLAR position graph |
-| Appending or checking cycles | Normalized template matching for raw fields against a stitched reference, prestitched translation estimates and complete QC correlation maps | Region selection, geometric fits, QC peak refinement and ambiguity checks |
+| Appending or checking cycles | Batched normalized template matching for incoming raw fields against a stitched reference, prestitched translation estimates and complete QC correlation maps | Region selection, geometric fits, QC peak refinement and ambiguity checks |
 | Virtual image reads | Raw tile flat-field and dark-field correction and bilinear translation | Edge blending, stitched image sampling, downsampling and export |
 | Segmentation and quantification | Cellpose inference when selected, per-label 64-bit integer intensity sums | Mask reconciliation, morphology, means and CSV generation |
 
-GPU quantification processes one channel and one spatial block at a time. Performance depends on field size, disk throughput, available video memory and transfer overhead. Small jobs may finish faster on CPU. Floating-point differences can affect registration, rounded pixels and segmentation. Inspect the registration overlays and masks before comparing downstream measurements.
+In 1.0, the device selector sets registration, virtual rendering and intensity measurement. **Cell analysis → Inference device** can override Cellpose independently. To confirm how a run executed, check the following files.
+
+| Record | What to inspect |
+| --- | --- |
+| Project `project.json` | Each appended raw cycle records `device`, `io_workers`, `batch_sizes` and estimated fields under `alignment`. The CUDA matcher groups up to four fields by default and limits batches based on free memory and field size. ASHLAR still solves the raw-to-raw position graph. |
+| `segmentation.json` | `model_device`, `cuda_forward_batches` and `max_forward_batch` record observed model execution. Cellpose batches up to 32 image patches. On a CUDA memory error it halves the batch and retries the uncommitted window, stopping if a single patch fails. |
+| `measurements.json` | `reduction` records backend, device, I/O workers and batch counts. The GPU reuses the same label indices for up to four markers per operation in 2,048 × 2,048 blocks. It accumulates 64-bit integer sums before computing means on CPU. |
+
+Readers open independent image handles. Prefetch queues bound the number of pending blocks, and consumers preserve output order for masks, channel lists and TIFF pages. Set one worker to disable parallel reads for a given operation. Setting **Measurement I/O workers** changes the number of readers, independently of GPU batch size.
+
+Performance depends on field size, disk throughput, available video memory and transfer overhead. Small jobs may finish faster on CPU. Floating-point differences can affect registration, rounded pixels and segmentation. Inspect the registration overlays and masks before comparing downstream measurements.
 
 ## Reproduce the checks
 
