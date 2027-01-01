@@ -88,7 +88,11 @@ def build(path, folder, options, log=print, parent=None):
         if len(newnames) != len(labels(groups)):
             raise ValueError("Check new marker count.")
         groups = parent.groups + groups
-        options = {**parent.settings, "names": parent.names + newnames}
+        options = {
+            **parent.settings,
+            "names": parent.names + newnames,
+            "device": options.get("device", parent.settings.get("device", "cpu")),
+        }
     files = stamp(groups)
     cfg = {**DEFAULT, "pixel": groups[0]["pixel"], "names": labels(groups), **options}
     for k, lo, hi in [
@@ -97,7 +101,11 @@ def build(path, folder, options, log=print, parent=None):
         ("workers", 1, 12),
         ("samples", 4, 128),
         ("shift", 0.1, 500),
-        ("anchor", 0, min(len(g["names"]) for g in groups) - 1),
+        (
+            "anchor",
+            0,
+            min(len(g["names"]) for g in groups if g.get("kind") != "stitched") - 1,
+        ),
     ]:
         if (
             cfg[k] is None
@@ -128,11 +136,10 @@ def build(path, folder, options, log=print, parent=None):
                     field = profile(g[k], i, g["size"])
                     if k == "ffp" and field.min() <= 0:
                         raise ValueError("Flat field must be positive.")
-    if cfg["correction"] == "fit" and cfg["device"] == "cuda":
-        import torch
+    if cfg["device"] == "cuda":
+        from accelerate import require_device
 
-        if not torch.cuda.is_available():
-            raise ValueError("CUDA unavailable. Choose CPU.")
+        require_device("cuda")
     folder = Path(folder)
     folder.mkdir(exist_ok=False, parents=True)
     warnings = list(parent.meta["warnings"]) if parent else []
@@ -157,7 +164,7 @@ def build(path, folder, options, log=print, parent=None):
     if files != stamp(groups):
         raise ValueError("Files changed during registration.")
     meta = dict(
-        version="0.5.0",
+        version="0.7.0",
         shape=shape,
         groups=groups,
         settings=cfg,
@@ -177,13 +184,25 @@ def build(path, folder, options, log=print, parent=None):
     if parent:
         parent.verify()
         meta["appended_to"] = str(parent.folder.resolve())
+        meta["registration_edits"] = parent.meta.get("registration_edits", [])
         meta["previous_channels"] = len(parent.names)
     save(folder / "project.json", meta)
     return meta
 
 
 if __name__ == "__main__":
-    import sys
+    import argparse
 
-    m = build(sys.argv[1], sys.argv[2], dict(correction=sys.argv[3]))
+    p = argparse.ArgumentParser()
+    p.add_argument("source")
+    p.add_argument("output")
+    p.add_argument("correction", choices=["fit", "supplied", "none"])
+    p.add_argument("--device", choices=["cpu", "cuda"], default="cpu")
+    p.add_argument("--workers", type=int, default=4)
+    args = p.parse_args()
+    m = build(
+        args.source,
+        args.output,
+        dict(correction=args.correction, device=args.device, workers=args.workers),
+    )
     print(m["shape"], m["seconds"], m["warnings"])

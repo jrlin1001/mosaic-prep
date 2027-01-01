@@ -1,16 +1,21 @@
-# Mosaic Prep 0.5.0
+# Mosaic Prep 0.7.0
 
 [Interactive tutorial](https://jrlin1001.github.io/mosaic-prep/) · [Windows releases](https://github.com/jrlin1001/mosaic-prep/releases) · [Build and test logs](https://github.com/jrlin1001/mosaic-prep/actions/workflows/windows.yml) · [Mosaic suite](https://jrlin1001.github.io/mosaic/)
 
-Extend a stitched OME-TIFF with newly acquired cycles and open a review in Mosaic Data. The original acquisition tiles are unnecessary for this workflow. [Exemplar-002 validation and instructions](validation/v05/README.md).
+Process multiplexed tissue images locally, from raw fields or a prestitched slide to a registered image, cell table, Mosaic story and a Mosaic Data review. A virtual assembly reads just the requested regions. The full stitched OME-TIFF is optional.
 
-This local research preview combines Cellpose segmentation (v0.3), a new MCQuant-compatible measurement engine (v0.4) and cycle appending. It uses the v0.2 virtual assembly for both image analysis and Mosaic Viewer story generation. Routine analysis does not write a stitched slide or require Docker, Nextflow or a remote image server.
+## What changed in v0.6 and v0.7
+
+- [Interactive registration QC](QC.md) compares a repeated channel in two acquisitions. Overlay, split or blink the images, inspect a flagged field and preview a shift. Save the result as a new project to preserve the original analysis.
+- [Prestitched Orion import and append](ORION.md) reads fluorescence OME-TIFFs and folders of single-channel TIFFs. Register later stitched acquisitions by translation using a marker such as Hoechst. Keep the raw fields or the original prestitched images available for virtual reads.
+- [Optional CUDA processing](GPU.md) covers supported registration, correction, resampling, Cellpose and quantification operations. CPU runs by default. The source edition needs CUDA PyTorch and a compatible NVIDIA GPU. CUDA performance remains unmeasured.
+- [Exemplar validation](validation/v07/) includes the comparison harness for Exemplar-001 and Exemplar-002. Prep uses Cellpose and a rewritten MCQuant-compatible reducer. [Earlier append validation](validation/v05/README.md) covers adding raw fields to a stitched reference.
 
 [![Exemplar-002 after appending two cycles](docs/assets/prep.png)](https://jrlin1001.github.io/mosaic-prep/#append)
 
 ## Windows x64 standalone
 
-[Download the Windows x64 ZIP](https://github.com/jrlin1001/mosaic-prep/releases/download/v0.5.0/Mosaic-Prep-0.5.0-Windows-x64.zip) · [SHA-256](https://github.com/jrlin1001/mosaic-prep/releases/download/v0.5.0/Mosaic-Prep-0.5.0-Windows-x64.zip.sha256) · [Exemplar-002 results](validation/v05/windows-results.json)
+[Previous Windows x64 preview (v0.5.0)](https://github.com/jrlin1001/mosaic-prep/releases/download/v0.5.0/Mosaic-Prep-0.5.0-Windows-x64.zip) · [SHA-256](https://github.com/jrlin1001/mosaic-prep/releases/download/v0.5.0/Mosaic-Prep-0.5.0-Windows-x64.zip.sha256) · [Exemplar-002 results](validation/v05/windows-results.json)
 
 Check the downloaded ZIP against the published SHA-256. Extract the entire folder to a short writable path and double-click **Start Mosaic Prep.exe**. Keep the console open. The unsigned CPU preview includes Python, Java, both Cellpose models and the Mosaic Data review interface. The GitHub-generated source archives require the installation steps below.
 
@@ -27,7 +32,7 @@ Try the built-in synthetic slide or follow the [interactive Exemplar-002 example
 
 ## Start with a previously stitched slide
 
-1. Select **Open stitched TIFF**, choose the file and click **Inspect**. Use one self-contained OME-TIFF with one 2D image (YX or CYX), unsigned 8- or 16-bit channels and square pixels. A pyramid is read at level zero. Provide the pixel size in µm if missing. Check marker names and select a reference channel such as DNA.
+1. Select **Open stitched / Orion**, choose the file and click **Inspect**. Use one self-contained OME-TIFF with one 2D image (YX or CYX), unsigned 8- or 16-bit channels and square pixels. Native measurements use level zero. Overview images can use pyramid levels. Provide the pixel size in µm if missing. Check marker names and select a reference channel such as DNA.
 2. Optionally supply an integer TIFF label plane matching the native dimensions. Choose nuclei or cells. Labels must run from 1 through N with 0 as background. With a mask you can supply its original unannotated CSV, sorted by CellID and containing the TIFF marker names, X_centroid, Y_centroid and Area, optionally with Prep morphology columns. Prep checks IDs, pixel areas and centroids (0.001 px tolerance). Confirm that the old intensities correspond to this TIFF yourself. If uncertain, import only the mask and quantify again. Without a mask you can append first and run Cellpose afterwards.
 3. Select **Create project** and then **Append cycles**. Choose only new cycles, either an MCMICRO folder with raw/ and markers.csv, one multi-series OME-TIFF, or regular rXX_cYY grid fields. Use matching calibration, orientation and field of view. Select the corresponding channel in the incoming cycles, which may have a different index from the reference. For grids, enter the actual overlap. The default uses supplied flat/dark profiles if both are available and otherwise warns and skips correction. You can request BaSiCPy fitting, require both profiles or turn correction off. These settings apply only to the incoming channels.
 4. Keep reuse on to retain the original mask and table and measure only new markers. Inspect alignment in native crops and check **Details** for per-cycle match statistics. Uncovered pixels are zero and any overhang is clipped to the reference. Review tissue loss, especially when carrying previous labels forward. The old TIFF stays untouched.
@@ -84,7 +89,7 @@ Open the parent project, then choose **Append cycles**. Select either a folder o
 
 **Create extended project** creates a sibling run and leaves the original untouched. The reference canvas and all original positions stay fixed. New cycles use the saved reference geometry and ASHLAR's layer alignment. With reuse enabled, the new project gets a copy of the latest mask. If the parent has a table, the program checks the mask, prior marker order and CSV integrity, then computes only the new columns. If the parent only has a mask, select **Quantify the current mask** afterwards. To rerun segmentation on a new stain, disable reuse. IDs are stable only when the original mask is reused.
 
-Raw-tile projects need their original source files. To start instead from a previously stitched slide, use Open stitched TIFF. A portable story cannot serve as a quantitative reference. A v0.2 tiled project lacking the saved affine model must reproduce its original reference positions before append can continue. The reference frame clips new tissue outside its bounds. Inspect each added cycle for image shifts, missing tissue and deformation before using inherited masks. No automatic tissue-loss exclusion is applied.
+Raw-tile projects need their original source files. To start instead from a previously stitched slide, use Open stitched / Orion. A portable story cannot serve as a quantitative reference. A v0.2 tiled project lacking the saved affine model must reproduce its original reference positions before append can continue. The reference frame clips new tissue outside its bounds. Inspect each added cycle for image shifts, missing tissue and deformation before using inherited masks. No automatic tissue-loss exclusion is applied.
 
 ## Command line
 

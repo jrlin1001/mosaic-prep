@@ -11,6 +11,7 @@ import tifffile as tf
 
 from segment import sha
 from source import save
+from accelerate import require_device, label_sums
 
 SHAPE = [
     "X_centroid",
@@ -83,6 +84,7 @@ def measure(
         raise ValueError("Use an unsigned label plane in the native image coordinates.")
     if set(v.names) & set(["CellID"] + SHAPE):
         raise ValueError("A channel name conflicts with a cell table column.")
+    device = require_device(getattr(v, "settings", {}).get("device", "cpu"))
     maximum = int(labels.max())
     if maximum < 1 or maximum > labels.size:
         raise ValueError("Empty or noncompact label range.")
@@ -116,12 +118,19 @@ def measure(
                 if not region.any():
                     continue
                 pixels = v.read(i, x, y, region.shape[1], region.shape[0])
-                sums += np.bincount(
-                    region.ravel(), weights=pixels.ravel(), minlength=maximum + 1
-                )
+                if device == "cuda":
+                    sums += label_sums(region, pixels, maximum, device)
+                else:
+                    sums += np.bincount(
+                        region.ravel(), weights=pixels.ravel(), minlength=maximum + 1
+                    )
         means = sums[1:] / counts[1:]
         return means if rounding is None else np.round(means, rounding)
 
+    if device == "cuda":
+        # Bound device memory to one mask block and one channel at a time.
+        workers = 1
+        log("quant", "CUDA · integer grouped sums on native image blocks")
     with ThreadPoolExecutor(workers) as pool:
         for i, means in enumerate(pool.map(one, range(first, len(v.names))), first):
             values[v.names[i]] = means
@@ -162,7 +171,8 @@ def quantify(v, folder, workers=2, detail=True, rounding=None, prior=None, log=p
     result = dict(
         objects=len(data),
         channels=v.names,
-        workers=workers,
+        workers=1 if v.settings.get("device") == "cuda" else workers,
+        device=v.settings.get("device", "cpu"),
         reused_channels=first,
         measured_channels=len(v.names) - first,
         detail=detail,

@@ -14,3 +14,6 @@ Review-*/
 exemplar-002/
 build/
 dist/
+exemplar-001/
+Revision-*/
+.venv-cuda/

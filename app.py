@@ -46,14 +46,14 @@ def report(stage, message):
         state.update(stage=stage, message=message)
 
 
-def reopen(folder):
+def reopen(folder, device=None):
     global active
     folder = Path(folder).expanduser().resolve()
     if folder.is_file():
         if folder.name != "project.json":
             raise ValueError("Choose project.json or its containing folder.")
         folder = folder.parent
-    v = VirtualImage(folder)
+    v = VirtualImage(folder, device=device)
     a = v.meta["alignment"][0]
     cells = current(v)
     info = None
@@ -64,8 +64,19 @@ def reopen(folder):
 
     last = latest(v)
     matches = []
-    if v.stitched:
-        for g, registration in zip(v.groups[1:], v.meta["alignment"][1:]):
+    from registration_qc import anchors
+
+    suggested = anchors(v)
+    for i, (g, registration) in enumerate(
+        zip(v.groups[1:], v.meta["alignment"][1:]), 1
+    ):
+        if registration.get("method") == "stitched-translation":
+            y, x = registration["positions_yx"][0]
+            mode = "manual" if registration["manual"] else "registered"
+            matches.append(
+                f"{v.names[suggested[i]]} · {mode} · X {x:+.2f}, Y {y:+.2f} px · original NCC {registration['ncc'][0]:.3f}"
+            )
+        elif "ncc" in registration and "estimated" in registration:
             matched = len(registration["ncc"]) - len(registration["estimated"])
             scores = [
                 s
@@ -73,17 +84,20 @@ def reopen(folder):
                 if i not in registration["estimated"]
             ]
             matches.append(
-                f"{g['names'][registration['anchor']]} · {matched}/{len(registration['ncc'])} direct matches · minimum correlation {min(scores):.3f} · correction {g['correction']}"
+                f"{v.names[suggested[i]]} · {matched}/{len(registration['ncc'])} direct matches · minimum correlation {min(scores, default=0):.3f} · correction {g['correction']}"
             )
     summary = dict(
         matches=matches,
+        anchors=suggested,
+        kinds=[g.get("kind", "raw") for g in v.groups],
+        device=v.settings.get("device", "cpu"),
         can_raw=any(
             g.get("correction", v.settings["correction"]) != "none" for g in v.groups
         ),
         cells=info,
         stitched=v.stitched,
         review=str(last) if last else None,
-        anchor=v.settings["anchor"],
+        anchor=suggested[0],
         w=v.w,
         h=v.h,
         names=v.names,
@@ -115,6 +129,7 @@ def start(task, d):
             raise ValueError("Wait for the active job to finish.")
         state.update(
             trial=None,
+            qc=None,
             review=None,
             ome=None,
             running=True,
@@ -126,11 +141,40 @@ def start(task, d):
 
     def run():
         try:
-            if task in ("append", "analyze", "preview", "review", "ome", "export") and (
-                active is None or d["folder"] != str(active.folder)
-            ):
+            if task in (
+                "qcscan",
+                "qcrevise",
+                "append",
+                "analyze",
+                "preview",
+                "review",
+                "ome",
+                "export",
+            ) and (active is None or d["folder"] != str(active.folder)):
                 raise ValueError("Active project changed. Reload this page.")
-            if task == "stitched":
+            if task == "qcscan":
+                from registration_qc import scan
+
+                qc = scan(active, d["reference"], d["moving"], log=report)
+                with lock:
+                    state["qc"] = qc
+            elif task == "qcrevise":
+                from registration_qc import revise
+
+                dest = active.folder.parent / ("Revision-" + uid())
+                revise(
+                    active,
+                    dest,
+                    d["reference"],
+                    d["moving"],
+                    field=d.get("field"),
+                    dx=d.get("dx", 0),
+                    dy=d.get("dy", 0),
+                    auto=d.get("auto", False),
+                    log=report,
+                )
+                reopen(dest, active.settings.get("device", "cpu"))
+            elif task == "stitched":
                 from stitched import import_stitched
 
                 folder = (
@@ -179,7 +223,7 @@ def start(task, d):
                     state["trial"] = result
             elif task == "analyze":
                 analyze(active, d, report)
-                reopen(active.folder)
+                reopen(active.folder, active.settings.get("device", "cpu"))
             elif task == "append":
                 dest = active.folder.parent / ("Run-" + uid())
                 append(
@@ -199,7 +243,7 @@ def start(task, d):
                 build(d["path"], folder, d["settings"], report)
                 reopen(folder)
             elif task == "open":
-                reopen(d["path"])
+                reopen(d["path"], d.get("device"))
             else:
                 title = d["title"].strip()
                 if not title or len(title) > 160:
@@ -291,13 +335,63 @@ def api(task, d):
     if task == "status":
         with lock:
             return dict(state, root=str(root), palette=PALETTE)
+    if task == "hardware":
+        from accelerate import capabilities
+
+        return capabilities()
+    if task == "qcsuggest":
+        from registration_qc import _auto
+
+        with lock:
+            qc = state.get("qc")
+            if (
+                state["running"]
+                or not qc
+                or not active
+                or str(active.folder) != d["folder"]
+                or any(qc[k] != d[k] for k in ("reference", "moving"))
+            ):
+                raise ValueError("Scan the current pair first.")
+            f = d.get("field")
+            dx, dy = _auto([r for r in qc["rows"] if f is None or r["id"] == f])
+        return dict(dx=dx, dy=dy)
+    if task == "qcpreview":
+        from registration_qc import preview
+
+        with lock:
+            target = active
+            if (
+                state["running"]
+                or target is None
+                or str(target.folder) != d.get("folder")
+            ):
+                raise ValueError("Wait for processing or reload the active project.")
+        return preview(
+            target,
+            d["reference"],
+            d["moving"],
+            point=d.get("point"),
+            field=d.get("field"),
+            dx=d.get("dx", 0),
+            dy=d.get("dy", 0),
+        )
     if task == "inspect_base":
         from stitched import inspect_base
         from source import labels
 
-        g = inspect_base(d["path"])
-        return dict(size=g["size"], pixel=g["pixel"], names=labels([g]))
+        g = inspect_base(d["path"], series=d.get("series"))
+        return dict(
+            size=g["size"],
+            pixel=g["pixel"],
+            names=labels([g]),
+            marker_names=g["marker_names"],
+            anchor=g["anchor"],
+            series=g.get("series"),
+            series_options=g.get("series_options", []),
+        )
     if task in [
+        "qcscan",
+        "qcrevise",
         "stitched",
         "ome",
         "review",
@@ -357,7 +451,11 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if not self.valid():
             return self.send_error(404)
-        if self.path == prefix:
+        mime = "text/html"
+        if self.path in (prefix + "qc.js", prefix + "qc.css"):
+            path = Path(__file__).with_name(self.path[len(prefix) :])
+            mime = "text/javascript" if path.suffix == ".js" else "text/css"
+        elif self.path == prefix:
             path = Path(__file__).with_name("gui.html")
         elif (self.path == prefix + "download" and state["story"]) or (
             self.path in [prefix + "cells.csv", prefix + "labels.tif"]
@@ -384,7 +482,7 @@ class Handler(BaseHTTPRequestHandler):
         else:
             return self.send_error(404)
         data = path.read_bytes()
-        self.headers_for("text/html; charset=utf-8", len(data))
+        self.headers_for(mime + "; charset=utf-8", len(data))
         self.wfile.write(data)
 
     def do_POST(self):
@@ -411,10 +509,11 @@ class Handler(BaseHTTPRequestHandler):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--project")
+    ap.add_argument("--device", choices=["cpu", "cuda"])
     ap.add_argument("--no-browser", action="store_true")
     args = ap.parse_args()
     if args.project:
-        reopen(args.project)
+        reopen(args.project, args.device)
     server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
     host = "127.0.0.1:" + str(server.server_port)
     url = "http://" + host + prefix

@@ -6,26 +6,11 @@ import shutil
 import time
 import numpy as np
 import tifffile as tf
-from source import describe, labels, save, stamp
+from source import labels, save, stamp
+from orion import inspect_base, region  # noqa: F401
 from project import DEFAULT
 from virtual import VirtualImage
 from segment import sha
-
-
-def region(g, c, x, y, w, h):
-    import zarr
-
-    # A separate store per block avoids sharing seek positions across workers.
-    with tf.TiffFile(g["files"][0]) as f, f.series[0].aszarr(level=0) as store:
-        a = zarr.open(store, mode="r")
-        idx = (slice(y, y + h), slice(x, x + w))
-        return a[idx if a.ndim == 2 else (c,) + idx]
-
-
-def inspect_base(path):
-    g = describe(Path(path).expanduser().resolve(), stitched=True)
-    g.update(kind="stitched", correction="none")
-    return g
 
 
 def import_cells(v, mask, table, kind, log):
@@ -127,13 +112,15 @@ def check_names(names, num):
 def import_stitched(
     path,
     folder,
-    anchor=0,
+    anchor=None,
     pixel=None,
     names=None,
     mask=None,
     table=None,
     kind="nuclei",
     log=print,
+    series=None,
+    device="cpu",
 ):
     from workflow import key
 
@@ -141,13 +128,18 @@ def import_stitched(
     target = Path(folder).expanduser().resolve()
     if target.exists():
         raise FileExistsError("Choose a new project directory.")
-    g = inspect_base(path)
+    from accelerate import require_device
+
+    require_device(device)
+    g = inspect_base(path, series)
+    if anchor is None:
+        anchor = g["anchor"]
     if pixel and g["pixel"] and abs(pixel - g["pixel"]) > 0.0001:
         raise ValueError("Pixel size differs from OME metadata.")
     pixel = g["pixel"] or pixel
     if not pixel or not 0.001 <= pixel <= 1000:
         raise ValueError("Supply the pixel size in µm.")
-    if not 0 <= anchor < len(g["names"]):
+    if type(anchor) is not int or not 0 <= anchor < len(g["names"]):
         raise ValueError("Invalid reference channel.")
     if table and not mask:
         raise ValueError("The measurements CSV requires its original label mask.")
@@ -155,14 +147,22 @@ def import_stitched(
         names = labels([g])
     check_names(names, len(g["names"]))
     g["names"] = names
-    cfg = dict(DEFAULT, names=names, anchor=anchor, pixel=pixel, correction="none")
+    g["anchor"] = anchor
+    cfg = dict(
+        DEFAULT,
+        names=names,
+        anchor=anchor,
+        pixel=pixel,
+        correction="none",
+        device=device,
+    )
     stage = target.with_name("." + target.name + "-" + key())
     stage.mkdir(parents=True)
     try:
         save(
             stage / "project.json",
             dict(
-                version="0.5.0",
+                version="0.7.0",
                 groups=[g],
                 shape=g["size"],
                 settings=cfg,
@@ -236,7 +236,9 @@ if __name__ == "__main__":
     i = sub.add_parser("import")
     i.add_argument("path")
     i.add_argument("folder")
-    i.add_argument("--anchor", type=int, default=0)
+    i.add_argument("--anchor", type=int)
+    i.add_argument("--series", type=int)
+    i.add_argument("--device", choices=["cpu", "cuda"], default="cpu")
     i.add_argument("--pixel", type=float)
     i.add_argument("--names", nargs="+")
     i.add_argument("--kind", choices=["cells", "nuclei"], default="nuclei")

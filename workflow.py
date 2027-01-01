@@ -90,6 +90,10 @@ def append(
     moving_anchor=0,
     correction="auto",
     overlap=10,
+    stitched_input=False,
+    series=None,
+    offset_yx=None,
+    device=None,
 ):
     """Keep the parent intact even on failure. Commit the revision at the end."""
     if not str(src).strip():
@@ -101,11 +105,37 @@ def append(
     opts = {} if names is None else dict(names=names)
     before = current(v) if reuse else None
     try:
-        if v.stitched:
+        device = device or v.settings.get("device", "cpu")
+        if stitched_input:
+            from orion import extend
+
+            extend(
+                v,
+                src,
+                stage,
+                names,
+                log,
+                moving_anchor=moving_anchor,
+                series=series,
+                offset_yx=offset_yx,
+                device=device,
+            )
+        elif v.stitched:
             from register_base import extend
 
-            extend(v, src, stage, names, log, moving_anchor, correction, overlap)
+            extend(
+                v,
+                src,
+                stage,
+                names,
+                log,
+                moving_anchor,
+                correction,
+                overlap,
+                device=device,
+            )
         else:
+            opts["device"] = device
             build(src, stage, opts, log, parent=v)
         new = VirtualImage(stage)
         if before:
@@ -137,6 +167,13 @@ if __name__ == "__main__":
     p.add_argument("mode", choices=["both", "segment", "quant", "append"])
     p.add_argument("project")
     p.add_argument("--new-cycles")
+    p.add_argument(
+        "--stitched-input",
+        action="store_true",
+        help="Append a prestitched Orion image or channel folder",
+    )
+    p.add_argument("--series", type=int)
+    p.add_argument("--offset-yx", nargs=2, type=float)
     p.add_argument("--moving-anchor", type=int, default=0)
     p.add_argument("--overlap", type=float, default=10)
     p.add_argument(
@@ -146,7 +183,7 @@ if __name__ == "__main__":
     p.add_argument("--channel", type=int, default=0, help="Zero-based marker index")
     p.add_argument("--secondary", type=int)
     p.add_argument("--model", choices=["nuclei", "cyto3"], default="nuclei")
-    p.add_argument("--device", choices=["cpu", "cuda"], default="cpu")
+    p.add_argument("--device", choices=["cpu", "cuda"])
     p.add_argument("--diameter", type=float, default=17)
     p.add_argument("--workers", type=int, default=2)
     p.add_argument("--round", type=int)
@@ -154,7 +191,7 @@ if __name__ == "__main__":
     p.add_argument("--no-reuse", action="store_true")
     p.add_argument("--names", nargs="+")
     args = p.parse_args()
-    v = VirtualImage(args.project)
+    v = VirtualImage(args.project, device=args.device)
     if args.mode == "append":
         if not args.new_cycles or not args.destination:
             p.error("Supply --new-cycles and --destination")
@@ -168,6 +205,10 @@ if __name__ == "__main__":
                 moving_anchor=args.moving_anchor,
                 correction=args.correction,
                 overlap=args.overlap,
+                stitched_input=args.stitched_input,
+                series=args.series,
+                offset_yx=args.offset_yx,
+                device=args.device,
             ).folder
         )
     else:
@@ -178,7 +219,7 @@ if __name__ == "__main__":
                     mode=args.mode,
                     segmentation=dict(
                         model=args.model,
-                        device=args.device,
+                        device=args.device or v.settings.get("device", "cpu"),
                         channel=args.channel,
                         diameter=args.diameter,
                         secondary=args.secondary,

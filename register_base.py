@@ -7,6 +7,7 @@ import tifffile as tf
 from pixels import plane, profile
 from source import discover, stamp, save
 from stitched import check_names
+from accelerate import match_patch, require_device
 
 
 def highpass(a):
@@ -29,7 +30,7 @@ def peak(a, b):
     return p, s
 
 
-def match(v, g, i, center, anchor):
+def match(v, g, i, center, anchor, device="cpu"):
     # Discard the outer margin to avoid seams and uncovered border pixels.
     raw = plane(g, i, anchor)
     h, w = raw.shape
@@ -57,6 +58,9 @@ def match(v, g, i, center, anchor):
             patch[py - y : py - y + len(block), px - x : px - x + block.shape[1]] = (
                 block
             )
+    if device == "cuda":
+        p, score = match_patch(patch, raw, margin, device)
+        return (p + [y, x], score) if score > 0 else (center, 0.0)
     a = highpass(patch)
     b = highpass(raw)[margin:-margin, margin:-margin]
     if b.std() < 0.01:
@@ -78,7 +82,7 @@ def match(v, g, i, center, anchor):
     return p + [y, x] - margin, score
 
 
-def register(v, g, anchor, overlap, log):
+def register(v, g, anchor, overlap, log, device="cpu"):
     nominal = (
         np.array(g["stage"]) / v.settings["pixel"]
         if g["stage"]
@@ -90,7 +94,7 @@ def register(v, g, anchor, overlap, log):
     scores = []
     for i, p in enumerate(center):
         log("align", f"{g['names'][anchor]} · field {i + 1}/{len(center)}")
-        q, s = match(v, g, i, p, anchor)
+        q, s = match(v, g, i, p, anchor, device)
         positions.append(q)
         scores.append(s)
     pos = np.array(positions)
@@ -126,13 +130,27 @@ def register(v, g, anchor, overlap, log):
         ncc=scores,
         estimated=np.flatnonzero(~good).tolist(),
         method="stitched-ncc",
+        device=device,
     )
 
 
-def extend(v, src, folder, names, log, moving_anchor=0, correction="auto", overlap=10):
+def extend(
+    v,
+    src,
+    folder,
+    names,
+    log,
+    moving_anchor=0,
+    correction="auto",
+    overlap=10,
+    device=None,
+):
     from project import overview
 
     v.verify()
+    device = require_device(
+        v.settings.get("device", "cpu") if device is None else device
+    )
     t = time.perf_counter()
     added = discover(src)
     if names is None:
@@ -141,6 +159,7 @@ def extend(v, src, folder, names, log, moving_anchor=0, correction="auto", overl
     if correction not in ("auto", "supplied", "fit", "none") or not 1 <= overlap <= 45:
         raise ValueError("Invalid correction or overlap.")
     allgroups = v.groups + added
+    raw_shape = next(g["size"] for g in allgroups if g.get("kind") != "stitched")
     files = stamp(allgroups)
     used = set()
     from pathlib import Path
@@ -171,7 +190,7 @@ def extend(v, src, folder, names, log, moving_anchor=0, correction="auto", overl
             )
         if (
             g["dtype"] != v.dtype.name
-            or g["size"] != allgroups[1]["size"]
+            or g["size"] != raw_shape
             or (g["pixel"] and abs(g["pixel"] - v.settings["pixel"]) > 0.0001)
         ):
             raise ValueError(
@@ -210,19 +229,18 @@ def extend(v, src, folder, names, log, moving_anchor=0, correction="auto", overl
 
             for c in range(n):
                 emit("correct", g["names"][c])
-                flat, _, done = fit_profile(
-                    g, c, v.settings["samples"], v.settings["device"]
-                )
+                flat, _, done = fit_profile(g, c, v.settings["samples"], device)
                 tf.imwrite(folder / f"flat_{j + 1:02d}_{c + 1:02d}.tif", flat)
                 if not done:
                     emit("warning", g["names"][c] + " fit did not converge.")
-        audit.append(register(v, g, moving_anchor, overlap, emit))
+        audit.append(register(v, g, moving_anchor, overlap, emit, device))
     if files != stamp(allgroups):
         raise ValueError("Source changed during append.")
     v.verify()
     meta = dict(
         v.meta,
-        settings=dict(v.settings, names=v.names + names),
+        version="0.7.0",
+        settings=dict(v.settings, names=v.names + names, device=device),
         groups=allgroups,
         alignment=audit,
         warnings=warnings,

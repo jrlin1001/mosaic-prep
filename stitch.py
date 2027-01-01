@@ -22,6 +22,7 @@ if not os.environ.get("JAVA_HOME"):
                 Path(shutil.which("java")).resolve().parents[1]
             )
 from ashlar import reg, thumbnail
+from accelerate import EdgeRegistration, LayerRegistration
 
 
 def neighbors(positions, size):
@@ -36,7 +37,7 @@ def neighbors(positions, size):
     return g
 
 
-class FastEdge(reg.EdgeAligner):
+class FastEdge(EdgeRegistration, reg.EdgeAligner):
     def register_all(self):
         # Schedule distinct pairs, then let ASHLAR apply its own rejection rules.
         self._neighbors_graph = self.neighbors_graph
@@ -57,7 +58,7 @@ class FastEdge(reg.EdgeAligner):
         super().register_all()
 
 
-class FastLayer(reg.LayerAligner):
+class FastLayer(LayerRegistration, reg.LayerAligner):
     def coarse_align(self):
         ref = self.reference_aligner
         self.cycle_offset = thumbnail.calculate_cycle_offset(
@@ -143,6 +144,7 @@ class Grid(reg.Metadata):
 
 class Reader(reg.Reader):
     def __init__(self, group, cfg):
+        self.device = cfg.get("device", "cpu")
         self.metadata = Grid(group, cfg)
         self.files = group["files"]
         self.group = group
@@ -264,7 +266,9 @@ def align(groups, cfg, folder, log, parent=None):
             a.workers = cfg["workers"]
             a.run()
             info.update(
-                offset_yx=a.cycle_offset.tolist(), predicted_tiles=int(a.discard.sum())
+                offset_yx=a.cycle_offset.tolist(),
+                predicted_tiles=int(a.discard.sum()),
+                estimated=np.flatnonzero(a.discard).tolist(),
             )
             if a.discard.any():
                 log(

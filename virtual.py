@@ -13,13 +13,19 @@ from source import stamp
 
 
 class VirtualImage:
-    def __init__(self, folder):
+    def __init__(self, folder, device=None):
         self.folder = Path(folder)
         self.meta = json.loads(
             (self.folder / "project.json").read_text(encoding="utf8")
         )
         self.groups = self.meta["groups"]
-        self.settings = self.meta["settings"]
+        self.settings = dict(self.meta["settings"])
+        if device is not None:
+            self.settings["device"] = device
+        if self.settings.get("device", "cpu") != "cpu":
+            from accelerate import require_device
+
+            require_device(self.settings["device"])
         self.h, self.w = self.meta["shape"]
         self.channels = [
             (j, c) for j, g in enumerate(self.groups) for c in range(len(g["names"]))
@@ -68,6 +74,11 @@ class VirtualImage:
 
     def _tile(self, j, c, i, corrected):
         raw = plane(self.groups[j], i, c).astype("float32")
+        if self.settings.get("device") == "cuda":
+            from accelerate import correct_shift
+
+            ff, df = self.fields(j, c) if corrected else (None, None)
+            return correct_shift(raw, ff, df, self.positions[j][i] % 1, self.maxval)
         if corrected:
             ff, df = self.fields(j, c)
             if ff is not None:
@@ -83,10 +94,10 @@ class VirtualImage:
     def block(self, ch, x, y, w, h, corrected=True):
         """Bilinear resampling and normalized linear edge feathering in stage order."""
         j, c = self.channels[ch]
-        if self.stitched and j == 0:
-            from stitched import region
+        if self.groups[j].get("kind") == "stitched":
+            from orion import region
 
-            return region(self.groups[0], c, x, y, w, h)
+            return region(self.groups[j], c, x, y, w, h, origin_yx=self.positions[j][0])
         th, tw = self.groups[j]["size"]
         pos = self.positions[j]
         at = np.floor(pos).astype(int)

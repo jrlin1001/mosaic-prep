@@ -1,0 +1,30 @@
+#device{width:auto;font-size:12px;color:var(--mint)}
+#qc{width:min(1540px,97vw);height:min(940px,96dvh);max-width:98vw;max-height:97dvh;padding:0;background:#151722;overflow:hidden}
+#qc[open]{display:flex;flex-direction:column}
+#qc .qhead{padding:10px 17px;border-bottom:1px solid var(--edge)}
+#qTitle{color:#aeb4ce;font-size:12px}
+#qbody{display:grid;flex:1;min-height:0;grid-template-columns:minmax(0,1fr) 325px}
+#qleft{min-height:0;display:flex;flex-direction:column;background:#10121b}
+#qright{overflow:auto;border-left:1px solid var(--edge);background:#1b1d29}
+#qStage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative;background:#05060a;overflow:hidden}
+#qMap{max-width:100%;max-height:100%;cursor:crosshair;object-fit:contain}
+#qLoading{position:absolute;bottom:16px;border:1px solid #49516b;background:#191d30eb;border-radius:20px;color:var(--mint);padding:6px 14px;font-size:13px}
+#qc .qtools{padding:12px 16px;align-items:flex-end}
+#qc .qtools select{margin-top:5px}
+#qc .qactions{padding:12px}
+.refColor{color:#65e8fd}.movColor{color:#ff88bb}
+#qMode,#qMix{width:110px}#qMix{accent-color:#c1abff;padding:0}
+#qZoom{text-align:right}
+#qright .qsection{padding:16px;border-bottom:1px solid var(--edge)}
+#qright h3{color:#d5caff}
+#qright p,#qright small{font-size:12px;overflow-wrap:anywhere}
+#qList{overflow:auto;max-height:clamp(126px,27dvh,310px);border:1px solid #3a3d4b;border-radius:7px;margin:8px 0}
+#qList>*{display:grid;grid-template-columns:repeat(4,1fr);font:12px/1.6 "Segoe UI",sans-serif;text-align:right;font-variant-numeric:tabular-nums;padding:6px 9px;width:100%;border:0;border-radius:0;border-bottom:1px solid #35384a;gap:2px}
+#qList>div{position:sticky;top:0;background:#141621;color:#bfc4df}
+#qList span:first-child{text-align:left}
+#qList .flag{color:#ffc081}
+#qList .current{background:#413364;box-shadow:inset 3px 0 #b9a3ff;color:#fff}
+#qList button:hover{background:#32374a}
+#qSave{width:100%}#qError{padding:8px 14px;background:#4c2638;color:#ffd1df;overflow-wrap:anywhere}
+#qc.busy #qbody{pointer-events:none}
+@media(max-width:920px){#qc{overflow:auto}#qbody{display:block}#qleft{height:70dvh}#qright{overflow:visible}#qZoom{display:none}}

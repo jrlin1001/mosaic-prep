@@ -128,8 +128,16 @@ def launch(work, source):
                 if line.startswith(b"http://127.0.0.1:") and line.endswith(b"/"):
                     client = Client(line.decode("ascii"))
                     require(
-                        b"Open stitched TIFF" in client.request("", html=True),
+                        b"Open stitched / Orion" in client.request("", html=True),
                         "Prep UI missing",
+                    )
+                    require(
+                        b"qcpreview" in client.request("qc.js", html=True),
+                        "QC controls missing",
+                    )
+                    require(
+                        b"#qMap" in client.request("qc.css", html=True),
+                        "QC stylesheet missing",
                     )
                     yield client
                     return
@@ -257,6 +265,25 @@ def exercise(client, work, cellpose):
     require(
         len(audit["ncc"]) == 30 and not audit["estimated"],
         "Some fields could not be matched directly",
+    )
+    device = client.request("hardware", {})
+    require(not device["cuda"], "Expected CPU runtime")
+    pair = dict(folder=view["folder"], reference=0, moving=4)
+    preview = client.request(
+        "qcpreview", dict(pair, point=[view["w"] // 2, view["h"] // 2])
+    )
+    require(
+        preview["scale"] == 1 and len(preview["moving"]) > 100, "Missing QC overlay"
+    )
+    qc = client.job("qcscan", **pair)["qc"]
+    require(
+        qc["editable"] and len(qc["rows"]) == 30 and Path(qc["csv"]).is_file(),
+        "QC scan incomplete",
+    )
+    result["registration_qc"] = dict(
+        regions=len(qc["rows"]),
+        median_shift_px=qc["median_shift"],
+        flagged=qc["flagged"],
     )
     original = Path(prior["cells"]["path"])
     current = Path(view["cells"]["path"])

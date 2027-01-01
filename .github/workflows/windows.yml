@@ -21,10 +21,14 @@ jobs:
         run: python windows/build.py --output D:\mp
       - name: Extract and check the actual archive
         run: |
-          7z x "D:\mp\Mosaic-Prep-0.5.0-Windows-x64.zip" -oD:\test -bso0
+          7z x "D:\mp\Mosaic-Prep-0.7.0-Windows-x64.zip" -oD:\test -bso0
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           Set-Location 'D:\test\Mosaic Prep'
           & '.\Start Mosaic Prep.exe' --check
+      - name: Check registration, Orion and GPU dispatch in the packaged CPU runtime
+        run: |
+          Set-Location 'D:\test\Mosaic Prep\app'
+          ..\runtime\python.exe -I -X utf8 -c "import sys,os,unittest; sys.path.insert(0,os.getcwd()); unittest.main(module=None,argv=['tests','-v','test_registration_qc','test_orion','test_accelerate'])"
       - name: Exercise Exemplar-002 cycles 9 and 10 including a Cellpose crop
         run: |
           Set-Location 'D:\test\Mosaic Prep'
