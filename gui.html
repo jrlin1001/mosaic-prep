@@ -43,9 +43,9 @@ details{margin-top:15px}summary{color:#d0c2ff}
 @media(max-width:865px){header{height:auto;flex-wrap:wrap;padding:8px}.brand{font-size:17px}main{display:block;height:auto}#desk{height:66vh}#landing{margin:30px auto;padding:24px}#list{max-height:45vh}.row{flex-wrap:wrap}}
 </style><link rel="stylesheet" href="qc.css">
 <header>
-<div class="brand"><svg width="33" height="34" viewBox="0 0 32 32" fill="none" stroke-width="2.5" stroke-linejoin="round"><path d="M2 21l14 8 14-8" stroke="#61e6c3"/><path d="M2 15l14 8 14-8" stroke="#ff6998"/><path d="M2 9l14 8 14-8-14-7z" stroke="#b9a3ff" fill="#3c3356"/></svg><div>Mosaic <span>Prep</span></div></div><span class="tag wide">v0.7.0</span>
+<div class="brand"><svg width="33" height="34" viewBox="0 0 32 32" fill="none" stroke-width="2.5" stroke-linejoin="round"><path d="M2 21l14 8 14-8" stroke="#61e6c3"/><path d="M2 15l14 8 14-8" stroke="#ff6998"/><path d="M2 9l14 8 14-8-14-7z" stroke="#b9a3ff" fill="#3c3356"/></svg><div>Mosaic <span>Prep</span></div></div><span class="tag wide">v0.9.0</span>
 <div class="grow"></div><select id="device" aria-label="Compute device" title="Local processing"><option value="cpu">CPU</option><option disabled value="cuda">CUDA GPU</option></select>
-<button class="ghost" id="open">Open project</button><button id="stitched">Open stitched / Orion</button><button id="new">+ New assembly</button><button id="append" disabled>Append cycles</button><button id="analyze" disabled>Cell analysis</button><button class="primary" id="export" disabled>Export</button></header>
+<button id="batchOpen" class="activeBtn">Batch</button><button class="ghost" id="open">Open project</button><button id="stitched">Open stitched / Orion</button><button id="new">+ New assembly</button><button id="append" disabled>Append cycles</button><button id="analyze" disabled>Cell analysis</button><button class="primary" id="export" disabled>Export</button></header>
 <main>
 <div id="landing" hidden>
 <svg width="150" height="126" viewBox="0 0 150 126" style="float:right" class="wide"><g transform="translate(72 15) scale(1 .56) rotate(45)" stroke-width="2"><rect width="88" height="88" rx="6" transform="translate(30 30)" fill="#193b41" stroke="#6de5c9"/><rect width="88" height="88" rx="6" transform="translate(15 15)" fill="#512b4c" stroke="#ff6998"/><g fill="#504477" stroke="#c3b1ff"><rect width="42" height="42" rx="4"/><rect x="46" width="42" height="42" rx="4"/><rect y="46" width="42" height="42" rx="4"/><rect x="46" y="46" width="42" height="42" rx="4"/></g></g></svg>
@@ -53,7 +53,7 @@ details{margin-top:15px}summary{color:#d0c2ff}
 <div class="row"><button id="choose" class="primary">Choose images</button><button id="demo">Try synthetic demo</button></div>
 <div style="margin-top:32px;border-top:1px solid #383949;padding-top:16px"><small>Local processing &nbsp; · &nbsp; ASHLAR registration &nbsp; · &nbsp; BaSiCPy correction &nbsp; · &nbsp; Cellpose</small></div></div>
 <div id="desk" hidden>
-<div class="bar"><button id="fit">Fit slide</button><button id="grid">Tile map</button><button id="raw">Raw</button><button id="qcOpen" class="activeBtn">Registration QC</button><button id="mask" hidden>Mask</button><div class="grow"></div><label class="row">Brightness <input type="range" min="0.4" max="3" step=".05" value="1" id="gain" style="width:92px;padding:0;accent-color:#b9a3ff"></label></div>
+<div class="bar"><button id="fit">Fit slide</button><button id="grid">Tile map</button><button id="raw">Raw</button><button id="qcOpen" class="activeBtn">Registration QC</button><a id="cycleReport" hidden class="link" href="adaptive/index.html" target="_blank" rel="noreferrer">Cycle report ↗</a><button id="mask" hidden>Mask</button><div class="grow"></div><label class="row">Brightness <input type="range" min="0.4" max="3" step=".05" value="1" id="gain" style="width:92px;padding:0;accent-color:#b9a3ff"></label></div>
 <div id="stage"><div id="frame" hidden><img id="photo" alt="Virtual fluorescence composite"><svg id="map"></svg></div><div id="wait" hidden>Rendering tiles…</div></div>
 <div id="quality" hidden></div>
 <footer><span id="coords"></span><span class="grow"></span><span id="hint"></span></footer></div>
@@ -80,6 +80,7 @@ details{margin-top:15px}summary{color:#d0c2ff}
 <label for="newNames">New markers in acquisition order · one per line</label>
 <textarea id="newNames" rows="6"></textarea>
 <p id="appendPolicy"></p><div id="extra"><label>Matching channel in each new cycle</label><select id="moving"></select><div class="row"><div class="grow"><label>New tile correction</label><select id="correction"><option value="auto">Use profiles if present</option><option value="fit">Fit BaSiCPy</option><option value="supplied">Require profiles</option><option value="none">None</option></select></div><div id="gridOption"><label>Grid overlap (%)</label><input id="pitch" type="number" value="10" min="1" max="45"></div></div></div>
+<label class="row"><input id="checkAppend" type="checkbox" checked>Adaptive cycling · check registration and tissue retention</label>
 <label class="row"><input id="reuse" type="checkbox" checked>Reuse the latest mask and any existing measurements</label>
 <p>The new project uses the same reference and canvas. The original project is preserved. Inspect the new channels for tissue loss and misalignment.</p>
 <div class="row end"><button id="addCycles" class="primary">Create extended project</button></div>
@@ -121,6 +122,7 @@ details{margin-top:15px}summary{color:#d0c2ff}
 <details><summary>Channel names · one per line</summary><textarea rows="4" id="baseNames"></textarea><div class="row"><button id="shortNames">Use marker names</button><button id="fullNames">Use acquisition names</button></div></details>
 <div id="addOptions"><label class="row"><input type="checkbox" id="manualOffset">Use a known translation instead of automatic alignment</label>
 <div id="offsets" class="grid" hidden><div><label>Offset X (px)</label><input id="ox" type="number" step="any" value="0"></div><div><label>Offset Y (px)</label><input id="oy" type="number" step="any" value="0"></div></div>
+<label class="row"><input type="checkbox" id="checkStitched" checked>Adaptive cycling · check registration and tissue retention</label>
 <label class="row"><input type="checkbox" id="reuseOrion">Reuse the current mask and measurements</label>
 <p>Confirm the same pixel size and orientation. Positive X and Y place this image farther right and down. Check Registration QC after import.</p></div>
 <div id="baseImport">
@@ -221,6 +223,8 @@ function loadView(obj){
  v=obj;show('landing',!v);show('side',v);show('desk',v);$('export').disabled=!v
  $('analyze').disabled=!v;$('append').disabled=!v
  if(!v)return
+ show('cycleReport',!!v.adaptive)
+ if(v.adaptive){const a=v.adaptive;txt('cycleReport','Cycle report · '+a.cycles.length+' checked ↗');$('cycleReport').title=a.reused_channels+' retained · '+a.measured_channels+' measured'}
  $('qcOpen').disabled=v.names.length<2;$('device').value=v.device;$('cpdevice').value=v.device
  $('raw').title=v.stitched?'Toggle correction on newly added channels only':'Show uncorrected intensities'
  show('grid',!v.stitched);show('data',!!v.cells?.table);outlines=false;show('cellcard',!!v.cells);show('mask',!!v.cells)
@@ -306,7 +310,7 @@ $('resume').onclick=()=>reviewJob('review',false,true)
 $('native').onclick=()=>reviewJob(reviewing?'review':'ome',true)
 $('write').onclick=()=>reviewJob(reviewing?'review':'export')
 $('append').onclick=()=>pick(false,true)
-$('addCycles').onclick=()=>job('append',{folder:v.folder,path:source.path,names:$('newNames').value.trim().split('\n').map(n=>n.trim()),reuse:$('reuse').checked,options:v.stitched?{moving_anchor:+$('moving').value,correction:$('correction').value,overlap:+$('pitch').value}:{}})
+$('addCycles').onclick=()=>job('append',{adaptive:$('checkAppend').checked,folder:v.folder,path:source.path,names:$('newNames').value.trim().split('\n').map(n=>n.trim()),reuse:$('reuse').checked,options:v.stitched?{moving_anchor:+$('moving').value,correction:$('correction').value,overlap:+$('pitch').value}:{}})
 const pathVal=k=>$(k).value.trim().replace(/^"|"$/g,'')
 let adding=false,baseInfo
 function openStitched(append){
@@ -348,7 +352,7 @@ $('readBase').onclick=async()=>{
  baseNames(b.names);show('baseOptions')}
 $('useBase').onclick=()=>{
  const path=pathVal('imagePath'),names=$('baseNames').value.trim().split('\n').map(n=>n.trim()),device=$('device').value,series=baseInfo.series,anchor=+$('fixed').value
- if(adding)return job('append',{folder:v.folder,path,names,reuse:$('reuseOrion').checked,options:{stitched_input:true,series,moving_anchor:anchor,device,offset_yx:$('manualOffset').checked?[+$('oy').value,+$('ox').value]:null}})
+ if(adding)return job('append',{adaptive:$('checkStitched').checked,folder:v.folder,path,names,reuse:$('reuseOrion').checked,options:{stitched_input:true,series,moving_anchor:anchor,device,offset_yx:$('manualOffset').checked?[+$('oy').value,+$('ox').value]:null}})
  return job('stitched',{path,output:pathVal('baseOut'),options:{names,series,device,pixel:+$('mpp').value,anchor,mask:pathVal('labelPath'),table:pathVal('csvPath'),kind:$('kind').value}})}
 $('device').onchange=async()=>{
  if(!v)return
@@ -405,25 +409,36 @@ window.onerror=m=>fail(Error(m));job();hardware()
 <select id="qMode" aria-label="Compare channels"><option value="overlay">Overlay</option><option value="split">Split view</option><option value="blink">Blink</option></select>
 <input id="qMix" aria-label="Blend or split position" type="range" min="0" max="100" value="50">
 <label><input type="checkbox" id="qBoxes" checked> Map</label>
+<label><input type="checkbox" id="qLoss" disabled> Tissue</label>
 <small class="grow" id="qZoom"></small>
 </div>
 </div>
 <div id="qright">
 <div class="qsection"><h3 id="qSummary">Alignment check</h3>
 <p id="qHint">Use the same marker across cycles. Scan the pair for local shifts and regions that need review.</p>
+<div id="qTissue" hidden>
+<div id="qFractions" class="row"></div><small id="qCells"></small>
+<details><summary>How to read tissue support</summary><p id="qLossText"></p><p>Fractions use areas with reference texture. Candidate loss can reflect staining changes. An uncertain area needs review. This map reflects the saved alignment and is hidden during a correction preview.</p><p id="qLossFolder"></p></details></div>
 <div id="qList" hidden></div><small id="qDetails"></small>
 <details id="qReport" hidden><summary>Saved QC table and metrics</summary>
 <p id="qCSV"></p><small>NCC measures local similarity after high-pass filtering. Shift is the estimated residual in pixels. Loss estimates unsupported reference texture. It can also reflect contrast changes or misalignment.</small></details>
 </div>
 <div class="qsection" id="qEdit"><h3>Adjust alignment</h3>
-<label for="qScope">Apply to</label><select id="qScope"><option value="cycle">Entire moving cycle</option><option value="tile">Selected tile</option></select>
+<label for="qScope">Apply to</label><select id="qScope"><option value="cycle">Entire moving cycle</option><option value="tile">Selected tile</option><option value="local">Local landmarks</option></select>
+<div id="qLocal" hidden>
+<label for="qRadius">Influence radius (native px)</label><input id="qRadius" type="number" min="16" max="16384" step="64" value="1536">
+<p>Choose Suggest landmarks, or add a destination point on the image and enter the shift toward that point. Unmarked areas beyond the radius stay fixed.</p>
+<div class="row"><button id="qPlace" class="grow" aria-pressed="false">Place point</button><button id="qRemove">Remove</button></div>
+<select id="qPoints" aria-label="Active landmark" style="margin-top:8px"></select>
+</div>
 <div class="grid"><div><label for="qDX">X · right (+)</label><input id="qDX" type="number" step=".1" value="0"></div><div><label for="qDY">Y · down (+)</label><input id="qDY" type="number" step=".1" value="0"></div></div>
 <div class="row" style="margin-top:10px"><button id="qAuto" class="grow">Suggest shift</button><button id="qUndo">Reset</button></div>
 <p id="qDraft">Changes appear in the preview. Scan results refer to the saved alignment.</p>
+<label class="row" id="qKeepBox" hidden><input type="checkbox" id="qKeep">Keep the fixed mask and remeasure this cycle</label>
 <button id="qSave" class="primary" disabled>Save as new project</button>
-<p>The parent keeps its masks and measurements. Recheck the new alignment before running cell analysis again.</p>
+<p>The parent stays intact. Only reuse masks defined in unaffected channels. Check the new registration and tissue map before interpreting measurements.</p>
 </div><div class="qsection" id="qLocked" hidden>Only a separate moving acquisition can be adjusted. The reference acquisition stays fixed.</div>
 </div></div><div id="qError" role="alert" hidden></div>
 </dialog>
 
-<script src="qc.js"></script></html>
+<script src="qc.js"></script><script src="batch.js"></script></html>

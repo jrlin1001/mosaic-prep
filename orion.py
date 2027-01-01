@@ -513,7 +513,7 @@ def extend(
     v.verify()
     meta = dict(
         v.meta,
-        version="0.7.0",
+        version="0.9.0",
         settings=dict(v.settings, names=v.names + names, device=device),
         groups=groups,
         alignment=v.meta["alignment"] + [audit],

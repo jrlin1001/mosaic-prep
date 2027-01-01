@@ -77,7 +77,15 @@ def morphology(labels, ids, detail):
 
 
 def measure(
-    v, labels, first=0, previous=None, detail=True, workers=2, rounding=None, log=print
+    v,
+    labels,
+    first=0,
+    previous=None,
+    detail=True,
+    workers=2,
+    rounding=None,
+    log=print,
+    refresh=None,
 ):
     """Mean of all covered pixels per global ID, including zero-valued pixels."""
     if labels.shape != (v.h, v.w) or labels.dtype.kind not in "iu" or labels.min() < 0:
@@ -92,6 +100,16 @@ def measure(
     if (counts[1:] == 0).any():
         raise ValueError("Labels must be consecutive positive IDs.")
     ids = np.arange(1, maximum + 1)
+    if refresh is not None:
+        if (
+            previous is None
+            or first != len(v.names)
+            or not refresh
+            or any(type(i) is not int or i < 0 or i >= first for i in refresh)
+        ):
+            raise ValueError(
+                "Recalculation requires an existing table and valid marker indices."
+            )
     if previous is not None:
         if not np.array_equal(previous.CellID.to_numpy(), ids) or not np.array_equal(
             previous.Area.to_numpy(), counts[1:]
@@ -131,14 +149,28 @@ def measure(
         # Bound device memory to one mask block and one channel at a time.
         workers = 1
         log("quant", "CUDA · integer grouped sums on native image blocks")
+    indices = (
+        sorted(set(refresh))
+        if refresh is not None
+        else list(range(first, len(v.names)))
+    )
     with ThreadPoolExecutor(workers) as pool:
-        for i, means in enumerate(pool.map(one, range(first, len(v.names))), first):
+        for i, means in zip(indices, pool.map(one, indices)):
             values[v.names[i]] = means
             log("quant", f"{i + 1}/{len(v.names)} · {v.names[i]}")
     return pd.DataFrame(dict(CellID=ids, **values, **props))
 
 
-def quantify(v, folder, workers=2, detail=True, rounding=None, prior=None, log=print):
+def quantify(
+    v,
+    folder,
+    workers=2,
+    detail=True,
+    rounding=None,
+    prior=None,
+    log=print,
+    refresh=None,
+):
     t = time.perf_counter()
     folder = Path(folder)
     if (folder / "measurements.json").exists():
@@ -154,7 +186,7 @@ def quantify(v, folder, workers=2, detail=True, rounding=None, prior=None, log=p
     if prior:
         folder0 = Path(prior)
         meta = json.loads((folder0 / "measurements.json").read_text(encoding="utf8"))
-        first = v.meta["previous_channels"]
+        first = len(v.names) if refresh is not None else v.meta["previous_channels"]
         if (
             meta["mask_sha256"] != seg["mask_sha256"]
             or meta["channels"] != v.names[:first]
@@ -164,7 +196,14 @@ def quantify(v, folder, workers=2, detail=True, rounding=None, prior=None, log=p
         previous = pd.read_csv(folder0 / "cells.csv", float_precision="round_trip")
         detail = meta["detail"]
         rounding = meta["rounding"]
-    data = measure(v, mask, first, previous, detail, workers, rounding, log)
+    data = measure(
+        v, mask, first, previous, detail, workers, rounding, log, refresh=refresh
+    )
+    measured = (
+        sorted(set(refresh))
+        if refresh is not None
+        else list(range(first, len(v.names)))
+    )
     v.verify()
     dest = folder / "cells.csv"
     data.to_csv(dest, index=False)
@@ -173,8 +212,9 @@ def quantify(v, folder, workers=2, detail=True, rounding=None, prior=None, log=p
         channels=v.names,
         workers=1 if v.settings.get("device") == "cuda" else workers,
         device=v.settings.get("device", "cpu"),
-        reused_channels=first,
-        measured_channels=len(v.names) - first,
+        reused_channels=len(v.names) - len(measured),
+        measured_channels=len(measured),
+        measured_indices=measured,
         detail=detail,
         rounding=rounding,
         mask_sha256=seg["mask_sha256"],

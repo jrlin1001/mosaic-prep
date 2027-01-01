@@ -37,6 +37,14 @@ class VirtualImage:
             np.array(a["positions_yx"], dtype=np.float64)
             for a in self.meta["alignment"]
         ]
+        from local_registration import compile_warps
+
+        self.local_warps = [
+            compile_warps(self.w, self.h, rec.get("local_warps", []))
+            for rec in self.meta["alignment"]
+        ]
+        if self.local_warps[0]:
+            raise ValueError("Cannot warp the reference acquisition.")
         self.verify()
         self.stitched = self.groups[0].get("kind") == "stitched"
         th, tw = next(
@@ -92,6 +100,14 @@ class VirtualImage:
         return raw
 
     def block(self, ch, x, y, w, h, corrected=True):
+        j, _ = self.channels[ch]
+        if self.local_warps[j]:
+            from local_registration import render
+
+            return render(self, j, ch, x, y, w, h, corrected)
+        return self._unwarped(ch, x, y, w, h, corrected)
+
+    def _unwarped(self, ch, x, y, w, h, corrected=True):
         """Bilinear resampling and normalized linear edge feathering in stage order."""
         j, c = self.channels[ch]
         if self.groups[j].get("kind") == "stitched":

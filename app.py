@@ -10,6 +10,7 @@ import io
 import json
 import math
 import secrets
+import re
 import shutil
 import subprocess
 import sys
@@ -34,6 +35,7 @@ prefix = "/" + secrets.token_urlsafe(24) + "/"
 lock = threading.RLock()
 state = dict(running=False, stage="Ready", message="", view=None, error="", story=None)
 active = None
+batch_pause = threading.Event()
 sessions = []
 
 
@@ -86,7 +88,11 @@ def reopen(folder, device=None):
             matches.append(
                 f"{v.names[suggested[i]]} · {matched}/{len(registration['ncc'])} direct matches · minimum correlation {min(scores, default=0):.3f} · correction {g['correction']}"
             )
+    from adaptive import latest as latest_adaptive
+
+    adaptive_summary = latest_adaptive(v)
     summary = dict(
+        adaptive=adaptive_summary,
         matches=matches,
         anchors=suggested,
         kinds=[g.get("kind", "raw") for g in v.groups],
@@ -127,7 +133,11 @@ def start(task, d):
     with lock:
         if state["running"]:
             raise ValueError("Wait for the active job to finish.")
+        if task == "batchrun":
+            batch_pause.clear()
         state.update(
+            task=task,
+            batch=None,
             trial=None,
             qc=None,
             review=None,
@@ -152,27 +162,67 @@ def start(task, d):
                 "export",
             ) and (active is None or d["folder"] != str(active.folder)):
                 raise ValueError("Active project changed. Reload this page.")
-            if task == "qcscan":
+            if task == "batchrun":
+                from batch import run as run_batch
+
+                output = d.get("output", "").strip()
+                if not output:
+                    raise ValueError("Choose a batch output directory.")
+                if not d.get("resume") and not d.get("manifest"):
+                    raise ValueError("Add a slide or choose a JSON manifest.")
+                result = run_batch(
+                    None if d.get("resume") else d["manifest"],
+                    output,
+                    log=report,
+                    stop=batch_pause.is_set,
+                )
+                with lock:
+                    state["batch"] = result
+            elif task == "qcscan":
                 from registration_qc import scan
 
                 qc = scan(active, d["reference"], d["moving"], log=report)
+                if d.get("loss", False):
+                    from tissue_loss import detect
+
+                    cells = current(active)
+                    out = active.folder / ("Loss-" + uid())
+                    loss = detect(
+                        active,
+                        d["reference"],
+                        d["moving"],
+                        out,
+                        labels=cells / "labels.tif" if cells else None,
+                        log=report,
+                    )
+                    qc["loss"] = dict(loss, folder=str(out))
                 with lock:
                     state["qc"] = qc
             elif task == "qcrevise":
-                from registration_qc import revise
-
                 dest = active.folder.parent / ("Revision-" + uid())
-                revise(
-                    active,
-                    dest,
-                    d["reference"],
-                    d["moving"],
-                    field=d.get("field"),
-                    dx=d.get("dx", 0),
-                    dy=d.get("dy", 0),
-                    auto=d.get("auto", False),
-                    log=report,
+                args = (active, dest, d["reference"], d["moving"])
+                coords = dict(
+                    field=d.get("field"), dx=d.get("dx", 0), dy=d.get("dy", 0)
                 )
+                if d.get("reuse") or d.get("recheck"):
+                    from adaptive import correct
+
+                    correct(
+                        *args,
+                        **coords,
+                        points=d.get("points"),
+                        radius=d.get("radius", 1536),
+                        reuse=d.get("reuse", False),
+                        log=report,
+                    )
+                elif "points" in d:
+                    from local_registration import revise
+
+                    revise(*args, d["points"], d["radius"], log=report)
+                else:
+                    from registration_qc import revise
+
+                    revise(*args, **coords, auto=d.get("auto", False), log=report)
                 reopen(dest, active.settings.get("device", "cpu"))
             elif task == "stitched":
                 from stitched import import_stitched
@@ -226,13 +276,16 @@ def start(task, d):
                 reopen(active.folder, active.settings.get("device", "cpu"))
             elif task == "append":
                 dest = active.folder.parent / ("Run-" + uid())
-                append(
+                operation = append
+                if d.get("adaptive", False):
+                    from adaptive import extend as operation
+                operation(
                     active,
                     d["path"],
                     dest,
-                    d["names"],
-                    d["reuse"],
-                    report,
+                    names=d["names"],
+                    reuse=d["reuse"],
+                    log=report,
                     **d.get("options", {}),
                 )
                 reopen(dest)
@@ -341,6 +394,18 @@ def api(task, d):
     if task == "status":
         with lock:
             return dict(state, root=str(root), palette=PALETTE)
+    if task == "batchpause":
+        with lock:
+            if state.get("task") != "batchrun" or not state["running"]:
+                raise ValueError("There is no active batch.")
+            batch_pause.set()
+        return {}
+    if task == "batchstatus":
+        from batch import status
+
+        if not d.get("output"):
+            raise ValueError("Choose the saved batch folder.")
+        return status(d["output"])
     if task == "hardware":
         from accelerate import capabilities
 
@@ -358,6 +423,14 @@ def api(task, d):
                 or any(qc[k] != d[k] for k in ("reference", "moving"))
             ):
                 raise ValueError("Scan the current pair first.")
+            if d.get("local"):
+                from local_registration import suggest
+
+                return dict(
+                    points=suggest(
+                        active, d["reference"], d["moving"], qc["rows"], d["radius"]
+                    )
+                )
             f = d.get("field")
             dx, dy = _auto([r for r in qc["rows"] if f is None or r["id"] == f])
         return dict(dx=dx, dy=dy)
@@ -372,15 +445,41 @@ def api(task, d):
                 or str(target.folder) != d.get("folder")
             ):
                 raise ValueError("Wait for processing or reload the active project.")
-        return preview(
-            target,
-            d["reference"],
-            d["moving"],
-            point=d.get("point"),
-            field=d.get("field"),
-            dx=d.get("dx", 0),
-            dy=d.get("dy", 0),
-        )
+            result = state.get("qc")
+        if "points" in d:
+            from local_registration import preview as preview_local
+
+            reply = preview_local(
+                target,
+                d["reference"],
+                d["moving"],
+                d["points"],
+                d["radius"],
+                point=d.get("point"),
+            )
+        else:
+            reply = preview(
+                target,
+                d["reference"],
+                d["moving"],
+                point=d.get("point"),
+                field=d.get("field"),
+                dx=d.get("dx", 0),
+                dy=d.get("dy", 0),
+            )
+        if (
+            not d.get("points")
+            and not (d.get("dx") or d.get("dy"))
+            and result
+            and result.get("loss")
+            and all(result[k] == d[k] for k in ("reference", "moving"))
+        ):
+            from tissue_loss import overlay
+
+            reply["loss"] = overlay(
+                result["loss"]["folder"], reply["rect"], reply["width"], reply["height"]
+            )
+        return reply
     if task == "inspect_base":
         from stitched import inspect_base
         from source import labels
@@ -396,6 +495,7 @@ def api(task, d):
             series_options=g.get("series_options", []),
         )
     if task in [
+        "batchrun",
         "qcscan",
         "qcrevise",
         "stitched",
@@ -458,7 +558,51 @@ class Handler(BaseHTTPRequestHandler):
         if not self.valid():
             return self.send_error(404)
         mime = "text/html"
-        if self.path in (prefix + "qc.js", prefix + "qc.css"):
+        if self.path.startswith(prefix + "adaptive/") and active is not None:
+            from adaptive import latest as latest_adaptive
+
+            obj = active
+            rel = self.path[len(prefix + "adaptive/") :]
+            if not re.fullmatch(
+                r"(?:index[.]html|summary[.]json|review_fields[.]csv|cells_review[.]csv|cycle-[0-9]{3,}/(?:registration[.]csv|tissue/(?:regions|cells)[.]csv))",
+                rel,
+            ):
+                return self.send_error(404)
+            folder = obj.folder / "adaptive"
+            item = folder / rel
+            if (
+                not latest_adaptive(obj)
+                or folder.is_symlink()
+                or not item.resolve().is_relative_to(folder.resolve())
+                or not item.is_file()
+            ):
+                return self.send_error(404)
+            self.send_response(200)
+            self.send_header(
+                "Content-Security-Policy",
+                "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'",
+            )
+            self.send_header(
+                "Content-Type",
+                {
+                    "html": "text/html; charset=utf-8",
+                    "json": "application/json",
+                    "csv": "text/csv; charset=utf-8",
+                }[item.suffix[1:]],
+            )
+            self.send_header("Referrer-Policy", "no-referrer")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("Cache-Control", "no-store")
+            if item.suffix == ".csv":
+                self.send_header(
+                    "Content-Disposition", 'attachment; filename="' + item.name + '"'
+                )
+            self.send_header("Content-Length", str(item.stat().st_size))
+            self.end_headers()
+            with item.open("rb") as f:
+                shutil.copyfileobj(f, self.wfile)
+            return
+        if self.path in (prefix + "qc.js", prefix + "qc.css", prefix + "batch.js"):
             path = Path(__file__).with_name(self.path[len(prefix) :])
             mime = "text/javascript" if path.suffix == ".js" else "text/css"
         elif self.path == prefix:

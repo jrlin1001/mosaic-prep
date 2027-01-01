@@ -28,12 +28,23 @@ if __name__ == "__main__":
     if sys.argv[1:] == ["--check"]:
         import tkinter, torch, stitch, basicpy, app as prep, cellpose, quant, review
         import orion, registration_qc, accelerate
+        import adaptive, batch, local_registration, tissue_loss
         from cellpose import models
-        for asset in ("gui.html", "qc.js", "qc.css"):
-            assert (app / asset).is_file()
+
+        for asset in (
+            "gui.html",
+            "qc.js",
+            "qc.css",
+            "batch.js",
+            "ADAPTIVE.md",
+            "BATCH.md",
+            "LOCAL.md",
+            "LOSS.md",
+        ):
+            assert (app / asset).stat().st_size > 0, asset
 
         for model in ["nuclei", "cyto3"]:
             assert Path(models.model_path(model)).parent == root / "models"
-        print("Mosaic Prep 0.7.0 · runtime imports OK")
+        print("Mosaic Prep 0.9.0 · runtime imports OK")
     else:
         runpy.run_path(str(app / "app.py"), run_name="__main__")

@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "slides": [
+    {
+      "id": "Exemplar-002",
+      "kind": "project",
+      "path": "baseline",
+      "append": [{"path": "ninth"}, {"path": "tenth"}],
+      "story": {"title": "Exemplar-002 · Adaptive review", "channels": [0, 34, 39], "scale": 8}
+    }
+  ]
+}

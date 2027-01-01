@@ -17,7 +17,7 @@ runtime = dest / "runtime"
 site = runtime / "Lib" / "site-packages"
 models = dest / "models"
 exe = dest / "Start Mosaic Prep.exe"
-archive = out / "Mosaic-Prep-0.7.0-Windows-x64.zip"
+archive = out / "Mosaic-Prep-0.9.0-Windows-x64.zip"
 
 
 def run(*args):
@@ -135,6 +135,11 @@ for f in [
     *src.glob("exemplar-*-sha256.json"),
     src / "qc.css",
     src / "qc.js",
+    src / "batch.js",
+    src / "BATCH.md",
+    src / "ADAPTIVE.md",
+    src / "LOCAL.md",
+    src / "LOSS.md",
     src / "QC.md",
     src / "ORION.md",
     src / "GPU.md",

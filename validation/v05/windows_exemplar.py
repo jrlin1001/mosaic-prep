@@ -139,6 +139,10 @@ def launch(work, source):
                         b"#qMap" in client.request("qc.css", html=True),
                         "QC stylesheet missing",
                     )
+                    require(
+                        b"batchrun" in client.request("batch.js", html=True),
+                        "Batch controls missing",
+                    )
                     yield client
                     return
             time.sleep(0.25)
@@ -183,6 +187,62 @@ def verify_means(base, combined, mask, table, names):
                 np.testing.assert_array_equal(plane, old.pages[i].asarray())
             means = np.bincount(labels.ravel(), weights=plane.ravel())[1:] / counts
             np.testing.assert_array_equal(means, table[name])
+
+
+def check_adaptive(client, view, table, extra):
+    """Check the QC report and compare every review value to the unfiltered table."""
+    summary = view["adaptive"]
+    prior_channels = len(view["names"]) - len(extra)
+    cycle_number = view["cycles"][-1]
+    require(
+        summary
+        and summary == client.request("adaptive/summary.json")
+        and len(summary["cycles"]) == 1
+        and summary["reused_channels"] == prior_channels
+        and summary["measured_channels"] == len(extra)
+        and summary["review_table"] == "cells_review.csv",
+        "Missing or inconsistent adaptive report",
+    )
+    require(
+        b"cells_review.csv" in client.request("adaptive/index.html", html=True),
+        "Missing adaptive review link",
+    )
+    record = summary["cycles"][0]
+    root = Path(view["folder"]) / "adaptive"
+    cycle = root / f"cycle-{cycle_number:03d}"
+    require(
+        record["cycle"] == cycle_number
+        and record["reference"] == 0
+        and record["moving"] == prior_channels
+        and record["marker"] == extra[0]
+        and record["fields"] == 30
+        and record["reference_samples"] > 0
+        and sum(record["cell_counts"].values()) == len(table)
+        and record["mask_sha256"] == digest(Path(view["cells"]["path"]) / "labels.tif"),
+        "Adaptive cycle, mask or field mismatch",
+    )
+    for filename, expected in record["files"].items():
+        require(digest(cycle / filename) == expected, "QC file changed")
+    flags = pd.read_csv(cycle / "tissue" / "cells.csv")
+    review = pd.read_csv(root / "cells_review.csv", float_precision="round_trip")
+    np.testing.assert_array_equal(flags["CellID"], table["CellID"])
+    np.testing.assert_array_equal(review[record["status_column"]], flags["status"])
+    exclude = flags["status"].isin(["candidate", "uncovered"])
+    expected = table.copy()
+    expected.loc[exclude, extra] = np.nan
+    pd.testing.assert_frame_equal(
+        review[table.columns], expected, check_exact=True, check_dtype=False
+    )
+    require(
+        summary["blanked_values"] == int(exclude.sum()) * len(extra),
+        "Incorrect review exclusions",
+    )
+    return dict(
+        fields=record["fields"],
+        fractions=record["fractions"],
+        cell_counts=record["cell_counts"],
+        blanked_values=summary["blanked_values"],
+    )
 
 
 def exercise(client, work, cellpose):
@@ -248,11 +308,14 @@ def exercise(client, work, cellpose):
         folder=prior["folder"],
         path=work / "10",
         reuse=True,
+        adaptive=True,
         names=extra,
         options={"correction": "supplied"},
     )["view"]
     require(
-        view["names"] == before + extra and view["cells"]["count"] == count,
+        view["names"] == before + extra
+        and view["cycles"] == [1] * 4 + [2] * 4
+        and view["cells"]["count"] == count,
         "Appended dataset inconsistent",
     )
     project = read(Path(view["folder"]) / "project.json")
@@ -299,6 +362,7 @@ def exercise(client, work, cellpose):
     old = pd.read_csv(original / "cells.csv", float_precision="round_trip")
     table = pd.read_csv(current / "cells.csv", float_precision="round_trip")
     pd.testing.assert_frame_equal(old, table[old.columns], check_exact=True)
+    result["adaptive"] = check_adaptive(client, view, table, extra)
     combined = client.job("ome", folder=view["folder"])["ome"]
     verify_means(base, combined, current / "labels.tif", table, view["names"])
     review = client.job(
