@@ -1,24 +1,109 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CPU and Tesla T4 timings · Mosaic Prep 2.0</title>
-<style>body{margin:auto;max-width:850px;padding:4vw;color:#153349;background:#f7fbfc;font:17px/1.55 system-ui}a{color:#006862;text-underline-offset:3px}h1{font-size:clamp(32px,5vw,52px);line-height:1.1;letter-spacing:-.04em}h2{margin-top:2em}small{display:block;color:#466575}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:12px 6px;border-bottom:1px solid #c7dcdf}th:first-child{text-align:left}tbody tr:nth-child(4){background:#d4f3eb;font-weight:bold}i{display:block;height:7px;background:#027b70;border-radius:5px}i:first-child{background:#395d92;margin-bottom:4px}td:last-child{width:23%}@media(max-width:650px){table{font-size:13px}td,th{padding:9px 3px}tr>:last-child{display:none}}</style></head>
-<body><nav><a href="./#gpu-setup">← Mosaic Prep 2.0 RC1 tutorial</a></nav>
-<main><h1>Where does a GPU save time?</h1>
-<p>On Exemplar-002, a Tesla T4 cut three processing stages from 19 minutes to 1 minute 44 seconds. Cellpose accounted for 94% of the savings. The two smaller queues finished within a few seconds of their CPU times.</p>
-<small>1 January 2027 · Google Colab Linux · 2 Xeon vCPUs · Tesla T4 · PyTorch 2.7.1 · CUDA 12.6</small>
-<p>These measurements use the 2.0.0-beta.1 engine. Windows RC1 passed CPU and runtime package checks. Native Windows CUDA execution remains unverified.</p>
-<table><thead><tr><th>Workload</th><th>CPU (s)</th><th>T4 (s)</th><th>CPU ÷ T4</th><th>Time within row</th></tr></thead>
-<tbody><tr><th scope="row">registration</th><td>40.85</td><td>12.53</td><td>3.26×</td><td aria-hidden="true"><i style="width:100%"></i><i style="width:30.673194614443084%"></i></td></tr>
-<tr><th scope="row">Cellpose</th><td>1,023.17</td><td>52.26</td><td>19.58×</td><td aria-hidden="true"><i style="width:100%"></i><i style="width:5.1076556193008%"></i></td></tr>
-<tr><th scope="row">quantification</th><td>75.52</td><td>38.79</td><td>1.95×</td><td aria-hidden="true"><i style="width:100%"></i><i style="width:51.36387711864407%"></i></td></tr>
-<tr><th scope="row">three-stage total</th><td>1,139.54</td><td>103.58</td><td>11.00×</td><td aria-hidden="true"><i style="width:100%"></i><i style="width:9.089632658792144%"></i></td></tr>
-<tr><th scope="row">Batch24, 24 images</th><td>54.26</td><td>52.64</td><td>1.03×</td><td aria-hidden="true"><i style="width:100%"></i><i style="width:97.01437523037228%"></i></td></tr>
-<tr><th scope="row">Quick50, 50 images</th><td>8.54</td><td>8.91</td><td>0.96×</td><td aria-hidden="true"><i style="width:95.84736251402917%"></i><i style="width:100%"></i></td></tr></tbody></table>
-<small>The first four rows cover Exemplar-002. Each bar pair compares CPU (blue, top) with T4 (green, bottom) on its own scale.</small>
-<p>Each Exemplar-002 stage ran once per device with a common stitched first cycle and nine incoming cycles. The total excludes setup, reference preparation, downloads, verification, QC, story generation and full-resolution export. Batch24 and Quick50 show means of two fresh queues per device.</p>
-<h2>How closely did the outputs agree?</h2>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Windows RTX 3060 validation and Colab T4 benchmarks · Mosaic Prep 2.0.0</title>
+<meta name="description" content="Check what the Windows standalone app ran on a GeForce RTX 3060, compare CPU and T4 timings on Colab, and reproduce both tests.">
+<link rel="icon" href="assets/mosaic.svg">
+<style>
+@font-face{font-family:Inter;src:url(assets/400Regular.woff);font-weight:400;font-display:swap}
+@font-face{font-family:Inter;src:url(assets/700Bold.woff);font-weight:700;font-display:swap}
+:root{--ink:#191a2a;--copy:#414556;--violet:#5841b4;--teal:#08755e;--rule:#dcddea}
+*{box-sizing:border-box}
+body{font:16px/1.62 Inter,system-ui,sans-serif;background:#f8f8fc;color:var(--copy);margin:0}
+.wrap{max-width:990px;width:92%;margin:auto}
+header{background:#1d1b36;color:white;padding:22px 0 38px}
+nav,footer,.links{display:flex;gap:12px 24px;align-items:center;flex-wrap:wrap}
+nav,footer{justify-content:space-between}
+a{color:var(--violet);text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+header a{color:#eae5ff}
+header p{max-width:740px;color:#e2dff3;margin:0}
+h1,h2,h3{margin:0;line-height:1.17;letter-spacing:-.035em}
+h1{font-size:clamp(32px,5vw,50px);margin:32px 0 14px}
+h2,h3,strong,th,.total{color:var(--ink)}
+h2{font-size:clamp(25px,4vw,34px);margin:4px 0 12px}
+h3{font-size:20px;margin-top:26px}
+.tag{color:#98f0d4;font-weight:700}
+.jump{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:26px 0}
+.jump a{display:block;padding:18px 22px;border:1px solid var(--rule);border-radius:14px;text-decoration:none;background:white}
+.jump a:hover{border-color:var(--violet)}
+.jump b{display:block;font-size:19px}.jump span{color:var(--copy);font-size:15px}
+section{background:white;border:1px solid var(--rule);border-radius:18px;padding:clamp(16px,4vw,38px);margin:24px 0;scroll-margin-top:14px}
+.label{font-size:13px;text-transform:uppercase;letter-spacing:.09em;font-weight:700;color:var(--violet)}
+.pass{color:var(--teal)}
+p{margin:14px 0}.hardware,small{font-size:14px;color:#565c70}
+table{width:100%;border-collapse:collapse;font-size:15px;margin:18px 0 12px;font-variant-numeric:tabular-nums}
+td,th{border-bottom:1px solid var(--rule);padding:12px 10px;text-align:right;vertical-align:middle}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+thead th{font-size:13px;color:#585b72}
+.total{background:#f0edff;font-weight:700}
+#colab td:last-child{width:25%}
+i{display:block;height:7px;border-radius:2px;background:var(--teal)}
+i:first-child{background:var(--violet);margin-bottom:4px}
+.note{border-left:3px solid var(--teal);padding:12px 18px;background:#eefaf6}
+.links{margin-top:18px;font-size:15px;font-weight:700}
+footer{padding:0 0 38px}
+details{padding-top:16px;margin-top:18px;border-top:1px solid var(--rule)}
+summary{cursor:pointer;font-weight:700;color:var(--violet)}
+code{background:#f4f3fa;padding:1px 4px;overflow-wrap:anywhere}
+@media(max-width:690px){.jump{grid-template-columns:1fr;gap:10px}.jump a{padding:12px 14px}td,th{padding:10px 4px;font-size:13px}thead th{font-size:12px}#colab tr>:last-child,.key{display:none}.links{gap:10px 16px}header{padding-bottom:26px}.wrap{width:94%}nav{font-size:14px}.hardware{line-height:1.5}}
+@media print{body,header,header p,.tag,header a{background:white;color:black}.jump,nav,footer{display:none}section{break-inside:avoid}#colab{break-before:page}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<nav><a href="./#gpu-setup">← Mosaic Prep 2.0.0 tutorial</a><a href="https://github.com/jrlin1001/mosaic-prep/releases/tag/v2.0.0">Stable release</a></nav>
+<h1>GPU validation and benchmarks</h1>
+<p><span class="tag">1 January 2027</span> · The Windows test checked CUDA execution and numerical results. The Colab experiment measured how much time a GPU saved on the same host.</p>
+</div></header>
+<main class="wrap">
+<div class="jump">
+<a href="#windows"><b>Windows · GeForce RTX 3060 ↓</b><span>81,052 marker means checked across three datasets</span></a>
+<a href="#colab"><b>Colab · Tesla T4 ↓</b><span>11.00× faster across three Exemplar-002 stages</span></a>
+</div>
+<section id="windows">
+<div class="label pass">Windows standalone · 2.0.0-rc.1 · Passed</div>
+<h2>Did the Windows app use the GPU?</h2>
+<p class="hardware">GeForce RTX 3060 · 12 GB VRAM · PyTorch 2.7.1+cu126 · CUDA 12.6</p>
+<p>The operator saw <strong>GPU ready</strong> after launch. The packaged runtime recorded Cellpose inference on <code>cuda:0</code> and 99 batches of GPU intensity calculations. The validator stops if CUDA is unavailable.</p>
+<table aria-label="Windows validation by dataset">
+<thead><tr><th scope="col">Input</th><th scope="col">Scope</th><th scope="col">Means</th><th scope="col">Time (s)</th></tr></thead>
+<tbody>
+<tr><th scope="row">Exemplar-002</th><td>4 field pairs</td><td>716</td><td>18.398</td></tr>
+<tr><th scope="row">Batch24</th><td>24 inputs</td><td>79,936</td><td>82.751</td></tr>
+<tr><th scope="row">Quick50</th><td>50 inputs</td><td>400</td><td>52.278</td></tr>
+<tr class="total"><th scope="row">Total</th><td></td><td>81,052</td><td>153.427</td></tr>
+</tbody></table>
+<p class="note">These times include verification and queue replay. The Windows run used a crop for Cellpose and had no matched CPU baseline. Comparing these times with the T4 table would give a misleading speedup.</p>
+<h3>What passed?</h3>
+<p><strong>Exemplar-002.</strong> The CPU and GPU registration shifts for cycles 9 and 10 differed by at most 3.81 × 10<sup>−7</sup> pixels. Cellpose detected 179 nuclei in a 512 × 512 crop from cycle 9.</p>
+<p><strong>Batch24.</strong> All 9,992 supplied object labels survived. The maximum absolute error across 79,936 means was zero. The run detected all six QC targets. Across 840 synthetic H&amp;E landmarks, mean and maximum errors were 0.0138 and 0.0681 pixels. All 24 fits still awaited human review.</p>
+<p><strong>Quick50.</strong> The test checked 100 planes and detected all five clipping controls. It also measured four fixed regions per input. Reopening both queues reused all 294 completed stages.</p>
+<div class="links"><a href="https://github.com/jrlin1001/mosaic-prep/releases/download/v2.0.0/windows-rtx3060-rc1.json">Download RTX 3060 JSON</a><a href="./#windows-test">Repeat the Windows test</a><a href="https://github.com/jrlin1001/mosaic-prep/tree/v2.0.0/validation/v20/windows-rtx3060">Test scope and source</a></div>
+</section>
+<section id="colab">
+<div class="label">Google Colab · Linux · 2.0.0-beta.1</div>
+<h2>Where did the Tesla T4 save time?</h2>
+<p class="hardware">2 Xeon vCPUs · Tesla T4 · PyTorch 2.7.1 · CUDA 12.6</p>
+<p>On Exemplar-002, three stages took <strong>19 minutes on CPU and 1 minute 44 seconds on T4</strong>. Cellpose accounted for 94% of the savings. The smaller queues finished within a few seconds of their CPU times.</p>
+<table aria-label="CPU and Tesla T4 elapsed seconds">
+<thead><tr><th scope="col">Workload</th><th scope="col">CPU (s)</th><th scope="col">T4 (s)</th><th scope="col">CPU ÷ T4</th><th scope="col">Time within row</th></tr></thead>
+<tbody><tr><th scope="row">Registration</th><td>40.85</td><td>12.53</td><td>3.26×</td><td aria-hidden="true"><i style="width:100.00%"></i><i style="width:30.68%"></i></td></tr>
+<tr><th scope="row">Cellpose</th><td>1,023.17</td><td>52.26</td><td>19.58×</td><td aria-hidden="true"><i style="width:100.00%"></i><i style="width:5.11%"></i></td></tr>
+<tr><th scope="row">Quantification</th><td>75.52</td><td>38.79</td><td>1.95×</td><td aria-hidden="true"><i style="width:100.00%"></i><i style="width:51.37%"></i></td></tr>
+<tr class="total"><th scope="row">Three-stage total</th><td>1,139.54</td><td>103.58</td><td>11.00×</td><td aria-hidden="true"><i style="width:100.00%"></i><i style="width:9.09%"></i></td></tr>
+<tr><th scope="row">Batch24</th><td>54.26</td><td>52.64</td><td>1.03×</td><td aria-hidden="true"><i style="width:100.00%"></i><i style="width:97.01%"></i></td></tr>
+<tr><th scope="row">Quick50</th><td>8.54</td><td>8.91</td><td>0.96×</td><td aria-hidden="true"><i style="width:95.80%"></i><i style="width:100.00%"></i></td></tr></tbody></table>
+<small>The first four rows cover Exemplar-002. <span class="key">Each row compares CPU (purple, top) with T4 (green, bottom) on its own scale.</span></small>
+<p>Each stage ran once per device with the same stitched first cycle and nine incoming cycles. The total excludes setup, reference preparation, downloads, verification, QC, story generation and full-resolution export. Batch24 and Quick50 show means of two fresh queues per device.</p>
+<h3>How closely did the outputs agree?</h3>
 <p>Both devices registered all 270 incoming fields directly. Independent Cellpose runs found 43,175 nuclei on CPU and 43,083 on T4. Foreground Dice was 0.9937 and instance F1 was 0.9935. Match objects spatially before comparing independent masks.</p>
-<p>With a shared mask, 1,649,409 of 1,727,000 marker means matched exactly. The mean absolute difference was 0.0004384 intensity units. Both synthetic queues had identical QC flags across devices. These checks measure agreement between devices. Segmentation accuracy requires a separate reference.</p>
-<h2>Reproduce the comparison</h2>
-<p><a href="https://colab.research.google.com/github/jrlin1001/mosaic-prep/blob/v2.0.0-rc.1/notebooks/Mosaic_Prep_v2_Benchmark.ipynb">Open the benchmark notebook</a> in a fresh Colab T4 session. Use the public inputs, allow about 35–45 minutes on similar hardware, save the outputs and disconnect the runtime.</p>
-<p><a href="https://github.com/jrlin1001/mosaic-prep/releases/download/v2.0.0-rc.1/Mosaic_Prep_v2_Colab_Benchmark.zip">Download results and scripts</a> · <a href="https://github.com/jrlin1001/mosaic-prep/tree/main/validation/v20/colab-t4">Methods, CSV and raw records</a></p></main></body></html>
+<p>With a shared mask, 1,649,409 of 1,727,000 marker means matched exactly. The mean absolute difference was 0.0004384 intensity units. QC flags agreed across devices on both queues. Segmentation accuracy requires a separate reference.</p>
+<details><summary>Repeat the Colab experiment</summary><p>Open the notebook on a fresh T4 runtime and run all cells with the public inputs. Allow about 35–45 minutes on similar hardware. Save the outputs before disconnecting and deleting the runtime.</p></details>
+<div class="links"><a href="https://colab.research.google.com/github/jrlin1001/mosaic-prep/blob/v2.0.0/notebooks/Mosaic_Prep_v2_Benchmark.ipynb">Open in Colab</a><a href="https://github.com/jrlin1001/mosaic-prep/releases/download/v2.0.0/Mosaic_Prep_v2_Colab_Benchmark.zip">Download T4 results and scripts</a><a href="https://github.com/jrlin1001/mosaic-prep/tree/v2.0.0/validation/v20/colab-t4">Methods and CSV</a></div>
+</section>
+</main>
+<footer class="wrap"><a href="./#gpu-setup">Set up your GPU</a><a href="#windows">Back to Windows results ↑</a></footer>
+</body></html>
