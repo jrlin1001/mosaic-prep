@@ -6,6 +6,7 @@ without a CUDA device.
 """
 
 import math
+
 import numpy as np
 
 
@@ -181,7 +182,9 @@ def _filter(a, k, axis, mirror=False):
     import torch.nn.functional as F
 
     radius = len(k) // 2
-    n = a.shape[axis]
+    # Spatial axes are always last. Each optional leading field is independent.
+    spatial = axis - 2
+    n = a.shape[spatial]
     span = n - 1 if mirror else n
     if span == 0:
         return a * k.sum()
@@ -189,9 +192,12 @@ def _filter(a, k, axis, mirror=False):
     indices = torch.where(
         indices < n, indices, 2 * span - indices - (0 if mirror else 1)
     )
-    expanded = torch.index_select(a, axis, indices)
+    expanded = torch.index_select(a, spatial, indices)
     kernel = k[:, None] if axis == 0 else k[None, :]
-    return F.conv2d(expanded[None, None], kernel[None, None])[0, 0]
+    filtered = F.conv2d(
+        expanded.reshape(-1, 1, *expanded.shape[-2:]), kernel[None, None]
+    )
+    return filtered.reshape(a.shape)
 
 
 def _gaussian(a, sigma, laplacian=False):
@@ -265,24 +271,26 @@ def _ncc_scores(a, b):
     import torch.nn.functional as F
     from scipy.fft import next_fast_len
 
-    h, w = b.shape
-    ny, nx = a.shape[0] - h + 1, a.shape[1] - w + 1
+    h, w = b.shape[-2:]
+    ny, nx = a.shape[-2] - h + 1, a.shape[-1] - w + 1
     if min(ny, nx) < 1:
         raise ValueError("A registration template must fit inside its reference.")
     # Only valid placements are used, so padding to the next fast length of
     # the larger array suffices. The circular part is discarded.
-    size = tuple(next_fast_len(i) for i in a.shape)
-    b = b - b.mean()
+    size = tuple(next_fast_len(i) for i in a.shape[-2:])
+    b = b - b.mean(dim=(-2, -1), keepdim=True)
 
     def boxes(z):
-        sat = F.pad(z.cumsum(0).cumsum(1), (1, 0, 1, 0))
-        return (sat[h:, w:] - sat[:-h, w:]) - (sat[h:, :-w] - sat[:-h, :-w])
+        sat = F.pad(z.cumsum(-2).cumsum(-1), (1, 0, 1, 0))
+        return (sat[..., h:, w:] - sat[..., :-h, w:]) - (
+            sat[..., h:, :-w] - sat[..., :-h, :-w]
+        )
 
-    variance = boxes(a.square()) - boxes(a).square() / b.numel()
-    energy = (variance * b.square().sum()).clamp_(min=0)
+    variance = boxes(a.square()) - boxes(a).square() / (h * w)
+    energy = (variance * b.square().sum(dim=(-2, -1), keepdim=True)).clamp_(min=0)
     numerator = torch.fft.irfft2(
         torch.fft.rfft2(a, s=size) * torch.fft.rfft2(b, s=size).conj(), s=size
-    )[:ny, :nx]
+    )[..., :ny, :nx]
     return torch.where(energy > 0, numerator / energy.sqrt(), 0.0).clamp_(-1.0, 1.0)
 
 
@@ -340,3 +348,100 @@ def match_patch(patch, raw, margin, device="cuda"):
         a = a[iy : iy + b.shape[0] + 16, ix : ix + b.shape[1] + 16]
     p, s = _ncc_peak(a, b)
     return p + start - margin, s
+
+
+def _batch_peak(scores, first=None):
+    """Refine one spatial maximum per field without synchronizing for each peak."""
+    import torch
+
+    n, h, w = scores.shape
+    rows = torch.arange(n, device=scores.device)
+    if first is not None:
+        # A narrow refinement region at the bottom/right may have an offset
+        # within a fixed-size window. Ignore the added top/left positions.
+        before = (
+            torch.arange(h, device=scores.device)[None, :, None]
+            < first[:, 0, None, None]
+        ) | (
+            torch.arange(w, device=scores.device)[None, None, :]
+            < first[:, 1, None, None]
+        )
+        scores.masked_fill_(before, -torch.inf)
+    idx = scores.flatten(1).argmax(1)
+    y, x = idx // w, idx % w
+    pos = torch.stack((y, x), 1)
+    interior = (
+        (pos > (0 if first is None else first)).all(1) & (y < h - 1) & (x < w - 1)
+    )
+    mid = scores[rows, y, x].double()
+    lo = torch.stack(
+        (scores[rows, (y - 1).clamp_min(0), x], scores[rows, y, (x - 1).clamp_min(0)]),
+        1,
+    ).double()
+    hi = torch.stack(
+        (
+            scores[rows, (y + 1).clamp_max(h - 1), x],
+            scores[rows, y, (x + 1).clamp_max(w - 1)],
+        ),
+        1,
+    ).double()
+    den = 2 * mid[:, None] - lo - hi
+    delta = torch.where((den > 0) & interior[:, None], 0.5 * (hi - lo) / den, 0.0)
+    return pos + delta, torch.where(interior, mid, 0.0)
+
+
+def match_patches(patches, raws, margin, device="cuda"):
+    """Batched stitched-reference NCC. Each row compares only its own field pair.
+
+    The caller bounds the batch before TIFF reads. Full-resolution arrays stay
+    on the selected device through both FFT searches and subpixel refinement.
+    """
+    import torch
+    import torch.nn.functional as F
+
+    if (
+        not len(raws)
+        or len(patches) != len(raws)
+        or raws[0].ndim != 2
+        or patches[0].ndim != 2
+    ):
+        raise ValueError("Provide equally many patches and raw fields.")
+    if margin <= 0 or 2 * margin >= min(raws[0].shape):
+        raise ValueError("Invalid incoming field registration margin.")
+
+    def bandpass(z):
+        return _gaussian(z, 1) - _gaussian(z, 5)
+
+    def reduced(z):
+        padded = F.pad(z[:, None], (2, 1, 2, 1), mode="reflect")
+        return F.avg_pool2d(padded, 4, 4)[:, 0]
+
+    # Stack only the current group, transferring uint8/uint16 at native size.
+    raw = torch.from_numpy(np.stack(raws)).to(device).float()
+    valid = raw.amax((-2, -1)) != raw.amin((-2, -1))
+    b = bandpass(raw)[:, margin:-margin, margin:-margin].contiguous()
+    del raw
+    valid &= b.std(dim=(-2, -1)) >= 0.01
+    a = bandpass(torch.from_numpy(np.stack(patches)).to(device).float())
+    start = 0
+    first = None
+    if min(raws[0].shape) >= 512:
+        coarse, _ = _batch_peak(_ncc_scores(reduced(a), reduced(b)))
+        desired = ((coarse * 4).round().long() - 8).clamp_min(0)
+        h, w = min(a.size(1), b.size(1) + 16), min(a.size(2), b.size(2) + 16)
+        start = torch.stack(
+            (
+                desired[:, 0].clamp_max(a.size(1) - h),
+                desired[:, 1].clamp_max(a.size(2) - w),
+            ),
+            1,
+        )
+        first = desired - start
+        # unfold makes a strided view; materialize just one crop per pair.
+        windows = a.unfold(1, h, 1).unfold(2, w, 1)
+        a = windows[torch.arange(len(raws), device=device), start[:, 0], start[:, 1]]
+        del windows
+    pos, score = _batch_peak(_ncc_scores(a, b), first)
+    result = torch.cat((pos + start - margin, score[:, None]), dim=1)
+    # A single host synchronization for all positions and scores.
+    return torch.where(valid[:, None], result, 0.0).cpu().numpy()

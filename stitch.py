@@ -85,6 +85,7 @@ class FastLayer(LayerRegistration, reg.LayerAligner):
 
 
 from pixels import plane
+from prep_io import ordered_map
 
 
 def fit_profile(group, channel, count, device):
@@ -112,7 +113,10 @@ def fit_profile(group, channel, count, device):
     if len(files) < 4:
         raise ValueError("Use four or more tiles for fitting, or turn correction off.")
     idx = np.linspace(0, len(files) - 1, min(len(files), count), dtype=int)
-    sample = np.stack([plane(group, i, channel) for i in idx])
+    # Each reader owns its TIFF handle. Fill a single stack in sample order.
+    sample = np.empty((len(idx), *group["size"]), dtype=group["dtype"])
+    for j, raw in enumerate(ordered_map(lambda i: plane(group, i, channel), idx)):
+        sample[j] = raw
     if not sample.any():
         raise ValueError("Blank channel. Check markers or disable correction.")
     fit = BatchBasic(device=device, working_size=64, get_darkfield=False)

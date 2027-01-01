@@ -53,7 +53,9 @@ class VirtualImage:
         self.cache = lru_cache(maxsize=max(1, min(64, 192 * 1024**2 // (4 * th * tw))))(
             self._tile
         )
-        self.fields = lru_cache(maxsize=2)(self._fields)
+        # Keep flat/dark pairs for concurrently rendered channels, capped by bytes.
+        capacity = max(1, min(8, (128 << 20) // (8 * th * tw)))
+        self.fields = lru_cache(maxsize=capacity)(self._fields)
         edge = lambda n: np.minimum(np.arange(n) + 1, n - np.arange(n)).astype(
             "float32"
         )

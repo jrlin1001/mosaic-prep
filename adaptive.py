@@ -222,7 +222,7 @@ def _assess(old, v, new_pairs, log):
         review = "cells_review.csv"
         out.to_csv(root / review, index=False)
     doc = dict(
-        version="0.9.0",
+        version="1.0.0",
         project_sha256=sha(v.folder / "project.json"),
         analysis_sha256=sha(v.folder / "analysis.json") if analysis else None,
         cycles=res,

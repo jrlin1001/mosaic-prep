@@ -43,7 +43,7 @@ details{margin-top:15px}summary{color:#d0c2ff}
 @media(max-width:865px){header{height:auto;flex-wrap:wrap;padding:8px}.brand{font-size:17px}main{display:block;height:auto}#desk{height:66vh}#landing{margin:30px auto;padding:24px}#list{max-height:45vh}.row{flex-wrap:wrap}}
 </style><link rel="stylesheet" href="qc.css">
 <header>
-<div class="brand"><svg width="33" height="34" viewBox="0 0 32 32" fill="none" stroke-width="2.5" stroke-linejoin="round"><path d="M2 21l14 8 14-8" stroke="#61e6c3"/><path d="M2 15l14 8 14-8" stroke="#ff6998"/><path d="M2 9l14 8 14-8-14-7z" stroke="#b9a3ff" fill="#3c3356"/></svg><div>Mosaic <span>Prep</span></div></div><span class="tag wide">v0.9.0</span>
+<div class="brand"><svg width="33" height="34" viewBox="0 0 32 32" fill="none" stroke-width="2.5" stroke-linejoin="round"><path d="M2 21l14 8 14-8" stroke="#61e6c3"/><path d="M2 15l14 8 14-8" stroke="#ff6998"/><path d="M2 9l14 8 14-8-14-7z" stroke="#b9a3ff" fill="#3c3356"/></svg><div>Mosaic <span>Prep</span></div></div><span class="tag wide">v1.0.0</span>
 <div class="grow"></div><select id="device" aria-label="Compute device" title="Local processing"><option value="cpu">CPU</option><option disabled value="cuda">CUDA GPU</option></select>
 <button id="batchOpen" class="activeBtn">Batch</button><button class="ghost" id="open">Open project</button><button id="stitched">Open stitched / Orion</button><button id="new">+ New assembly</button><button id="append" disabled>Append cycles</button><button id="analyze" disabled>Cell analysis</button><button class="primary" id="export" disabled>Export</button></header>
 <main>
@@ -73,7 +73,7 @@ details{margin-top:15px}summary{color:#d0c2ff}
 <div class="grid" id="fitopts"><div><label for="samples">Sample tiles per channel</label><input id="samples" type="number" value="16"></div></div>
 <div class="grid"><div><label for="anchor">ASHLAR reference channel</label><select id="anchor"></select></div><div><label for="shift">Maximum shift (µm)</label><input id="shift" type="number" value="30"></div><div><label for="pixel">Pixel size (µm)</label><input id="pixel" type="number" step="any"></div><div><label for="overlap">Tile overlap (%)</label><input id="overlap" type="number" value="25"></div></div>
 <p id="stageNote"></p>
-<details><summary>Channel names, workers and output</summary><label for="names">One unique marker per line, in acquisition order</label><textarea rows="5" id="names"></textarea><label for="workers">Registration workers</label><input type="number" id="workers" value="4"><label for="output">Create project inside</label><input id="output"></details>
+<details><summary>Channel names, workers and output</summary><label for="names">One unique marker per line, in acquisition order</label><textarea rows="5" id="names"></textarea><label for="workers">Registration and I/O workers</label><input type="number" id="workers" value="4"><label for="output">Create project inside</label><input id="output"></details>
 <div class="row end"><button id="change">Change input</button><button id="run" class="primary">Build virtual assembly</button></div></div>
 <div id="extend">
 <p id="appendStats"></p>
@@ -104,15 +104,15 @@ details{margin-top:15px}summary{color:#d0c2ff}
 <p>Test crop uses up to 512 × 512 pixels around your last click or the slide center. First use downloads the model. Full-slide CPU runs can take several minutes.</p></div>
 <div id="quantopts">
 <div class="grid">
-<div><label for="qworkers">Quantification workers</label><input type="number" id="qworkers" value="2" min="1" max="4"></div>
+<div><label for="qworkers">Measurement I/O workers</label><input type="number" id="qworkers" value="2" min="1" max="4"></div>
 <div><label for="precision">Mean intensity</label><select id="precision"><option value="">Full precision</option><option value="0">Round to integer</option><option value="2">Two decimals</option></select></div>
 </div>
 <label class="row"><input id="morph" type="checkbox" checked>Include full MCQuant morphology</label>
-<p>Mean intensities use corrected native pixels. Centroids and area are always included.</p>
+<p>Intensities use corrected native pixels. CUDA groups markers on the GPU. Centroids, area and optional morphology run on the CPU.</p>
 </div>
 <div class="row end"><button id="preview">Test crop</button><button id="startCells" class="primary">Run analysis</button></div>
 </div>
-<div id="cellResults"><p id="cellSummary"></p><h3>Local output folder</h3><p id="outFolder" style="overflow-wrap:anywhere"></p><p id="outputList"></p><p>Select Mask to show labels. Click tissue to inspect outlines in a native crop.</p><div class="row end"><a href="cells.csv" download class="link" id="dlCSV">Save CSV</a><a href="labels.tif" download class="link">Save mask</a><button class="primary" id="showMask">Review mask</button></div></div>
+<div id="cellResults"><p id="cellSummary"></p><p id="deviceSummary"></p><h3>Local output folder</h3><p id="outFolder" style="overflow-wrap:anywhere"></p><p id="outputList"></p><p>Select Mask to show labels. Click tissue to inspect outlines in a native crop.</p><div class="row end"><a href="cells.csv" download class="link" id="dlCSV">Save CSV</a><a href="labels.tif" download class="link">Save mask</a><button class="primary" id="showMask">Review mask</button></div></div>
 <div id="base">
 <p id="baseHint"></p>
 <label>Original image</label><div class="row"><input id="imagePath" placeholder="Slide.ome.tif"><button data-path="imagePath">File</button><button id="orionFolder">Folder</button></div>
@@ -362,7 +362,7 @@ async function hardware(){
  const a=await api('hardware')
  for(const id of ['device','cpdevice']){
    $(id).options[1].disabled=!a.cuda
-   $(id).title=a.cuda?a.name+' · '+a.memory_mb+' MiB. Select CUDA GPU to accelerate supported operations.':a.reason
+   $(id).title=a.cuda?a.name+' · '+a.memory_mb+' MiB. Select CUDA GPU for batched field registration, Cellpose and marker measurements.':a.reason
  }
  txt('gpuInfo',a.cuda?a.name+' · '+a.memory_mb+' MiB total device memory':a.reason)
 }
@@ -372,6 +372,10 @@ $('showMask').onclick=()=>{$('modal').close();outlines=true;redraw()}
 function cellResults(){
  let c=v.cells;show('dlCSV',c.table);modal('cellResults','Cell analysis results')
  txt('cellSummary',c.count.toLocaleString()+(c.model==='nuclei'?' nuclei':' cells')+(c.table?' · '+v.names.length+' markers':''))
+ const e=c.execution||{}, steps=[]
+ if(e.model)steps.push('Cellpose '+e.model+(e.batch?' · up to '+e.batch+' tiles per pass':''))
+ if(e.measurement)steps.push('Quantification '+e.measurement+(e.channels>1?' · up to '+e.channels+' markers per block':''))
+ txt('deviceSummary',steps.join('  /  '))
  txt('outFolder',c.path);txt('outputList',c.table?'labels.tif · cells.csv · segmentation.json · measurements.json':'labels.tif · segmentation.json')
 }
 $('results').onclick=cellResults

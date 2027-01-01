@@ -72,7 +72,10 @@ def analyze(v, options, log=print):
             raise ValueError("Run Cellpose before quantification.")
         copy_mask(prev, out)
     else:
-        segment(v, out, log=log, **options.get("segmentation", {}))
+        settings = dict(options.get("segmentation", {}))
+        settings.setdefault("device", v.settings.get("device", "cpu"))
+        settings.setdefault("channel", v.settings.get("anchor", 0))
+        segment(v, out, log=log, **settings)
     if mode != "segment":
         from quant import quantify
 

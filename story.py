@@ -13,6 +13,7 @@ from pathlib import Path
 from PIL import Image
 
 from source import save
+from prep_io import ordered_map, read_workers
 from virtual import VirtualImage, display
 
 PALETTE = ["788cff", "27e6bf", "ff4f88", "ffd34b", "b285ff", "86ee49"]
@@ -51,11 +52,19 @@ def make_story(v, path, title, selected, scale, log=print):
     before, after = shell.split("__PAYLOAD__")
     sep = b'</script><script type="application/octet-stream" class="mosaic-block">'
     block = 3 * 1024 * 1024
+    # Overlap reads and percentile scaling with ordered PNG encoding.
+    # Cap work in flight for large display canvases.
+    workers = min(read_workers(v.settings, 2), max(1, 20_000_000 // (w * h)))
+
+    def render(channel):
+        return display(v.read(channel, scale=scale))
+
     with tempfile.TemporaryFile(dir=path.parent) as stream:
-        for ix, ch in enumerate(selected):
+        frames = ordered_map(render, selected, workers=workers, depth=workers + 1)
+        for ix, (ch, (u, bounds)) in enumerate(zip(selected, frames)):
             name = v.names[ch]
             log("story", f"{ix + 1}/{len(selected)} · {name}")
-            u, limits[name] = display(v.read(ch, scale=scale))
+            limits[name] = bounds
             im = Image.fromarray(u)
             chans.append(dict(Name=name, Path=f"c{ix}", Rendered=False))
             for z in range(levels + 1):
@@ -104,7 +113,7 @@ def make_story(v, path, title, selected, scale, log=print):
         exhibit = dict(
             Title=title,
             Header=f"Mosaic Prep · {scale}× downsample · display values only",
-            Credit="Generated from a virtual assembly with Mosaic Prep 0.9.0. Display limits use channel percentiles.",
+            Credit="Generated from a virtual assembly with Mosaic Prep 1.0.0. Display limits use channel percentiles.",
             PixelsPerMicron=1 / (v.settings["pixel"] * scale),
             MosaicDownsample=scale,
             MosaicRegion=dict(x=0, y=0, w=v.w, h=v.h),
@@ -149,6 +158,7 @@ def make_story(v, path, title, selected, scale, log=print):
         os.replace(tmp, path)
     report = dict(
         file=path.name,
+        io_workers=workers,
         channels=names,
         limits=limits,
         scale=scale,

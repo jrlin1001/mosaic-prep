@@ -9,9 +9,10 @@ import numpy as np
 import pandas as pd
 import tifffile as tf
 
+from accelerate import require_device
+from prep_io import read_workers
 from segment import sha
 from source import save
-from accelerate import require_device, label_sums
 
 SHAPE = [
     "X_centroid",
@@ -86,6 +87,7 @@ def measure(
     rounding=None,
     log=print,
     refresh=None,
+    stats=None,
 ):
     """Mean of all covered pixels per global ID, including zero-valued pixels."""
     if labels.shape != (v.h, v.w) or labels.dtype.kind not in "iu" or labels.min() < 0:
@@ -96,7 +98,13 @@ def measure(
     maximum = int(labels.max())
     if maximum < 1 or maximum > labels.size:
         raise ValueError("Empty or noncompact label range.")
-    counts = np.bincount(labels.ravel(), minlength=maximum + 1)
+    # Keep the integer conversion for bincount bounded on whole-slide TIFF maps.
+    counts = np.zeros(maximum + 1, dtype=np.int64)
+    for y in range(0, v.h, 1024):
+        for x in range(0, v.w, 4096):
+            part = labels[y : y + 1024, x : x + 4096].astype(np.int64, copy=False)
+            bc = np.bincount(part.ravel())
+            counts[: len(bc)] += bc
     if (counts[1:] == 0).any():
         raise ValueError("Labels must be consecutive positive IDs.")
     ids = np.arange(1, maximum + 1)
@@ -136,28 +144,43 @@ def measure(
                 if not region.any():
                     continue
                 pixels = v.read(i, x, y, region.shape[1], region.shape[0])
-                if device == "cuda":
-                    sums += label_sums(region, pixels, maximum, device)
-                else:
-                    sums += np.bincount(
-                        region.ravel(), weights=pixels.ravel(), minlength=maximum + 1
-                    )
-        means = sums[1:] / counts[1:]
-        return means if rounding is None else np.round(means, rounding)
+                sums += np.bincount(
+                    region.ravel(), weights=pixels.ravel(), minlength=maximum + 1
+                )
+        return i, sums
 
-    if device == "cuda":
-        # Bound device memory to one mask block and one channel at a time.
-        workers = 1
-        log("quant", "CUDA · integer grouped sums on native image blocks")
     indices = (
         sorted(set(refresh))
         if refresh is not None
         else list(range(first, len(v.names)))
     )
-    with ThreadPoolExecutor(workers) as pool:
-        for i, means in zip(indices, pool.map(one, indices)):
-            values[v.names[i]] = means
+    if stats is None:
+        stats = {}
+
+    def collect(rows):
+        for i, sums in rows:
+            means = sums[1:] / counts[1:]
+            values[v.names[i]] = (
+                means if rounding is None else np.round(means, rounding)
+            )
             log("quant", f"{i + 1}/{len(v.names)} · {v.names[i]}")
+
+    if device == "cuda":
+        from quant_cuda import channel_sums
+
+        readers = read_workers(v.settings, maximum=workers)
+        collect(channel_sums(v, labels, maximum, indices, readers, device, stats, log))
+    else:
+        stats.update(
+            backend="numpy.bincount",
+            device=device,
+            io_workers=min(workers, len(indices)),
+            max_batch_channels=int(bool(indices)),
+            label_uploads=0,
+            batches=0,
+        )
+        with ThreadPoolExecutor(workers) as pool:
+            collect(pool.map(one, indices))
     return pd.DataFrame(dict(CellID=ids, **values, **props))
 
 
@@ -196,8 +219,18 @@ def quantify(
         previous = pd.read_csv(folder0 / "cells.csv", float_precision="round_trip")
         detail = meta["detail"]
         rounding = meta["rounding"]
+    reduction = {}
     data = measure(
-        v, mask, first, previous, detail, workers, rounding, log, refresh=refresh
+        v,
+        mask,
+        first,
+        previous,
+        detail,
+        workers,
+        rounding,
+        log,
+        refresh=refresh,
+        stats=reduction,
     )
     measured = (
         sorted(set(refresh))
@@ -210,7 +243,8 @@ def quantify(
     result = dict(
         objects=len(data),
         channels=v.names,
-        workers=1 if v.settings.get("device") == "cuda" else workers,
+        workers=workers,
+        reduction=reduction,
         device=v.settings.get("device", "cpu"),
         reused_channels=len(v.names) - len(measured),
         measured_channels=len(measured),

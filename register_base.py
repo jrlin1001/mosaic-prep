@@ -1,13 +1,19 @@
 """Match incoming raw anchor fields directly against the stitched reference."""
 
-import shutil, time
-import numpy as np
+import shutil
+import time
+from contextlib import closing
+from itertools import islice
+
 import cv2
+import numpy as np
 import tifffile as tf
+
+from accelerate import match_patch, match_patches, require_device
 from pixels import plane, profile
-from source import discover, stamp, save
+from prep_io import ordered_map, read_workers
+from source import discover, save, stamp
 from stitched import check_names
-from accelerate import match_patch, require_device
 
 
 def highpass(a):
@@ -30,7 +36,7 @@ def peak(a, b):
     return p, s
 
 
-def match(v, g, i, center, anchor, device="cpu"):
+def _prepare(v, g, i, center, anchor):
     # Discard the outer margin to avoid seams and uncovered border pixels.
     raw = plane(g, i, anchor)
     h, w = raw.shape
@@ -44,7 +50,7 @@ def match(v, g, i, center, anchor, device="cpu"):
     l, t = max(x, 0), max(y, 0)
     right, bottom = min(v.w, x + w + 2 * r), min(v.h, y + h + 2 * r)
     if right <= l or bottom <= t:
-        return center, 0.0
+        return None
     patch = np.zeros((h + 2 * r, w + 2 * r), raw.dtype)
     for py in range(t, bottom, 2048):
         for px in range(l, right, 2048):
@@ -58,6 +64,15 @@ def match(v, g, i, center, anchor, device="cpu"):
             patch[py - y : py - y + len(block), px - x : px - x + block.shape[1]] = (
                 block
             )
+    return patch, raw, margin, y, x
+
+
+def match(v, g, i, center, anchor, device="cpu"):
+    pair = _prepare(v, g, i, center, anchor)
+    if pair is None:
+        return center, 0.0
+    patch, raw, margin, y, x = pair
+    h, w = raw.shape
     if device == "cuda":
         p, score = match_patch(patch, raw, margin, device)
         return (p + [y, x], score) if score > 0 else (center, 0.0)
@@ -82,7 +97,51 @@ def match(v, g, i, center, anchor, device="cpu"):
     return p + [y, x] - margin, score
 
 
-def register(v, g, anchor, overlap, log, device="cpu"):
+def _limits(v, g, device, batch_size, io_workers):
+    """Limit simultaneous fields both before reads and during device processing."""
+    if batch_size is not None and (
+        type(batch_size) is not int or not 1 <= batch_size <= 8
+    ):
+        raise ValueError("Use 1–8 fields per CUDA batch.")
+    if io_workers is not None and (
+        type(io_workers) is not int or not 1 <= io_workers <= 4
+    ):
+        raise ValueError("Use 1–4 registration readers.")
+    h, w = g["size"]
+    r = max(24, round(max(h, w) * 0.2))
+    pixels = h * w + (h + 2 * r) * (w + 2 * r)
+    readers = min(
+        io_workers or read_workers(v.settings), max(1, (256 << 20) // (pixels * 16))
+    )
+    batch = 1
+    if device == "cuda":
+        import torch
+
+        # Estimate bandpass, FFT and workspace storage, leave space for other
+        # tensors. Never retry a failed device operation on CPU.
+        free, _ = torch.cuda.mem_get_info()
+        budget = min(768 << 20, free // 3)
+        batch = min(batch_size or 4, max(1, budget // (40 * pixels)))
+    return batch, readers
+
+
+def _batch_matches(pairs, centers, sizes, device="cuda"):
+    """Restore acquisition order including fields outside the reference."""
+    result = [(p, 0.0) for p in centers]
+    keep = [i for i, pair in enumerate(pairs) if pair is not None]
+    if keep:
+        patches, raws, margins, ys, xs = zip(*(pairs[i] for i in keep))
+        values = match_patches(patches, raws, margins[0], device)
+        sizes.append(len(keep))
+        for i, row, y, x in zip(keep, values, ys, xs, strict=True):
+            if row[2] > 0:
+                result[i] = (row[:2] + [y, x], float(row[2]))
+    return result
+
+
+def register(
+    v, g, anchor, overlap, log, device="cpu", *, batch_size=None, io_workers=None
+):
     nominal = (
         np.array(g["stage"]) / v.settings["pixel"]
         if g["stage"]
@@ -92,11 +151,33 @@ def register(v, g, anchor, overlap, log, device="cpu"):
     center = nominal + (np.array([v.h, v.w]) - nominal.max(axis=0) - g["size"]) / 2
     positions = []
     scores = []
-    for i, p in enumerate(center):
-        log("align", f"{g['names'][anchor]} · field {i + 1}/{len(center)}")
-        q, s = match(v, g, i, p, anchor, device)
-        positions.append(q)
-        scores.append(s)
+    require_device(device)
+    batch, readers = _limits(v, g, device, batch_size, io_workers)
+    readers = min(readers, len(center))
+    batch = min(batch, len(center))
+    sizes = []
+
+    def process(i):
+        # Each worker opens independent raw and stitched TIFF handles. CUDA
+        # processing stays on the consumer thread.
+        if device == "cuda":
+            return _prepare(v, g, i, center[i], anchor)
+        return match(v, g, i, center[i], anchor, device)
+
+    with closing(
+        ordered_map(process, range(len(center)), workers=readers, depth=readers)
+    ) as items:
+        for start in range(0, len(center), batch):
+            log(
+                "align",
+                f"{g['names'][anchor]} · field {min(start + batch, len(center))}/{len(center)}",
+            )
+            group = list(islice(items, batch))
+            if device == "cuda":
+                group = _batch_matches(group, center[start : start + batch], sizes)
+            for q, s in group:
+                positions.append(q)
+                scores.append(s)
     pos = np.array(positions)
     good = np.array(scores) >= 0.20
     if good.sum() < max(1, np.ceil(0.5 * len(good))):
@@ -130,6 +211,9 @@ def register(v, g, anchor, overlap, log, device="cpu"):
         ncc=scores,
         estimated=np.flatnonzero(~good).tolist(),
         method="stitched-ncc",
+        batch_size=batch,
+        batch_sizes=sizes,
+        io_workers=readers,
         device=device,
     )
 
@@ -239,7 +323,7 @@ def extend(
     v.verify()
     meta = dict(
         v.meta,
-        version="0.9.0",
+        version="1.0.0",
         settings=dict(v.settings, names=v.names + names, device=device),
         groups=allgroups,
         alignment=audit,

@@ -11,6 +11,7 @@ from orion import inspect_base, region  # noqa: F401
 from project import DEFAULT
 from virtual import VirtualImage
 from segment import sha
+from prep_io import ordered_map, read_workers
 
 
 def import_cells(v, mask, table, kind, log):
@@ -162,7 +163,7 @@ def import_stitched(
         save(
             stage / "project.json",
             dict(
-                version="0.9.0",
+                version="1.0.0",
                 groups=[g],
                 shape=g["size"],
                 settings=cfg,
@@ -192,12 +193,23 @@ def export_ome(v, path, log=print):
         raise FileExistsError(target)
     tmp = target.with_name("." + key() + ".ome.tif")
 
-    def tiles():
-        for c, name in enumerate(v.names):
-            log("ome", f"{c + 1}/{len(v.names)} · {name}")
+    def coordinates():
+        for c in range(len(v.names)):
             for y in range(0, v.h, 512):
                 for x in range(0, v.w, 512):
-                    yield v.read(c, x, y, min(512, v.w - x), min(512, v.h - y))
+                    yield c, x, y
+
+    def read_one(index):
+        c, x, y = index
+        return index, v.read(c, x, y, min(512, v.w - x), min(512, v.h - y))
+
+    def tiles():
+        readers = read_workers(v.settings)
+        # One TIFF writer owns all page offsets, regardless of read completion order.
+        for (c, x, y), tile in ordered_map(read_one, coordinates(), readers, readers * 2):
+            if not x and not y:
+                log("ome", f"{c + 1}/{len(v.names)} · {v.names[c]}")
+            yield tile
 
     v.verify()
     px = v.settings["pixel"]

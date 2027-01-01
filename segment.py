@@ -2,6 +2,7 @@
 
 import hashlib
 import importlib.metadata
+import itertools
 import math
 import time
 from pathlib import Path
@@ -9,6 +10,7 @@ from pathlib import Path
 import numpy as np
 import tifffile as tf
 
+from prep_io import ordered_map, read_workers
 from source import save
 
 
@@ -67,6 +69,60 @@ def finish_mask(path, min_size):
     return int(keep.sum())
 
 
+def _limits(v, channel, workers):
+    """Same 8-pixel sampling grid and linear percentiles, bounded by 16-bit range."""
+
+    def sample(point):
+        x, y = point
+        pixels = v.read(channel, x, y, min(1536, v.w - x), min(1536, v.h - y))
+        return np.bincount(pixels[::8, ::8].ravel())
+
+    counts = np.zeros(65536, dtype=np.int64)
+    points = ((x, y) for y in range(0, v.h, 1536) for x in range(0, v.w, 1536))
+    for block in ordered_map(sample, points, workers=workers, depth=2):
+        counts[: len(block)] += block
+    cdf = counts.cumsum()
+    ranks = (cdf[-1] - 1) * np.array([0.01, 0.998])
+    low = np.searchsorted(cdf, np.floor(ranks), side="right")
+    high = np.searchsorted(cdf, np.ceil(ranks), side="right")
+    fraction = ranks % 1
+    # Match NumPy's linear interpolation from the nearer end of each interval.
+    limits = np.where(
+        fraction < 0.5,
+        low + (high - low) * fraction,
+        high - (high - low) * (1 - fraction),
+    )
+    if limits[1] <= limits[0]:
+        raise ValueError("Insufficient dynamic range on " + v.names[channel])
+    return limits.tolist()
+
+
+def _gpu_batch(free_bytes):
+    """Choose a conservative cap on simultaneous 224 × 224 Cellpose patches."""
+    # Leave at least half of free VRAM for dynamics, tile reads and workspace.
+    budget = free_bytes // (2 * 128 * 1024**2)
+    return max(n for n in (1, 2, 4, 8, 16, 32) if n <= max(1, budget))
+
+
+def _eval_window(net, image, batch, options, log):
+    """Retry the same uncommitted window on CUDA, keeping mask order unchanged."""
+    import torch
+
+    retries = 0
+    while True:
+        try:
+            labels = net.eval(image, batch_size=batch, **options)[0]
+            return labels, batch, retries
+        except torch.cuda.OutOfMemoryError:
+            if not net.gpu or batch == 1:
+                raise
+        # The exception traceback must drop its tensor references before cleanup.
+        torch.cuda.empty_cache()
+        batch //= 2
+        retries += 1
+        log("segment", f"CUDA memory limit. Retrying this window with {batch} patches.")
+
+
 def segment(
     v,
     out,
@@ -107,7 +163,7 @@ def segment(
     log("segment", "Loading Cellpose. First use downloads model weights.")
     import torch
 
-    torch.set_num_threads(min(4, v.settings["workers"]))
+    torch.set_num_threads(read_workers(v.settings))
     if device == "cuda" and not torch.cuda.is_available():
         raise ValueError("CUDA unavailable. Select CPU.")
     from cellpose import models
@@ -121,25 +177,22 @@ def segment(
         raise ValueError(
             "Unexpected model file. Verify the Cellpose cache for " + model + "."
         )
-    net = models.CellposeModel(model_type=model, gpu=device == "cuda")
-    if device == "cuda" and not net.gpu:
-        raise ValueError("Cellpose could not initialize CUDA.")
+    gpu = device == "cuda"
+    target = (
+        torch.device("cuda", torch.cuda.current_device())
+        if gpu
+        else torch.device("cpu")
+    )
+    net = models.CellposeModel(model_type=model, gpu=gpu, device=target)
+    if net.gpu != gpu or net.device != target or net.net.device != target:
+        raise ValueError(f"Cellpose did not load on the requested device {target}.")
+    initial_batch = batch = _gpu_batch(torch.cuda.mem_get_info(target)[0]) if gpu else 8
+    workers = read_workers(v.settings, maximum=2)
+    log("segment", f"Cellpose on {target} · up to {batch} patches per forward pass")
     channels = [channel] + ([] if secondary is None else [secondary])
-    # Fixed normalization across windows. Sample native pixels at a regular stride.
-    limits = []
-    for c in channels:
-        samples = []
-        for y in range(0, v.h, 1536):
-            for x in range(0, v.w, 1536):
-                samples.append(
-                    v.read(c, x, y, min(1536, v.w - x), min(1536, v.h - y))[::8, ::8]
-                    .copy()
-                    .ravel()
-                )
-        lo, hi = np.percentile(np.concatenate(samples), [1, 99.8])
-        if hi <= lo:
-            raise ValueError("Insufficient dynamic range on " + v.names[c])
-        limits.append([float(lo), float(hi)])
+    norm_start = time.perf_counter()
+    limits = [_limits(v, c, workers) for c in channels]
+    norm_seconds = time.perf_counter() - norm_start
     mask = tf.memmap(
         out / "labels.tif",
         shape=(v.h, v.w),
@@ -147,36 +200,71 @@ def segment(
         photometric="minisblack",
         bigtiff=v.h * v.w >= 10**9,
     )
-    offset = links = step = 0
+    offset = links = retries = forwards = max_forward_batch = 0
+    inference_seconds = 0.0
     # use balanced blocks to avoid narrow slivers at right and bottom
     ys = np.linspace(0, v.h, math.ceil(v.h / tile) + 1, dtype=int).tolist()
     xs = np.linspace(0, v.w, math.ceil(v.w / tile) + 1, dtype=int).tolist()
-    for y, yy in zip(ys, ys[1:]):
-        for x, xx in zip(xs, xs[1:]):
-            step += 1
+
+    def prepare(bounds):
+        y, yy, x, xx = bounds
+        a, b = max(0, y - halo), max(0, x - halo)
+        h, w = min(v.h, yy + halo) - a, min(v.w, xx + halo) - b
+        planes = []
+        for c, (lo, hi) in zip(channels, limits):
+            u = v.read(c, b, a, w, h).astype("float32")
+            u -= lo
+            u /= hi - lo
+            np.clip(u, 0, 1, out=u)
+            planes.append(u)
+        image = planes[0] if len(planes) == 1 else np.stack(planes, axis=-1)
+        return image, a, b, (y, x, yy - y, xx - x)
+
+    def record_forward(module, inputs, outputs):
+        nonlocal forwards, max_forward_batch
+        if inputs[0].device != target or outputs[0].device != target:
+            raise RuntimeError("Cellpose forward pass ran on an unexpected device.")
+        forwards += 1
+        max_forward_batch = max(max_forward_batch, int(inputs[0].shape[0]))
+
+    options = {
+        "normalize": False,
+        "channels": [0, 0] if secondary is None else [1, 2],
+        "channel_axis": None if secondary is None else -1,
+        "diameter": diameter,
+        "flow_threshold": flow,
+        "cellprob_threshold": prob,
+        "min_size": min_size,
+    }
+    windows = (
+        (y, yy, x, xx)
+        for y, yy in itertools.pairwise(ys)
+        for x, xx in itertools.pairwise(xs)
+    )
+    # Only the reader threads prepare images. Inference and halo merging are serial.
+    prepared = ordered_map(prepare, windows, workers=workers, depth=2)
+    hook = net.net.register_forward_hook(record_forward) if gpu else None
+    try:
+        for step, (image, a, b, core) in enumerate(prepared, 1):
             log(
                 "segment",
                 f"Window {step}/{(len(ys) - 1) * (len(xs) - 1)} · {offset:,} objects",
             )
-            a, b = max(0, y - halo), max(0, x - halo)
-            planes = []
-            for c, (lo, hi) in zip(channels, limits):
-                u = v.read(c, b, a, min(v.w, xx + halo) - b, min(v.h, yy + halo) - a)
-                planes.append(np.clip((u.astype("float32") - lo) / (hi - lo), 0, 1))
-            image = planes[0] if len(planes) == 1 else np.stack(planes, axis=-1)
-            labels, _, _ = net.eval(
-                image,
-                normalize=False,
-                channels=[0, 0] if len(planes) == 1 else [1, 2],
-                channel_axis=None if len(planes) == 1 else -1,
-                diameter=diameter,
-                flow_threshold=flow,
-                cellprob_threshold=prob,
-                min_size=min_size,
-                batch_size=8,
-            )
-            offset, n = merge_window(mask, labels, a, b, (y, x, yy - y, xx - x), offset)
+            start = time.perf_counter()
+            before = forwards
+            labels, batch, reductions = _eval_window(net, image, batch, options, log)
+            inference_seconds += time.perf_counter() - start
+            if gpu and forwards == before:
+                raise RuntimeError(
+                    "No CUDA network execution observed for this window."
+                )
+            retries += reductions
+            offset, n = merge_window(mask, labels, a, b, core, offset)
             links += n
+    finally:
+        if hook is not None:
+            hook.remove()
+        prepared.close()
     mask.flush()
     del mask
     initial_count = offset
@@ -186,34 +274,44 @@ def segment(
             "Cellpose detected no objects. Check the selected marker or thresholds."
         )
     v.verify()
-    result = dict(
-        engine="Cellpose",
-        version=importlib.metadata.version("cellpose"),
-        model=model,
-        weights_sha256=sha(net.pretrained_model),
-        channels=[v.names[i] for i in channels],
-        diameter_px=diameter,
-        flow=flow,
-        cell_probability=prob,
-        min_size=min_size,
-        device=device,
-        shape_yx=[v.h, v.w],
-        normalization=limits,
-        window=tile,
-        halo=halo,
-        edges_yx=[ys, xs],
-        matched_across_windows=links,
-        removed_after_merge=initial_count - offset,
-        count=offset,
-        mask_sha256=sha(out / "labels.tif"),
-        seconds=round(time.perf_counter() - t, 3),
-    )
+    result = {
+        "engine": "Cellpose",
+        "version": importlib.metadata.version("cellpose"),
+        "model": model,
+        "weights_sha256": sha(net.pretrained_model),
+        "channels": [v.names[i] for i in channels],
+        "diameter_px": diameter,
+        "flow": flow,
+        "cell_probability": prob,
+        "min_size": min_size,
+        "device": device,
+        "model_device": str(net.net.device),
+        "initial_batch_size": initial_batch,
+        "batch_size": batch,
+        "cuda_forward_batches": forwards,
+        "max_forward_batch": max_forward_batch if gpu else None,
+        "oom_retries": retries,
+        "prefetch_workers": workers,
+        "normalization_seconds": round(norm_seconds, 4),
+        "inference_seconds": round(inference_seconds, 4),
+        "shape_yx": [v.h, v.w],
+        "normalization": limits,
+        "window": tile,
+        "halo": halo,
+        "edges_yx": [ys, xs],
+        "matched_across_windows": links,
+        "removed_after_merge": initial_count - offset,
+        "count": offset,
+        "mask_sha256": sha(out / "labels.tif"),
+        "seconds": round(time.perf_counter() - t, 3),
+    }
     save(out / "segmentation.json", result)
     return result
 
 
 if __name__ == "__main__":
     import argparse
+
     from virtual import VirtualImage
 
     p = argparse.ArgumentParser(description=__doc__)

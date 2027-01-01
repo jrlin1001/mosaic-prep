@@ -62,6 +62,19 @@ def reopen(folder, device=None):
     if cells:
         info = json.loads((folder / "analysis.json").read_text(encoding="utf8"))
         info["path"] = str(cells)
+        # Surface recorded devices, even when reopening the analysis on another host.
+        def record(name):
+            path = cells / (name + ".json")
+            return json.loads(path.read_text(encoding="utf8")) if path.is_file() else {}
+
+        seg = record("segmentation")
+        stats = record("measurements")
+        info["execution"] = {
+            "model": seg.get("model_device", seg.get("device")),
+            "batch": seg.get("max_forward_batch"),
+            "measurement": stats.get("device"),
+            "channels": stats.get("reduction", {}).get("max_batch_channels"),
+        }
     from review import latest
 
     last = latest(v)
@@ -88,6 +101,8 @@ def reopen(folder, device=None):
             matches.append(
                 f"{v.names[suggested[i]]} · {matched}/{len(registration['ncc'])} direct matches · minimum correlation {min(scores, default=0):.3f} · correction {g['correction']}"
             )
+            if registration.get("batch_sizes"):
+                matches[-1] += f" · CUDA groups up to {max(registration['batch_sizes'])} fields"
     from adaptive import latest as latest_adaptive
 
     adaptive_summary = latest_adaptive(v)

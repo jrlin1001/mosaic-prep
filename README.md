@@ -1,4 +1,4 @@
-# Mosaic Prep 0.9.0
+# Mosaic Prep 1.0.0
 
 [Interactive tutorial](https://jrlin1001.github.io/mosaic-prep/) · [Windows releases](https://github.com/jrlin1001/mosaic-prep/releases) · [Build and test logs](https://github.com/jrlin1001/mosaic-prep/actions/workflows/windows.yml) · [Mosaic suite](https://jrlin1001.github.io/mosaic/)
 
@@ -14,7 +14,13 @@ Extract the ZIP and open **Batch → JSON manifest**. Choose `AppendDemo/batch.j
 
 In cycle 3 a square of simulated signal loss covers 103 nuclei completely. Compare DNA_1 and DNA_3 in **Registration QC** to see which cells need review. The [automated regression](https://github.com/jrlin1001/mosaic-prep/actions/workflows/append-demo.yml) also checks tile positions, all 33,360 cell means and recovery after a pause. Run it from source with `python -m unittest -v test_append_demo`.
 
-## Compare CPU and GPU results in Google Colab
+## GPU processing in the 1.0 source edition
+
+Choose **CUDA GPU** in a CUDA-enabled source installation to register batches of incoming fields against a stitched slide and measure groups of markers. **Cell analysis** inherits the selected device and allows an independent Cellpose device. Prep reads image blocks in parallel with bounded queues and preserves acquisition order. Cellpose adjusts the GPU patch batch to available memory. The full Exemplar-002 comparison uses all 40 channels and runs Cellpose on the full reference image.
+
+The Windows preview linked below is the earlier CPU build. Existing 0.9 project files remain readable. Resume a paused 0.9 queue with its original application or start a fresh 1.0 output folder.
+
+## Earlier 0.9 CPU and GPU results in Google Colab
 
 All nine CUDA tests passed on a Tesla T4. Across four paired runs on the same Colab host, median registration time for 60 Exemplar-002 fields fell from **8.2446 s to 1.6534 s (4.99×)**. The synthetic workflow, including quantification, QC and export, took **9.4800 s on CPU and 7.1365 s on T4 (1.33×)**. It reused a supplied mask and excluded Cellpose inference and BaSiCPy fitting.
 

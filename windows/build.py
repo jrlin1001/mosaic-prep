@@ -17,7 +17,7 @@ runtime = dest / "runtime"
 site = runtime / "Lib" / "site-packages"
 models = dest / "models"
 exe = dest / "Start Mosaic Prep.exe"
-VERSION = "0.9.0"
+VERSION = "1.0.0"
 archive = out / f"Mosaic-Prep-{VERSION}-Windows-x64.zip"
 
 
