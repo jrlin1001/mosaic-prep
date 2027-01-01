@@ -35,7 +35,7 @@ def progress(stage, message):
         print(stage, message, flush=True)
 
 
-def timed(device, fn, *args, **kwargs):
+def timed(device, fn, /, *args, **kwargs):
     gc.collect()
     if device == "cuda":
         torch.cuda.synchronize()
@@ -66,6 +66,9 @@ def masks(a, b):
         )
         overlaps.update(dict(zip(ids.tolist(), n.tolist())))
     union = int(ca[1:].sum() + cb[1:].sum())
+    objects = int(np.count_nonzero(ca[1:]) + np.count_nonzero(cb[1:]))
+    if not objects:
+        raise ValueError("Neither device detected nuclei.")
     matched = []
     for key, area in overlaps.items():
         i, j = divmod(key, len(cb))
@@ -75,7 +78,7 @@ def masks(a, b):
     return {
         "foreground_dice": 2 * sum(overlaps.values()) / union,
         "matched_iou_gt_half": len(matched),
-        "instance_f1": 2 * len(matched) / (len(ca) + len(cb) - 2),
+        "instance_f1": 2 * len(matched) / objects,
         "median_matched_iou": float(np.median(matched)) if matched else None,
     }
 
@@ -288,6 +291,10 @@ def run(root):
             "quant_cuda_cpu_mask",
             dict(seconds=elapsed, objects=q["objects"], **q["reduction"]),
         )
+    meta = load(shared / "measurements.json")
+    assert meta["mask_sha256"] == load(cpu / "measurements.json")["mask_sha256"]
+    assert meta["reduction"]["device"] == "cuda"
+    assert meta["reduction"]["max_batch_channels"] > 1
     record("shared_mask", compare_tables(cpu, shared, v.names, report))
     for name in ("registration", "segment", "quant"):
         rec[name + "_speedup"] = (
