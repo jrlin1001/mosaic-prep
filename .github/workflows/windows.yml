@@ -2,12 +2,14 @@ name: Windows standalone
 on:
   workflow_dispatch:
   push:
-    branches: [main]
-    paths: ['windows/**', '.github/workflows/windows.yml','validation/v05/windows_exemplar.py', 'validation/append_demo/**', 'test_append_demo.py']
+    branches: [main, adaptive-multimodal-v1.6]
+    paths: ['windows/**', '.github/workflows/windows.yml','validation/v05/windows_exemplar.py', 'validation/append_demo/**', 'test_append_demo.py', 'validation/v16/**', 'test_*16.py', 'test_paired.py', 'test_revisit.py', 'test_adaptive15.py', 'test_multimodal.py', 'test_modality_io.py']
 permissions:
   contents: read
 jobs:
   build:
+    # The publisher checks the tested branch archive and its exact sources on merge.
+    if: github.event_name == 'workflow_dispatch' || github.ref != 'refs/heads/main' || !contains(github.event.head_commit.message, '[verified-windows]')
     runs-on: windows-2025
     timeout-minutes: 55
     steps:
@@ -21,7 +23,7 @@ jobs:
         run: python windows/build.py --output D:\mp
       - name: Extract and check the actual archive
         run: |
-          7z x "D:\mp\Mosaic-Prep-1.6.0.dev0-Windows-x64.zip" -oD:\test -bso0
+          7z x "D:\mp\Mosaic-Prep-1.6.0-Windows-x64.zip" -oD:\test -bso0
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           Set-Location 'D:\test\Mosaic Prep'
           & '.\Start Mosaic Prep.exe' --check
@@ -53,6 +55,22 @@ jobs:
         run: |
           Set-Location 'D:\test\Mosaic Prep'
           .\runtime\python.exe -I -X utf8 -u app\validation\v05\windows_exemplar.py --cellpose --report D:\mp\exemplar.json
+      - name: Run the synthetic two-cycle Orion and same-section H&E example in the extracted runtime
+        env:
+          OPENBLAS_NUM_THREADS: '1'
+          OMP_NUM_THREADS: '1'
+          MKL_NUM_THREADS: '1'
+        run: |
+          Set-Location 'D:\test\Mosaic Prep'
+          .\runtime\python.exe -I -B -X utf8 -u app\validation\v16\orion_demo.py D:\OrionResult --report D:\mp\orion-demo.json --package D:\mp\Mosaic_Prep_Orion_Demo.zip
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          .\runtime\python.exe -I -B -X utf8 -u app\validation\v16\windows_orion.py D:\mp\Mosaic_Prep_Orion_Demo.zip D:\mp\orion-demo.json
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $filename = 'Mosaic-Prep-1.6.0-Windows-x64.zip'
+          $file = Get-Item "D:\mp\$filename"
+          $sha = (Get-FileHash $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+          Write-Host "Windows archive · $($file.Length) bytes · $sha"
+          Get-Content "D:\mp\orion-demo.json"
       - uses: actions/upload-artifact@v4
         with:
           name: Mosaic-Prep-Windows-x64
@@ -63,3 +81,4 @@ jobs:
             D:/mp/*.sha256
             D:/mp/exemplar.json
             D:/mp/append-demo.json
+            D:/mp/orion-demo.json

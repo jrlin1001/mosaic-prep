@@ -15,7 +15,7 @@ from segment import sha
 from virtual import VirtualImage
 from workflow import analyze, copy_mask, current, key, publish
 
-VERSION = "1.6.0.dev0"
+VERSION = "1.6.0"
 LOCK = ".prep-batch.lock"
 RECEIPT = ".checkpoint.json"
 

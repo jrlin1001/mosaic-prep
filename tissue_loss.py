@@ -399,7 +399,7 @@ def detect(v, reference, moving, output, labels=None, log=print):
                 "Over half of reference support is uncertain. Check registration and marker signal."
             )
         data = dict(
-            version="1.6.0.dev0",
+            version="1.6.0",
             coverage_mode="all_pixels" if strict else "reference_samples",
             reference=reference,
             moving=moving,

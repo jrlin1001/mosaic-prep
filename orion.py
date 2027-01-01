@@ -526,7 +526,7 @@ def extend(
     v.verify()
     meta = dict(
         v.meta,
-        version="1.6.0.dev0",
+        version="1.6.0",
         settings=dict(v.settings, names=v.names + names, device=device),
         groups=groups,
         alignment=v.meta["alignment"] + [audit],

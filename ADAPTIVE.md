@@ -2,7 +2,7 @@
 
 A lab can analyze the first acquisition, decide which markers to collect next and return to the same tissue section. The decision to stain or reacquire stays with the lab. Prep keeps a fixed coordinate system and records each new acquisition in a separate project. It does not control the microscope.
 
-See the [development preview](FOLLOWUP.md) for a new grid, a cropped field, an alternate reference, or transfer of prior review columns.
+See the [follow-up acquisition guide](FOLLOWUP.md) for a new grid, a cropped field, an alternate reference, or transfer of prior review columns.
 
 ## Add an acquisition
 

@@ -24,7 +24,7 @@ from virtual import VirtualImage, display
 
 PALETTE = ["788cff", "27e6bf", "ff4f88", "ffd34b", "b285ff", "86ee49"]
 CACHE_BYTES = 128 << 20
-RENDER_VERSION = "1.6.0.dev0"  # Bump for changes to native assembly or display scaling.
+RENDER_VERSION = "1.6.0"  # Bump for changes to native assembly or display scaling.
 
 
 def pack(obj):
@@ -317,7 +317,7 @@ def make_story(v, path, title, selected, scale, log=print, *, companion=None):
         exhibit = dict(
             Title=title,
             Header=f"Mosaic Prep · {scale}× downsample · display values only",
-            Credit="Generated from a virtual assembly with Mosaic Prep 1.6.0.dev0. IF display limits use channel percentiles.",
+            Credit="Generated from a virtual assembly with Mosaic Prep 1.6.0. IF display limits use channel percentiles.",
             PixelsPerMicron=1 / (v.settings["pixel"] * scale),
             MosaicDownsample=scale,
             MosaicRegion=dict(x=0, y=0, w=v.w, h=v.h),
