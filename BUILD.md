@@ -18,3 +18,15 @@ The build expects an unused staging directory. For repeat builds pass a differen
 The test downloads and checks seven files from MCMICRO Exemplar-002. It starts the extracted EXE with the browser suppressed and uses the same local HTTP endpoints as the GUI. It registers cycle 9 with ASHLAR and supplied illumination profiles, exports the stitched TIFF, removes the temporary cycle 9 acquisition, imports the TIFF with a deterministic label control and appends cycle 10. It then compares the first four channels, checks all per-region means against the combined TIFF and verifies the Mosaic Data handoff. The optional Cellpose test predicts nuclei in a separate 512 × 512 tissue crop. Its object count is independent of the threshold-based controls used for quantification.
 
 The test writes exemplar.json. The [full ten-cycle validation](validation/v05/README.md) used a Linux source environment and the existing Cellpose nuclear labels. CPU results from a single specimen do not establish cross-scanner or clinical performance.
+
+## Append regression for future Windows builds
+
+The [Windows job](.github/workflows/windows.yml) verifies the [example ZIP](https://github.com/jrlin1001/mosaic-prep/releases/download/v0.9.0/Mosaic_Prep_Append_Demo.zip) against its [pinned SHA-256](validation/append_demo/Mosaic_Prep_Append_Demo.zip.sha256), then runs the extracted package on it. To repeat this check, download and extract the example to `D:\DemoInput`. From the newly built and extracted Mosaic Prep directory, use fresh output and report paths.
+
+```powershell
+.\runtime\python.exe -I -B -X utf8 app\validation\append_demo\run.py D:\DemoInput\AppendDemo D:\DemoResult --report D:\append-demo.json
+```
+
+The original v0.9.0 Windows ZIP predates this runner. Its GUI can process the dataset using the included batch manifest. Use the example's `check_run.py` to check an existing result.
+
+For the next release, retain both `append-demo.json` and `exemplar.json` in the Windows build artifact. The [publisher](.github/workflows/publish.yml) verifies the tested build and checks the [demo metrics](validation/append_demo/verify.jq) against the target version. When updating the application version, keep the demo download pinned to its original release. See [test details and tolerances](validation/append_demo/).

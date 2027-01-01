@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Mosaic Prep v0.9 · Multiplex image tutorial</title>
-  <meta name="description" content="Build a virtual slide, measure cells, append new cycles to a stitched OME-TIFF and open the result in Mosaic Data. Try the interactive Exemplar-002 comparison.">
+  <meta name="description" content="Build a virtual slide, measure cells, append new cycles to a stitched OME-TIFF and open the result in Mosaic Data. Explore the synthetic three-cycle demo and Exemplar-002 comparison.">
   <link rel="icon" href="assets/mosaic.svg">
   <link rel="stylesheet" href="style.css">
   <script src="tutorial.js" defer></script>
@@ -76,7 +76,8 @@
         <nav aria-label="On this page">
           <p class="eyebrow">On this page</p>
           <ol>
-            <li><a href="#start">Run the demo</a></li>
+            <li><a href="#start">Run the built-in demo</a></li>
+            <li class="aside-demo"><a href="#append-demo">Try the append demo</a></li>
             <li><a href="#assemble">Assemble raw tiles</a></li>
             <li><a href="#orion">Open an Orion slide</a></li>
             <li><a href="#qc">Check registration</a></li>
@@ -108,6 +109,58 @@
             <li>Click the tissue to inspect a full-resolution crop. Toggle the DNA channels from the two cycles to check whether the same nuclei line up. Use <strong>Fit slide</strong> to zoom out.</li>
           </ol>
           <p class="check"><svg aria-hidden="true"><use href="#check"/></svg><span><strong>Expected result</strong> &nbsp;An 832 × 832 pixel virtual slide with five channels across two cycles.</span></p>
+          <a class="next" href="#append-demo">Try the three-cycle append demo <svg aria-hidden="true"><use href="#right"/></svg></a>
+        </section>
+        <section id="append-demo">
+          <p class="eyebrow">Practice · Synthetic append demo</p>
+          <h2>Add two cycles to a stitched slide</h2>
+          <p>Start with a four-channel OME-TIFF, a nuclear mask and a cell table. Add two rounds of raw tiles without the original cycle 1 fields. In cycle 3, we removed all four signals from a 224 × 224 pixel square.</p>
+          <div class="actions">
+            <a class="button primary" href="https://github.com/jrlin1001/mosaic-prep/releases/download/v0.9.0/Mosaic_Prep_Append_Demo.zip"><svg aria-hidden="true"><use href="#download"/></svg>Download demo ZIP · 25.5 MiB</a>
+            <a class="button" href="https://github.com/jrlin1001/mosaic-prep/tree/main/validation/append_demo">Demo guide <svg aria-hidden="true"><use href="#external"/></svg></a>
+          </div>
+          <figure id="appendExample" hidden>
+            <div class="appendLab">
+              <div class="mode" role="group" aria-label="Compare registered cycles of the synthetic slide">
+                <button aria-pressed="false">Cycle 1 <span>Reference</span></button>
+                <button aria-pressed="false">Cycle 2 <span>Intact</span></button>
+                <button aria-pressed="true">Cycle 3 <span>Signal loss</span></button>
+              </div>
+              <div class="appendView">
+                <canvas width="768" height="624" id="appendSlide" role="img" aria-label="Registered synthetic slide"></canvas>
+                <div class="appendPanel">
+                  <div id="appendMarkers"><span></span><span></span><span></span><span></span></div>
+                  <dl id="appendReadout" aria-live="polite" aria-atomic="true">
+                    <div><dt>Direct matches</dt><dd></dd></div>
+                    <div><dt>Max. position error</dt><dd></dd></div>
+                    <div><dt>Loss candidates</dt><dd></dd></div>
+                  </dl>
+                  <div class="appendLayers">
+                    <label><input type="checkbox" id="appendGrid"> Tile grid</label>
+                    <label><input type="checkbox" id="appendZoom"> Zoom to loss area</label>
+                    <label><input type="checkbox" id="appendFlags"> Cycle 3 flags</label>
+                  </div>
+                </div>
+              </div>
+              <div id="appendLegend" hidden><span>84 candidates</span><span>19 uncertain</span>Fully blank nuclei only</div>
+            </div>
+            <figcaption>Switch between cycles 2 and 3 to compare the outlined region. Zoom in and turn on <strong>Cycle 3 flags</strong> to see how Prep classified the same nuclei. The grid shows the expected tile footprints, including 25% overlap.</figcaption>
+          </figure>
+          <h3>Run the demo in Prep</h3>
+          <ol>
+            <li>Extract the entire ZIP. For an offline preview, open <code>Mosaic_Prep_Quickstart.html</code>. In Prep, open <strong>Batch</strong> and choose an empty output folder outside <code>AppendDemo</code>.</li>
+            <li>Select <strong>JSON manifest</strong>, open <code>AppendDemo/batch.json</code> and click <strong>Start batch</strong>. Prep saves a virtual project, an offline Mosaic story and a 12-channel OME-TIFF.</li>
+            <li>Open the final project under <code>Demo/append-002/project</code>. In <strong>Registration QC</strong>, compare DNA_1 with DNA_3. Click <strong>Scan pair</strong>, enable <strong>Tissue</strong> and inspect the dark square. Open <strong>Cycle report</strong> for the cell counts.</li>
+          </ol>
+          <p class="check"><svg aria-hidden="true"><use href="#check"/></svg><span><strong>Verified CPU run</strong> &nbsp;Prep matched all 40 incoming tiles and preserved all 2,780 nuclear IDs and 11,120 original marker means.</span></p>
+          <p>Cycle 2 had no loss candidates. Of the 103 nuclei fully inside the blank square in cycle 3, Prep flagged 84 as possible loss and 19 as uncertain. No other nuclei were flagged as candidates. This simulated loss tests the software. Real tissue changes need visual review.</p>
+          <details>
+            <summary>Check the measurements against the simulation</summary>
+            <p>In the final project, <code>adaptive/cells_review.csv</code> has 336 blank values across the four cycle 3 markers for the 84 candidates. The analysis table <code>cells.csv</code> retains the measurements. The largest tile placement errors were 0.0015 px for cycle 2 and 0.0221 px for cycle 3.</p>
+            <p>From the extracted <code>AppendDemo</code> folder, run the included checker with Python 3.10 or later. Replace the quoted path with your batch output folder.</p>
+            <pre><code>python check_run.py "PATH_TO_RESULTS"</code></pre>
+            <p>Compare the ZIP against its <a href="https://github.com/jrlin1001/mosaic-prep/releases/download/v0.9.0/Mosaic_Prep_Append_Demo.zip.sha256">SHA-256 checksum</a> or see the <a href="https://github.com/jrlin1001/mosaic-prep/actions/workflows/append-demo.yml">automated regression results</a>.</p>
+          </details>
         </section>
         <section id="assemble">
           <p class="eyebrow">02 · Registration</p>

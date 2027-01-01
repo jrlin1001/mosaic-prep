@@ -6,6 +6,14 @@ Process multiplexed tissue images locally, from raw fields or a prestitched slid
 
 [Try the interactive DNA registration example](https://jrlin1001.github.io/mosaic-prep/#qc) · [Check a prestitched Orion slide](https://jrlin1001.github.io/mosaic-prep/#orion)
 
+## Try a stitched slide and two new cycles
+
+[Download the synthetic example (25.5 MiB)](https://github.com/jrlin1001/mosaic-prep/releases/download/v0.9.0/Mosaic_Prep_Append_Demo.zip) · [Explore all three cycles](https://jrlin1001.github.io/mosaic-prep/#append-demo) · [Test guide and ground truth](validation/append_demo/)
+
+Extract the ZIP and open **Batch → JSON manifest**. Choose `AppendDemo/batch.json` and an empty output folder outside the example. Click **Start batch**. Prep uses the original slide, mask and cell table, appends 40 raw fields, and exports a 12-channel OME-TIFF and a portable story. No original cycle 1 tiles or model download are needed.
+
+In cycle 3 a square of simulated signal loss covers 103 nuclei completely. Compare DNA_1 and DNA_3 in **Registration QC** to see which cells need review. The [automated regression](https://github.com/jrlin1001/mosaic-prep/actions/workflows/append-demo.yml) also checks tile positions, all 33,360 cell means and recovery after a pause. Run it from source with `python -m unittest -v test_append_demo`.
+
 ## What changed in v0.8 and v0.9
 
 - [Adaptive cycling](ADAPTIVE.md) lets a lab add acquisitions after reviewing an earlier result. With a fixed reference mask and measured parent, Prep retains previous values and quantifies the new channels. A new report lists the regions to review.

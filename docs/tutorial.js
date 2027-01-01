@@ -7,7 +7,12 @@ const navLinks = all('aside a[href^="#"],header .links a[href^="#"]');
 const jump = document.querySelector('.jump select');
 for (const a of all('aside a[href^="#"]')) jump.add(new Option(a.textContent, a.hash));
 jump.add(new Option('Back to top', '#top'));
-jump.addEventListener('change', () => { if (jump.value) location.hash = jump.value; });
+jump.addEventListener('change', () => {
+  if (!jump.value) return;
+  // The address may still refer to a section the reader scrolled away from.
+  if (location.hash === jump.value) byId(jump.value.slice(1)).scrollIntoView();
+  else location.hash = jump.value;
+});
 function trackSection() {
   let active = '';
   for (const s of sections) {
@@ -158,3 +163,99 @@ for (const button of all('[data-cycle]')) {
     byId('cycleText').textContent = saved[3];
   });
 }
+
+// Registered half-resolution composites from AppendDemo/Mosaic_Prep_Quickstart.html.
+// Synthetic centroids in native pixels. Join truth/means.csv (loss_fraction = 1)
+// to adaptive/cells_review.csv by CellID and group by QC_cycle_003.
+async function appendExample() {
+  const candidate = [
+    [881,577], [969,601], [910,675], [956,570], [977,526], [930,686], [920,637], [911,518],
+    [833,652], [947,518], [851,715], [865,687], [851,655], [807,698], [887,553], [817,568],
+    [866,715], [899,697], [920,588], [935,598], [824,612], [818,645], [968,653], [820,596],
+    [832,529], [921,544], [806,620], [825,702], [838,632], [942,659], [849,546], [807,584],
+    [904,573], [924,561], [967,547], [899,654], [958,687], [835,603], [819,548], [906,541],
+    [973,568], [885,532], [859,533], [850,561], [968,621], [938,644], [951,610], [953,644],
+    [931,615], [836,554], [810,655], [873,565], [995,631], [796,610], [884,652], [984,652],
+    [822,583], [935,531], [942,545], [882,701], [852,574], [980,634], [979,583], [815,675],
+    [891,673], [903,641], [817,631], [979,678], [937,576], [850,668], [893,582], [923,655],
+    [947,589], [905,557], [940,628], [956,702], [928,668], [836,584], [985,558], [876,674],
+    [806,638], [954,671], [836,670], [846,689],
+  ];
+  const uncertain = [
+    [993,529], [999,583], [789,643], [821,515], [984,505], [999,679], [967,507], [990,616],
+    [910,716], [925,506], [852,513], [1002,715], [789,582], [997,547], [790,627], [795,558],
+    [946,717], [793,523], [793,507],
+  ];
+  const cycles = [
+    {markers: ['DNA_1','PanCK','CD45','CD31'], offset: [0,0], stats: ['Reference','—','—']},
+    {markers: ['DNA_2','CD3','CD8','Ki67'], offset: [12,-8], stats: ['20 / 20','0.0015 px','0']},
+    {markers: ['DNA_3','CD20','CD68','SMA'], offset: [-9,11], stats: ['20 / 20','0.0221 px','84']}
+  ];
+  const images = await Promise.all(cycles.map(async (_,i) => {
+    const im = new Image();
+    im.src = 'assets/append-' + (i+1) + '.webp';
+    await im.decode();
+    return im;
+  }));
+  const board = byId('appendSlide'), ctx = board.getContext('2d');
+  const buttons = all('#appendExample button');
+  const grid = byId('appendGrid'), zoom = byId('appendZoom'), flags = byId('appendFlags');
+  let index = 2;
+  function draw() {
+    const {markers, offset, stats} = cycles[index];
+    buttons.forEach((b,i) => b.setAttribute('aria-pressed',String(i === index)));
+    all('#appendMarkers span').forEach((s,i) => {s.textContent = markers[i];});
+    all('#appendReadout dd').forEach((s,i) => {s.textContent = stats[i];});
+    const scale = zoom.checked ? 1.5 : 0.5;
+    ctx.save();
+    ctx.translate(board.width/2,board.height/2);
+    ctx.scale(scale,scale);
+    ctx.translate(zoom.checked ? -896 : -768,zoom.checked ? -612 : -624);
+    ctx.drawImage(images[index],0,0,1536,1248);
+    if (grid.checked) {
+      ctx.lineWidth = 1.4/scale;
+      ctx.strokeStyle = '#e9eaff88';
+      for (let y=0;y<4;y++) for (let x=0;x<5;x++) {
+        ctx.strokeRect(x*288+offset[0],y*288+offset[1],384,384);
+      }
+    }
+    ctx.lineWidth = 2.4/scale;
+    ctx.setLineDash([8/scale,5/scale]);
+    ctx.strokeStyle = '#fff';
+    ctx.strokeRect(784,500,224,224);
+    ctx.setLineDash([]);
+    if (flags.checked) {
+      ctx.fillStyle = '#ffe38b';
+      ctx.strokeStyle = '#71f7ff';
+      ctx.lineWidth = 1.6/scale;
+      for (const [x,y] of candidate) {
+        ctx.beginPath(); ctx.arc(x,y,3,0,2*Math.PI); ctx.fill();
+      }
+      for (const [x,y] of uncertain) {
+        ctx.beginPath(); ctx.arc(x,y,4,0,2*Math.PI); ctx.stroke();
+      }
+    }
+    ctx.restore();
+    // Native pixel spacing is 0.5 µm in both axes.
+    const length = zoom.checked ? 50 : 100;
+    ctx.fillStyle = '#070718cd';
+    ctx.fillRect(18,board.height-80,2*length*scale+30,64);
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 25px system-ui';
+    ctx.fillText(length+' µm',33,board.height-48);
+    ctx.fillRect(33,board.height-37,2*length*scale,5);
+    byId('appendLegend').hidden = !flags.checked;
+    board.setAttribute('aria-label','Synthetic cycle '+(index+1)+' showing '+markers.join(', ')+
+      (zoom.checked ? ' around the square' : ' across the slide')+
+      (index===2 ? ' with signal removed inside the square.' : ' with intact signal inside the square.')+
+      (flags.checked ? ' Cycle 3 flags mark 84 candidates and 19 uncertain nuclei.' : ''));
+  }
+  buttons.forEach((b,i) => b.addEventListener('click',() => {index=i;draw();}));
+  flags.addEventListener('change',() => {if (flags.checked) zoom.checked=true;draw();});
+  grid.addEventListener('change',draw);
+  zoom.addEventListener('change',draw);
+  draw();
+  byId('appendExample').hidden = false;
+  trackSection();
+}
+appendExample().catch(() => {byId('appendExample').hidden = true;});

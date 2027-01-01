@@ -2,6 +2,10 @@
 
 Use **Batch** to run slides sequentially on one computer. Start with an empty local output folder outside the input folders. You can queue an existing project, tiled microscopy data or a [prestitched image](ORION.md). Use a JSON manifest for a mix of inputs or to specify different settings and later acquisitions for each slide.
 
+## Try a complete manifest
+
+[Download the synthetic three-cycle example](https://github.com/jrlin1001/mosaic-prep/releases/download/v0.9.0/Mosaic_Prep_Append_Demo.zip) and extract it. Select **JSON manifest** and open `AppendDemo/batch.json` without editing it. Choose an empty folder outside the example and click **Start batch**. Try **Pause after stage**, then resume from the same output folder. The [walkthrough](https://jrlin1001.github.io/mosaic-prep/#append-demo) shows the expected signals. The [regression guide](validation/append_demo/) explains how to check the finished project.
+
 ## First run
 
 Save the example as `slides.json` and replace the paths with your own. Relative paths start in the folder containing the manifest. The example assumes that the first channel of each later acquisition is a repeat of the nuclear stain.

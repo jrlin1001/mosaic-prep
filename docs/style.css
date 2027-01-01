@@ -179,3 +179,56 @@ dialog button{position:absolute;right:10px;top:9px;background:#141424;border:1px
 #cycleStats span{font-size:13px;color:var(--quiet)}
 #cycleStats strong{display:block;font-size:clamp(17px,2vw,22px);font-variant-numeric:tabular-nums;color:var(--ink)}
 #cycleText{font-size:14px;margin:0}
+
+/* The append demo is optional and does not renumber the ten steps. */
+aside ol .aside-demo a:before{counter-increment:none;content:"↳"}
+#append-demo .actions{gap:8px 12px;margin-top:19px}
+#append-demo .primary{background:var(--violet);color:white}
+#append-demo .primary:hover{background:#473596}
+#append-demo .button:not(.primary){color:var(--violet);padding-inline:10px}
+#append-demo h3{margin:23px 0 10px;font-size:19px;color:var(--ink);letter-spacing:-.035em}
+.appendLab{background:#18182b;color:#eeeefe;border-radius:16px;padding:15px;font-size:14px}
+.appendLab .mode{gap:4px;margin-bottom:14px}
+.appendLab .mode button{flex:1;padding:9px 2px;font-size:14px}
+.appendLab .mode span{font-weight:400;margin-left:6px}
+.appendView{display:grid;grid-template-columns:minmax(0,1fr) 215px;align-items:center;gap:18px}
+#appendSlide{width:100%;border-radius:9px;background:#060615}
+.appendPanel{padding-right:6px}
+#appendMarkers{display:grid;grid-template-columns:1fr 1fr;font-size:13px;font-weight:700;color:#99b6ff;gap:6px}
+#appendMarkers span:nth-child(2){color:#57e0bf}
+#appendMarkers span:nth-child(3){color:#ff8db0}
+#appendMarkers span:nth-child(4){color:#ffcd7f}
+#appendMarkers span:before,#appendLegend span:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;background:currentColor}
+#appendReadout{border-block:1px solid #3c3b52;padding:16px 0;margin:19px 0;font-size:13px}
+#appendReadout div,#appendLegend,.appendLayers label{display:flex;align-items:center}
+#appendReadout div{justify-content:space-between;gap:6px}
+#appendReadout div+div{margin-top:10px}
+#appendReadout dt{font-weight:400;color:#c7c5de}
+#appendReadout dd{color:white;font-weight:700;font-variant-numeric:tabular-nums}
+.appendLayers{display:flex;flex-direction:column;gap:9px}
+.appendLayers label{gap:9px;cursor:pointer}
+.appendLayers input{margin:0;width:16px;height:16px;accent-color:var(--mint);cursor:pointer}
+#appendLegend{gap:6px 17px;flex-wrap:wrap;color:#ccccdf;margin-top:12px;font-size:13px}
+#appendLegend span{color:#ffe38b;font-weight:700}
+#appendLegend span+span{color:#71f7ff}
+#appendLegend span+span:before{background:none;border:1.5px solid currentColor}
+@media(max-width:1050px){
+ .appendView{grid-template-columns:minmax(0,1fr) 200px;gap:12px}
+ .appendPanel{padding:0}
+ .appendLab .mode span{display:block;margin:0;font-size:12px}
+ #appendReadout{margin:12px 0;padding:12px 0}
+}
+@media(max-width:630px){
+ .appendLab{padding:10px}
+ .appendLab .mode{margin-bottom:10px}
+ .appendLab .mode button{font-size:13px;padding:5px 0}
+ .appendView{display:block}
+ .appendPanel{padding:10px 3px 0}
+ #appendMarkers{display:flex;justify-content:space-between;font-size:12px}
+ #appendMarkers span:before{margin-right:4px;width:6px;height:6px}
+ #appendReadout,.appendLayers{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font-size:12px;line-height:1.4;text-align:center}
+ #appendReadout div{display:flex;flex-direction:column;justify-content:space-between}
+ #appendReadout div+div{margin:0}
+ #appendReadout dd{font-size:14px}
+ .appendLayers label{flex-direction:column;gap:6px}
+}
