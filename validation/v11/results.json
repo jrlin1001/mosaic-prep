@@ -1,0 +1,56 @@
+{
+  "exemplar_002": {
+    "target": "CD4",
+    "control": "A488_background",
+    "scale": 1,
+    "pixels_verified": 38545200,
+    "pixels_changed": 38255155,
+    "fixed_mask_means_verified": 0,
+    "channels": 40,
+    "sampled_windows_per_channel": 16,
+    "sampled_fraction": 0.0272038022892604,
+    "flagged_channels": 18,
+    "preview_limits": [
+      172.0,
+      312.0
+    ]
+  },
+  "adaptive_review": {
+    "objects": 2780,
+    "blanked": 336,
+    "valid_counts": {
+      "DNA_1": 2780,
+      "PanCK": 2780,
+      "CD45": 2780,
+      "CD31": 2780,
+      "DNA_2": 2780,
+      "CD3": 2780,
+      "CD8": 2780,
+      "Ki67": 2780,
+      "DNA_3": 2696,
+      "CD20": 2696,
+      "CD68": 2696,
+      "SMA": 2696
+    },
+    "status_columns": [
+      "QC_cycle_002",
+      "QC_cycle_003"
+    ]
+  },
+  "synthetic": {
+    "target": "CD20",
+    "control": "CD68",
+    "scale": 1,
+    "pixels_verified": 1916928,
+    "pixels_changed": 1838802,
+    "fixed_mask_means_verified": 2780,
+    "channels": 12,
+    "sampled_windows_per_channel": 16,
+    "sampled_fraction": 0.5470085470085471,
+    "flagged_channels": 1,
+    "preview_limits": [
+      0.0,
+      31782.71299999999
+    ]
+  }
+}

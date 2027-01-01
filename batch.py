@@ -15,7 +15,7 @@ from segment import sha
 from virtual import VirtualImage
 from workflow import analyze, copy_mask, current, key, publish
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 LOCK = ".prep-batch.lock"
 RECEIPT = ".checkpoint.json"
 
@@ -109,7 +109,7 @@ def _manifest(source):
     _fields(m, ("slides", "version"))
     if not isinstance(m.get("slides"), list) or not m["slides"]:
         raise ValueError("Specify at least one batch slide.")
-    if m.get("version", VERSION) not in (1, "0.9.0", VERSION):
+    if m.get("version", VERSION) not in (1, "0.9.0", "1.0.0", VERSION):
         raise ValueError("Unsupported batch manifest version.")
 
     def absolute(path):
@@ -121,7 +121,18 @@ def _manifest(source):
     for slide in m["slides"]:
         _fields(
             slide,
-            ("id", "kind", "path", "options", "analysis", "append", "story", "ome"),
+            (
+                "id",
+                "kind",
+                "path",
+                "options",
+                "analysis",
+                "append",
+                "story",
+                "ome",
+                "background",
+                "image_qc",
+            ),
         )
         tag = slide.get("id")
         if (
@@ -164,6 +175,12 @@ def _manifest(source):
         for k in ("mask", "table"):
             if opts.get(k):
                 opts[k] = absolute(opts[k])
+        if "background" in slide:
+            _fields(slide["background"], ("rules", "reuse"))
+            if not isinstance(slide["background"].get("rules"), list):
+                raise ValueError("Supply a list of background rules.")
+        if "image_qc" in slide:
+            _fields(slide["image_qc"], ("anchor", "grid", "size", "compare"))
         if "analysis" in slide:
             a = slide["analysis"]
             _fields(a, ("mode", "segmentation", "measurement"))
@@ -201,6 +218,8 @@ def _manifest(source):
 def _plan(slide):
     for_kind = {"project": "open", "stitched": "import", "raw": "assemble"}
     yield for_kind[slide["kind"]], {"path": slide["path"], **slide["options"]}
+    if "background" in slide:
+        yield "background", slide["background"]
     if "analysis" in slide:
         a = slide["analysis"]
         if a.get("mode") != "quant":
@@ -209,6 +228,8 @@ def _plan(slide):
             yield "quant", a.get("measurement", {})
     for n, acquisition in enumerate(slide.get("append", []), 1):
         yield f"append-{n:03d}", acquisition
+    if "image_qc" in slide:
+        yield "image_qc", slide["image_qc"]
     if slide.get("story", False) is not False:
         yield "story", {} if slide["story"] is True else slide["story"]
     if slide.get("ome"):
@@ -227,7 +248,7 @@ def _project_files(v, include_cells=True):
     folder = v.folder
     paths = [folder / "project.json"]
     for name in v.meta.get("fitted_profiles", {}):
-        if not re.fullmatch(r"flat_[0-9]+_[0-9]+\.tif", name):
+        if not re.fullmatch(r"flat_[0-9]+_[0-9]+(?:_dark)?\.tif", name):
             raise ValueError("Invalid fitted profile filename.")
         paths.append(folder / name)
     paths.extend(folder.glob("Registration-*.csv"))
@@ -352,6 +373,14 @@ def _execute(tag, step, options, v, folder, log):
         from stitched import import_stitched
 
         import_stitched(opts.pop("path"), dest, log=log, **opts)
+    elif step == "background":
+        import background
+
+        background.apply(v, dest, **opts, log=log)
+    elif step == "image_qc":
+        import image_qc
+
+        image_qc.scan(v, folder / "report", **opts, log=log)
     elif step == "segment":
         new = _copy(v, dest, False)
         opts.setdefault("channel", new.settings["anchor"])
@@ -573,7 +602,9 @@ def run(manifest, output, log=print, stop=None, retry=True, *, pause_after=None)
                         item["seals"].get(step),
                         hashes,
                     )
-                    if step == "story":
+                    if step == "image_qc":
+                        item["image_qc"] = str(folder / step / "report" / "index.html")
+                    elif step == "story":
                         item["story"] = str(folder / step / "story.html")
                     elif step == "ome":
                         item["ome"] = str(folder / step / "slide.ome.tif")

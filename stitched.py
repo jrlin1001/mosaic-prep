@@ -163,7 +163,7 @@ def import_stitched(
         save(
             stage / "project.json",
             dict(
-                version="1.0.0",
+                version="1.1.0",
                 groups=[g],
                 shape=g["size"],
                 settings=cfg,

@@ -2,6 +2,8 @@
 
 Mosaic Prep defaults to CPU. An NVIDIA GPU can run the PyTorch operations listed below when you launch the source edition in a CUDA-enabled environment. The standalone Windows build and default setup scripts install CPU PyTorch. Keep those installations separate.
 
+On Windows with 64-bit Python 3.12 and an appropriate NVIDIA driver, the source launcher **Start Mosaic Prep CUDA.cmd** installs PyTorch 2.7.1 with CUDA 12.6 in a separate .venv-cuda and checks GPU availability before starting. Allow several GB for installation. Choose CUDA explicitly in Prep. The standalone ZIP remains CPU-only.
+
 ## Full-slide benchmark in 1.0
 
 [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/jrlin1001/mosaic-prep/blob/main/notebooks/Mosaic_Prep_v1_Exemplar_002.ipynb) · [Notebook source](notebooks/Mosaic_Prep_v1_Exemplar_002.ipynb) · [Exemplar-002 measurements and methods](validation/v10/)

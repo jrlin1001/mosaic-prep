@@ -228,6 +228,7 @@ def extend(
     correction="auto",
     overlap=10,
     device=None,
+    fit_dark=False,
 ):
     from project import overview
 
@@ -242,6 +243,8 @@ def extend(
     check_names(v.names + names, len(v.names) + sum(len(g["names"]) for g in added))
     if correction not in ("auto", "supplied", "fit", "none") or not 1 <= overlap <= 45:
         raise ValueError("Invalid correction or overlap.")
+    if type(fit_dark) is not bool or (fit_dark and correction != "fit"):
+        raise ValueError("Dark-field fitting requires BaSiCPy fit mode on raw tiles.")
     allgroups = v.groups + added
     raw_shape = next(g["size"] for g in allgroups if g.get("kind") != "stitched")
     files = stamp(allgroups)
@@ -309,12 +312,22 @@ def extend(
                     raise ValueError("Invalid flat field.")
                 profile(g["dfp"], c, g["size"])
         if mode == "fit":
-            from stitch import fit_profile
+            from stitch import DARK_WARNING, fit_profile
 
+            g["fit_dark"] = fit_dark
+            if fit_dark and DARK_WARNING not in warnings:
+                emit("warning", DARK_WARNING)
             for c in range(n):
                 emit("correct", g["names"][c])
-                flat, _, done = fit_profile(g, c, v.settings["samples"], device)
-                tf.imwrite(folder / f"flat_{j + 1:02d}_{c + 1:02d}.tif", flat)
+                base = f"flat_{j + 1:02d}_{c + 1:02d}"
+                flat, _, done = fit_profile(
+                    g,
+                    c,
+                    v.settings["samples"],
+                    device,
+                    dark_path=folder / (base + "_dark.tif") if fit_dark else None,
+                )
+                tf.imwrite(folder / (base + ".tif"), flat)
                 if not done:
                     emit("warning", g["names"][c] + " fit did not converge.")
         audit.append(register(v, g, moving_anchor, overlap, emit, device))
@@ -323,7 +336,7 @@ def extend(
     v.verify()
     meta = dict(
         v.meta,
-        version="1.0.0",
+        version="1.1.0",
         settings=dict(v.settings, names=v.names + names, device=device),
         groups=allgroups,
         alignment=audit,

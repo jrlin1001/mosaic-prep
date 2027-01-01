@@ -5,6 +5,7 @@ import csv
 import hashlib
 import html
 import json
+import re
 import shutil
 from pathlib import Path
 
@@ -27,7 +28,23 @@ def _signature(v, ref, mov):
     data = [v.h, v.w, v.settings["pixel"], v.settings["correction"], ref, mov]
     for j in indices:
         data.extend([v.groups[j], v.meta["alignment"][j]])
+    if getattr(v, "background", None):
+        from background import dependencies
+
+        correction = dependencies(v, [ref, mov])
+        if correction:
+            data.append(correction)
     return hashlib.sha256(json.dumps(data, sort_keys=True).encode()).hexdigest()
+
+
+def _cycle_indices(v, j):
+    """Include corrected targets that depend on a blank from this acquisition."""
+    indices = [i for i, (group, _) in enumerate(v.channels) if group == j]
+    if getattr(v, "background", None):
+        from background import affected
+
+        indices = affected(v, indices)
+    return indices
 
 
 def _project_summary(v):
@@ -215,14 +232,15 @@ def _assess(old, v, new_pairs, log):
                 name += "_"
             item["status_column"] = name
             out[name] = status
-            columns = [v.names[c] for c, (k, _) in enumerate(v.channels) if k == j]
+            columns = [v.names[c] for c in _cycle_indices(v, j)]
             exclude = status.isin(["candidate", "uncovered"])
-            blanks += int(exclude.sum()) * len(columns)
+            # A corrected marker may already be blank because its control failed QC.
+            blanks += int(out.loc[exclude, columns].notna().sum().sum())
             out.loc[exclude, columns] = np.nan
         review = "cells_review.csv"
         out.to_csv(root / review, index=False)
     doc = dict(
-        version="1.0.0",
+        version="1.1.0",
         project_sha256=sha(v.folder / "project.json"),
         analysis_sha256=sha(v.folder / "analysis.json") if analysis else None,
         cycles=res,
@@ -230,6 +248,8 @@ def _assess(old, v, new_pairs, log):
         measured_channels=measures.get("measured_channels", 0),
         mask_sha256=mask_hash,
         review_table=review,
+        review_sha256=sha(root / review) if review else None,
+        measured_sha256=measures.get("table_sha256"),
         blanked_values=blanks,
         warnings=list(
             dict.fromkeys(
@@ -263,6 +283,54 @@ def _revision(old, dest, operation, log):
             shutil.rmtree(stage, ignore_errors=True)
         raise
     return VirtualImage(target, device=v.settings.get("device", "cpu"))
+
+
+def refresh(v, dest, log=print):
+    """Reassess the saved marker pairs against the active analysis in a new project."""
+    summary = _project_summary(v)
+    if not summary or not summary.get("cycles"):
+        raise ValueError("Open a project with an adaptive cycle report to refresh QC.")
+    run = current(v)
+    if not run:
+        raise ValueError("Segment or import a mask before refreshing adaptive QC.")
+    pairs = {}
+    for record in summary["cycles"]:
+        ref, mov = record["reference"], record["moving"]
+        j, _, editable = qc._pair(v, ref, mov)
+        if not editable or j in pairs or record["cycle"] != j + 1:
+            raise ValueError("Invalid marker pairs in the adaptive cycle report.")
+        pairs[j] = ref, mov
+
+    def operation(stage):
+        stage.mkdir(parents=True)
+        meta = _read(v.folder / "project.json")
+        meta["version"] = "1.1.0"
+        meta["settings"]["device"] = v.settings.get("device", "cpu")
+        meta["adaptive_refresh"] = {
+            "parent": str(v.folder.resolve()),
+            "project_sha256": summary["project_sha256"],
+            "run": run.name,
+        }
+        for name in meta.get("fitted_profiles", {}):
+            if not re.fullmatch(r"flat_[0-9]+_[0-9]+(?:_dark)?\.tif", name):
+                raise ValueError("Invalid fitted profile name.")
+            shutil.copy2(v.folder / name, stage / name)
+            stat = (stage / name).stat()
+            meta["fitted_profiles"][name] = [stat.st_size, stat.st_mtime_ns]
+        save(stage / "project.json", meta)
+        new = VirtualImage(stage)
+        out = stage / ("Cells-" + key())
+        copy_mask(run, out)
+        if _read(v.folder / "analysis.json")["table"]:
+            for name in ("cells.csv", "measurements.json"):
+                shutil.copy2(run / name, out / name)
+        if current(v) != run:
+            raise ValueError("Analysis changed while copying. Retry the QC refresh.")
+        publish(new, out)
+        # Explicitly remeasure every pair. Never carry a stale per-cell status.
+        return new, pairs
+
+    return _revision(v, dest, operation, log)
 
 
 def extend(v, src, dest, log=print, **options):
@@ -307,7 +375,7 @@ def correct(
         prior = current(v) if reuse else None
         if prior:
             seg = _read(prior / "segmentation.json")
-            indices = [i for i, (group, _) in enumerate(new.channels) if group == j]
+            indices = _cycle_indices(new, j)
             if set(seg.get("channels", [])) & {v.names[i] for i in indices}:
                 raise ValueError(
                     "This correction affects a segmentation marker. Disable mask reuse and repeat segmentation."

@@ -363,6 +363,13 @@ def exercise(client, work, cellpose):
     table = pd.read_csv(current / "cells.csv", float_precision="round_trip")
     pd.testing.assert_frame_equal(old, table[old.columns], check_exact=True)
     result["adaptive"] = check_adaptive(client, view, table, extra)
+    report = client.job("imageqc", folder=view["folder"], grid=2, size=128)["imageqc"]
+    require(
+        report["sampled_windows"] == 4
+        and b"html" in client.request(report["url"], html=True),
+        "Image QC unavailable",
+    )
+    result["image_qc_windows"] = report["sampled_windows"]
     combined = client.job("ome", folder=view["folder"])["ome"]
     verify_means(base, combined, current / "labels.tif", table, view["names"])
     review = client.job(
@@ -385,7 +392,10 @@ def exercise(client, work, cellpose):
     copy = Path(review["path"]) / "cells.csv"
     require(
         not copy.samefile(current / "cells.csv")
-        and digest(copy) == digest(current / "cells.csv"),
+        and not copy.samefile(Path(view["folder"]) / "adaptive" / "cells_review.csv")
+        and digest(copy)
+        == digest(Path(view["folder"]) / "adaptive" / "cells_review.csv")
+        and review["table_mode"] == "qc",
         "Data review copy incorrect",
     )
     result.update(

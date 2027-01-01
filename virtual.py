@@ -60,6 +60,11 @@ class VirtualImage:
             "float32"
         )
         self.weights = np.minimum(np.minimum(edge(th)[:, None], edge(tw)), 64.0)
+        self.background = {}
+        if "background" in self.settings:
+            from background import normalize
+
+            self.background = normalize(self, self.settings["background"])
 
     def verify(self):
         for name, record in self.meta.get("fitted_profiles", {}).items():
@@ -78,9 +83,17 @@ class VirtualImage:
             return None, None
         if mode == "supplied":
             return profile(g["ffp"], c, g["size"]), profile(g["dfp"], c, g["size"])
-        return profile(
-            self.folder / f"flat_{j + 1:02d}_{c + 1:02d}.tif", 0, g["size"]
-        ), 0.0
+        base = f"flat_{j + 1:02d}_{c + 1:02d}"
+        flat = profile(self.folder / (base + ".tif"), 0, g["size"])
+        dark = 0.0
+        if g.get("fit_dark", self.settings.get("fit_dark", False)):
+            name = base + "_dark.tif"
+            if name not in self.meta.get("fitted_profiles", {}):
+                raise ValueError(
+                    "Missing calibrated dark-field profile. Rebuild the project."
+                )
+            dark = profile(self.folder / name, 0, g["size"])
+        return flat, dark
 
     def _tile(self, j, c, i, corrected):
         raw = plane(self.groups[j], i, c).astype("float32")
@@ -101,7 +114,16 @@ class VirtualImage:
             raw = shift(raw, frac, order=1, mode="nearest", prefilter=False)
         return raw
 
-    def block(self, ch, x, y, w, h, corrected=True):
+    def block(self, ch, x, y, w, h, corrected=True, background=True):
+        """Subtract in the registered frame before downstream area reduction."""
+        pixels = self._registered(ch, x, y, w, h, corrected)
+        if corrected and background and ch in self.background:
+            from background import subtract
+
+            return subtract(self, self.background[ch], pixels, x, y)
+        return pixels
+
+    def _registered(self, ch, x, y, w, h, corrected):
         j, _ = self.channels[ch]
         if self.local_warps[j]:
             from local_registration import render
@@ -139,7 +161,10 @@ class VirtualImage:
         np.divide(total, weight, where=weight > 0, out=total)
         return np.rint(total).clip(0, self.maxval).astype(self.dtype)
 
-    def read(self, ch, x=0, y=0, w=None, h=None, scale=1, corrected=True):
+    def read(
+        self, ch, x=0, y=0, w=None, h=None, scale=1, corrected=True, background=True
+    ):
+        """Use background=False for illumination only, corrected=False for neither."""
         w = self.w - x if w is None else w
         h = self.h - y if h is None else h
         if not (
@@ -161,7 +186,13 @@ class VirtualImage:
         for dy in range(0, h, 2048):
             for dx in range(0, w, 2048):
                 a = self.block(
-                    ch, x + dx, y + dy, min(2048, w - dx), min(2048, h - dy), corrected
+                    ch,
+                    x + dx,
+                    y + dy,
+                    min(2048, w - dx),
+                    min(2048, h - dy),
+                    corrected,
+                    background,
                 )
                 if scale > 1:
                     a = np.pad(

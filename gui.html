@@ -43,7 +43,7 @@ details{margin-top:15px}summary{color:#d0c2ff}
 @media(max-width:865px){header{height:auto;flex-wrap:wrap;padding:8px}.brand{font-size:17px}main{display:block;height:auto}#desk{height:66vh}#landing{margin:30px auto;padding:24px}#list{max-height:45vh}.row{flex-wrap:wrap}}
 </style><link rel="stylesheet" href="qc.css">
 <header>
-<div class="brand"><svg width="33" height="34" viewBox="0 0 32 32" fill="none" stroke-width="2.5" stroke-linejoin="round"><path d="M2 21l14 8 14-8" stroke="#61e6c3"/><path d="M2 15l14 8 14-8" stroke="#ff6998"/><path d="M2 9l14 8 14-8-14-7z" stroke="#b9a3ff" fill="#3c3356"/></svg><div>Mosaic <span>Prep</span></div></div><span class="tag wide">v1.0.0</span>
+<div class="brand"><svg width="33" height="34" viewBox="0 0 32 32" fill="none" stroke-width="2.5" stroke-linejoin="round"><path d="M2 21l14 8 14-8" stroke="#61e6c3"/><path d="M2 15l14 8 14-8" stroke="#ff6998"/><path d="M2 9l14 8 14-8-14-7z" stroke="#b9a3ff" fill="#3c3356"/></svg><div>Mosaic <span>Prep</span></div></div><span class="tag wide">v1.1.0</span>
 <div class="grow"></div><select id="device" aria-label="Compute device" title="Local processing"><option value="cpu">CPU</option><option disabled value="cuda">CUDA GPU</option></select>
 <button id="batchOpen" class="activeBtn">Batch</button><button class="ghost" id="open">Open project</button><button id="stitched">Open stitched / Orion</button><button id="new">+ New assembly</button><button id="append" disabled>Append cycles</button><button id="analyze" disabled>Cell analysis</button><button class="primary" id="export" disabled>Export</button></header>
 <main>
@@ -53,7 +53,7 @@ details{margin-top:15px}summary{color:#d0c2ff}
 <div class="row"><button id="choose" class="primary">Choose images</button><button id="demo">Try synthetic demo</button></div>
 <div style="margin-top:32px;border-top:1px solid #383949;padding-top:16px"><small>Local processing &nbsp; · &nbsp; ASHLAR registration &nbsp; · &nbsp; BaSiCPy correction &nbsp; · &nbsp; Cellpose</small></div></div>
 <div id="desk" hidden>
-<div class="bar"><button id="fit">Fit slide</button><button id="grid">Tile map</button><button id="raw">Raw</button><button id="qcOpen" class="activeBtn">Registration QC</button><a id="cycleReport" hidden class="link" href="adaptive/index.html" target="_blank" rel="noreferrer">Cycle report ↗</a><button id="mask" hidden>Mask</button><div class="grow"></div><label class="row">Brightness <input type="range" min="0.4" max="3" step=".05" value="1" id="gain" style="width:92px;padding:0;accent-color:#b9a3ff"></label></div>
+<div class="bar"><button id="fit">Fit slide</button><button id="grid">Tile map</button><button id="raw">Raw</button><button id="bgOpen">Background</button><button id="iqOpen">Image QC</button><button id="qcOpen" class="activeBtn">Registration QC</button><button id="refreshQC" hidden>Refresh cycle QC</button><a id="cycleReport" hidden class="link" href="adaptive/index.html" target="_blank" rel="noreferrer">Cycle report ↗</a><button id="mask" hidden>Mask</button><div class="grow"></div><label class="row">Brightness <input type="range" min="0.4" max="3" step=".05" value="1" id="gain" style="width:92px;padding:0;accent-color:#b9a3ff"></label></div>
 <div id="stage"><div id="frame" hidden><img id="photo" alt="Virtual fluorescence composite"><svg id="map"></svg></div><div id="wait" hidden>Rendering tiles…</div></div>
 <div id="quality" hidden></div>
 <footer><span id="coords"></span><span class="grow"></span><span id="hint"></span></footer></div>
@@ -70,7 +70,7 @@ details{margin-top:15px}summary{color:#d0c2ff}
 <div id="setup">
 <p id="pathLabel"></p><div id="stat" class="tag"></div>
 <label for="mode">Illumination correction</label><select id="mode"><option value="supplied">Supplied flat and dark fields</option><option value="fit">Fit flat fields with BaSiCPy</option><option value="none">Off</option></select>
-<div class="grid" id="fitopts"><div><label for="samples">Sample tiles per channel</label><input id="samples" type="number" value="16"></div></div>
+<div class="grid" id="fitopts"><div><label for="samples">Sample tiles per channel</label><input id="samples" type="number" value="16"></div><label><input type="checkbox" id="fitDark"> Fit dark fields</label></div>
 <div class="grid"><div><label for="anchor">ASHLAR reference channel</label><select id="anchor"></select></div><div><label for="shift">Maximum shift (µm)</label><input id="shift" type="number" value="30"></div><div><label for="pixel">Pixel size (µm)</label><input id="pixel" type="number" step="any"></div><div><label for="overlap">Tile overlap (%)</label><input id="overlap" type="number" value="25"></div></div>
 <p id="stageNote"></p>
 <details><summary>Channel names, workers and output</summary><label for="names">One unique marker per line, in acquisition order</label><textarea rows="5" id="names"></textarea><label for="workers">Registration and I/O workers</label><input type="number" id="workers" value="4"><label for="output">Create project inside</label><input id="output"></details>
@@ -79,7 +79,7 @@ details{margin-top:15px}summary{color:#d0c2ff}
 <p id="appendStats"></p>
 <label for="newNames">New markers in acquisition order · one per line</label>
 <textarea id="newNames" rows="6"></textarea>
-<p id="appendPolicy"></p><label for="moving">Matching channel in each new cycle</label><select id="moving"></select><div id="extra"><div class="row"><div class="grow"><label>New tile correction</label><select id="correction"><option value="auto">Use profiles if present</option><option value="fit">Fit BaSiCPy</option><option value="supplied">Require profiles</option><option value="none">None</option></select></div><div id="gridOption"><label>Grid overlap (%)</label><input id="pitch" type="number" value="10" min="1" max="45"></div></div></div>
+<p id="appendPolicy"></p><label for="moving">Matching channel in each new cycle</label><select id="moving"></select><div id="extra"><div class="row"><div class="grow"><label>New tile correction</label><select id="correction"><option value="auto">Use profiles if present</option><option value="fit">Fit BaSiCPy</option><option value="supplied">Require profiles</option><option value="none">None</option></select></div><div id="gridOption"><label>Grid overlap (%)</label><input id="pitch" type="number" value="10" min="1" max="45"></div></div><label hidden id="extraDarkRow"><input type="checkbox" id="extraDark"> Fit dark fields</label></div>
 <label class="row"><input id="checkAppend" type="checkbox" checked>Adaptive cycling · check registration and tissue retention</label>
 <label class="row"><input id="reuse" type="checkbox" checked>Reuse the latest mask and any existing measurements</label>
 <p>The new project uses the same reference and canvas. The original project is preserved. Inspect the new channels for tissue loss and misalignment.</p>
@@ -130,9 +130,32 @@ details{margin-top:15px}summary{color:#d0c2ff}
 <label>Original measurements · optional, requires labels</label><div class="row"><input id="csvPath" placeholder="cells.csv"><button data-path="csvPath">Browse</button></div>
 <label>Project directory</label><div class="row"><input id="baseOut" placeholder="Default · Mosaic Prep"><button data-path="baseOut">Browse</button></div>
 <p>The TIFF stays in place. A new project stores any imported mask and measurements.</p></div><div class="row end"><button class="primary" id="useBase">Create project</button></div></div></div>
-<div id="reviewReady"><p id="reviewPath"></p><p>Keep Prep running while you work. Save gates to the review CSV to retain your edits.</p><div class="row end"><a class="link primary" id="goData" target="_blank" rel="noreferrer">Launch Mosaic Data ↗</a></div></div>
+<div id="bgPage">
+<p>Choose a registered blank or autofluorescence channel acquired with the same filter. Click tissue on the slide before opening this panel to set the preview center.</p>
+<div class="grid">
+<div><label for="bgTarget">Target</label><select id="bgTarget"></select></div>
+<div><label for="bgBlank">Control</label><select id="bgBlank"></select></div>
+<div><label for="bgExp">Target exposure (ms)</label><input id="bgExp" type="number" step="any" min="0"></div>
+<div><label for="bgCtrl">Control exposure (ms)</label><input id="bgCtrl" type="number" step="any" min="0"></div>
+<div><label for="bgScale">Scale</label><input id="bgScale" type="number" step="any" min="0"></div>
+<div><label for="bgOffset">Constant offset (counts)</label><input id="bgOffset" type="number" step="any" min="0"></div>
+</div>
+<div class="row end"><button id="bgTry">Preview crop</button><button id="bgAdd">Add or update rule</button></div>
+<div id="bgPair" hidden><div class="grid"><div><p>Before subtraction</p><img alt="Before" width="100%" id="bgBefore"></div><div><p>After subtraction</p><img alt="Corrected" width="100%" id="bgAfter"></div></div><p id="bgInfo"></p></div>
+<label>Rules to save</label><div id="bgList"></div>
+<p>Only listed rules will be saved. A new project preserves your original. Check registration and control coverage across cycles.</p>
+<label id="bgReuseRow"><input type="checkbox" id="bgReuse"> Keep independent mask and update measurements</label>
+<div class="row end"><button id="bgSave" class="primary">Save new project</button></div></div>
+<div id="iqPage"><p>Inspect native crops across every channel for saturation, focus, striping and uneven intensity. Flags guide visual review and never remove pixels or cells.</p>
+<label for="iqAnchor">Reference for tissue detection</label><select id="iqAnchor"></select>
+<div class="grid"><div><label for="iqGrid">Windows per axis</label><input type="number" value="6" min="1" max="12" id="iqGrid"></div>
+<div><label for="iqSize">Crop width (px)</label><input type="number" value="256" min="64" max="512" id="iqSize"></div></div>
+<label><input id="iqCompare" type="checkbox" checked> Compare before and after correction</label>
+<div class="row end"><button class="primary" id="iqScan">Generate report</button></div></div>
+<div id="iqReady"><p id="iqStats"></p><p id="iqPath" style="overflow-wrap:anywhere"></p><div class="row end"><a class="link primary" id="iqLink" target="_blank" rel="noreferrer">Open image QC ↗</a></div></div>
+<div id="reviewReady"><p id="reviewMode"></p><p id="reviewPath"></p><p>Keep Prep running while you work. Save gates to the review CSV to retain your edits.</p><div class="row end"><a class="link primary" id="goData" target="_blank" rel="noreferrer">Launch Mosaic Data ↗</a></div></div>
 <div id="omeReady"><p>Native image saved. This TIFF can be used as a new reference for future cycles.</p><p id="omePath"></p></div>
-<div id="publish"><div id="resumeBox"><button id="resume">Resume last review</button><p id="previous"></p></div><p id="explainer"></p><label for="title">Story title</label><input id="title"><label for="set">Channels</label><select id="set"><option value="view">Visible channels</option><option value="all">All channels, visible first</option></select><label for="scale">Story resolution</label><select id="scale"></select><p id="estimate"></p><p>Exports the entire slide with project correction and automatic display limits. Raw preview, zoom and brightness are temporary.</p><div class="row end"><button id="native">All channels · OME-TIFF</button><button id="write" class="primary">Create offline HTML</button></div></div>
+<div id="publish"><div id="tableChoice"><label for="tableMode">New review table</label><select id="tableMode"><option value="auto">Use adaptive QC when available</option><option value="qc">Require adaptive QC</option><option value="measured">Original measurements</option></select><p>QC keeps cycle flags and leaves excluded marker values blank. Resume reopens your existing copy.</p></div><div id="resumeBox"><button id="resume">Resume last review</button><p id="previous"></p></div><p id="explainer"></p><label for="title">Story title</label><input id="title"><label for="set">Channels</label><select id="set"><option value="view">Visible channels</option><option value="all">All channels, visible first</option></select><label for="scale">Story resolution</label><select id="scale"></select><p id="estimate"></p><p>Exports the entire slide with project correction and automatic display limits. Raw preview, zoom and brightness are temporary.</p><div class="row end"><button id="native">All channels · OME-TIFF</button><button id="write" class="primary">Create offline HTML</button></div></div>
 <div id="progress"><div id="busyLine"></div><p id="activity"></p></div>
 <div id="saved"><p id="result"></p><p id="savedPath"></p><div class="row end"><a class="link primary" href="download" download>Download another copy</a></div></div>
 <div id="details"><p id="facts"></p><p id="gpuInfo"></p><h3>Project location</h3><p id="location"></p><p>Keep source files in place. Use Open project to resume from project.json.</p></div>
@@ -151,7 +174,7 @@ async function api(task,d={}){
 }
 function modal(page,title){
  activePage=page;show('err',false);txt('msg','')
- for(let k of ['base','reviewReady','omeReady','pick','setup','extend','cells','trial','cellResults','publish','progress','saved','details'])show(k,k===page)
+ for(let k of ['bgPage','iqPage','iqReady','base','reviewReady','omeReady','pick','setup','extend','cells','trial','cellResults','publish','progress','saved','details'])show(k,k===page)
  show('close',page!=='progress');txt('heading',title);if(!$('modal').open)$('modal').showModal()
 }
 $('close').onclick=()=>$('modal').close()
@@ -199,7 +222,7 @@ async function inspect(demo,path){
 }
 $('mode').onchange=()=>show('fitopts',$('mode').value==='fit')
 $('run').onclick=()=>{
- const settings={correction:$('mode').value,device:$('device').value,names:$('names').value.trim().split('\n').map(n=>n.trim())}
+ const settings={correction:$('mode').value,fit_dark:$('mode').value==='fit'&&$('fitDark').checked,device:$('device').value,names:$('names').value.trim().split('\n').map(n=>n.trim())}
  for(let k of ['pixel','overlap','samples','shift','workers','anchor'])settings[k]=Number($(k).value)
  if(source.pixel&&settings.pixel===Number(source.pixel.toPrecision(6)))settings.pixel=source.pixel
  return job('build',{path:source.path,settings,output:$('output').value})
@@ -210,11 +233,12 @@ async function job(task,d){
  do{state=await api('status');txt('heading',({segment:'Cellpose segmentation',quant:'Measuring markers',append:'Adding cycles',align:'Registering fields',correct:'Fitting flat fields',story:'Writing Mosaic story',export:'Preparing export',build:'Building assembly'})[state.stage]||state.stage);txt('activity',state.message)
  if(state.running)await new Promise(r=>setTimeout(r,500))}while(state.running)
  $('modal').close()
- if(task&&state.error){if(task==='stitched')modal('base','Open stitched TIFF');if(task==='append')modal(d.options?.stitched_input?'base':'extend','Append cycles');if(task==='analyze'||task==='preview')modal('cells','Cell analysis');if(task==='build')modal('setup','Assembly settings');if(task==='export'||task==='review')publish(task==='review');throw Error(state.error)}
+ if(task&&state.error){if(task==='background')modal('bgPage','Background correction');if(task==='imageqc')modal('iqPage','Image QC');if(task==='stitched')modal('base','Open stitched TIFF');if(task==='append')modal(d.options?.stitched_input?'base':'extend','Append cycles');if(task==='analyze'||task==='preview')modal('cells','Cell analysis');if(task==='build')modal('setup','Assembly settings');if(task==='export'||task==='review')publish(task==='review');throw Error(state.error)}
  if(!v||state.view?.folder!==v.folder||task==='analyze'||task==='open')loadView(state.view)
- if(task==='review'){v=state.view;modal('reviewReady','Review in Mosaic Data');txt('reviewPath',state.review.path);$('goData').href=state.review.url}
+ if(task==='review'){v=state.view;modal('reviewReady','Review in Mosaic Data');txt('reviewPath',state.review.path);describeReview(state.review);$('goData').href=state.review.url}
  if(task==='ome'){modal('omeReady','OME-TIFF exported');txt('omePath',state.ome)}
  if(task==='analyze')cellResults()
+ if(task==='imageqc')showImageQC(state.imageqc)
  if(task==='preview'){modal('trial','Test crop');let t=state.trial;txt('trialCount',t.objects+' objects · '+t.rect[2]+' × '+t.rect[3]+' px · x '+t.rect[0]+'  y '+t.rect[1]);$('trialImage').src='data:image/png;base64,'+t.data}
  if(state.story&&task==='export'){
  let a=state.story;modal('saved','Story saved');txt('result',a.channels.length+' channels · '+a.width+' × '+a.height+' px · '+(a.bytes/1e6).toFixed(1)+' MB');txt('savedPath',a.path)}
@@ -223,10 +247,10 @@ function loadView(obj){
  v=obj;show('landing',!v);show('side',v);show('desk',v);$('export').disabled=!v
  $('analyze').disabled=!v;$('append').disabled=!v
  if(!v)return
- show('cycleReport',!!v.adaptive)
+ txt('bgOpen',v.background.length?'Background · '+v.background.length:'Background');$('bgOpen').disabled=v.anchors.length===v.names.length;show('refreshQC',v.can_refresh&&!v.adaptive);show('cycleReport',!!v.adaptive)
  if(v.adaptive){const a=v.adaptive;txt('cycleReport','Cycle report · '+a.cycles.length+' checked ↗');$('cycleReport').title=a.reused_channels+' retained · '+a.measured_channels+' measured'}
  $('qcOpen').disabled=v.names.length<2;$('device').value=v.device;$('cpdevice').value=v.device
- $('raw').title=v.stitched?'Toggle correction on newly added channels only':'Show uncorrected intensities'
+ $('raw').title='Show uncorrected intensities'
  show('grid',!v.stitched);show('data',!!v.cells?.table);outlines=false;show('cellcard',!!v.cells);show('mask',!!v.cells)
  if(v.cells){txt('objectCount',v.cells.count.toLocaleString()+(v.cells.model.endsWith('nuclei')?' nuclei':' cells'));txt('dataStatus',v.cells.table?v.names.length+' markers quantified':'Mask ready')}
  txt('name',v.title);txt('dim',v.w+' × '+v.h+' px  ·  '+Number(v.pixel.toPrecision(6))+' µm/px  ·  '+Math.max(...v.cycles)+(v.cycles.at(-1)===1?' cycle':' cycles'))
@@ -287,6 +311,7 @@ $('frame').onclick=e=>{let b=$('frame').getBoundingClientRect();point=[rect[0]+r
 let reviewing=false
 function publish(data=false){
  reviewing=data===true
+ show('tableChoice',reviewing);$('tableMode').value='auto'
  show('resumeBox',reviewing&&!!v.review)
  txt('previous',v.review||'')
  txt('explainer',reviewing?'Create a review with an editable CSV copy and the native mask. Choose a display story or a full-resolution TIFF for image QC.':'Create a portable display story or save all channels at full resolution in a tiled BigTIFF.')
@@ -305,12 +330,12 @@ function sel(){return $('set').value==='all'?selected.concat(v.names.map((_,i)=>
 function estimate(){txt('estimate',sel().length+' channels · '+v.names[sel()[0]]+' repeats across panels. Display values only.')}
 $('set').onchange=estimate;$('export').onclick=publish
 $('data').onclick=()=>publish(true)
-function reviewJob(task,native=false,resume=false){return job(task,{folder:v.folder,channels:sel(),scale:+$('scale').value,title:$('title').value,native,resume})}
+function reviewJob(task,native=false,resume=false){return job(task,{folder:v.folder,channels:sel(),scale:+$('scale').value,title:$('title').value,native,resume,table_mode:$('tableMode').value})}
 $('resume').onclick=()=>reviewJob('review',false,true)
 $('native').onclick=()=>reviewJob(reviewing?'review':'ome',true)
 $('write').onclick=()=>reviewJob(reviewing?'review':'export')
 $('append').onclick=()=>pick(false,true)
-$('addCycles').onclick=()=>{if(!$('moving').value)throw Error('Select the repeated marker for the incoming cycles.');return job('append',{adaptive:$('checkAppend').checked,folder:v.folder,path:source.path,names:$('newNames').value.trim().split('\n').map(n=>n.trim()),reuse:$('reuse').checked,options:v.stitched?{moving_anchor:+$('moving').value,correction:$('correction').value,overlap:+$('pitch').value}:{moving_anchor:+$('moving').value}})}
+$('addCycles').onclick=()=>{if(!$('moving').value)throw Error('Select the repeated marker for the incoming cycles.');return job('append',{adaptive:$('checkAppend').checked,folder:v.folder,path:source.path,names:$('newNames').value.trim().split('\n').map(n=>n.trim()),reuse:$('reuse').checked,options:v.stitched?{moving_anchor:+$('moving').value,correction:$('correction').value,fit_dark:$('correction').value==='fit'&&$('extraDark').checked,overlap:+$('pitch').value}:{moving_anchor:+$('moving').value}})}
 const pathVal=k=>$(k).value.trim().replace(/^"|"$/g,'')
 let adding=false,baseInfo
 function openStitched(append){
@@ -445,4 +470,4 @@ window.onerror=m=>fail(Error(m));job();hardware()
 </div></div><div id="qError" role="alert" hidden></div>
 </dialog>
 
-<script src="qc.js"></script><script src="batch.js"></script></html>
+<script src="qc.js"></script><script src="batch.js"></script><script src="quality.js"></script></html>

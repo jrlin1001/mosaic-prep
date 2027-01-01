@@ -17,7 +17,7 @@ runtime = dest / "runtime"
 site = runtime / "Lib" / "site-packages"
 models = dest / "models"
 exe = dest / "Start Mosaic Prep.exe"
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 archive = out / f"Mosaic-Prep-{VERSION}-Windows-x64.zip"
 
 
@@ -142,6 +142,8 @@ for f in [
     src / "qc.css",
     src / "qc.js",
     src / "batch.js",
+    src / "quality.js",
+    src / "QUALITY.md",
     src / "BATCH.md",
     src / "ADAPTIVE.md",
     src / "LOCAL.md",

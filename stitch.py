@@ -88,7 +88,14 @@ from pixels import plane
 from prep_io import ordered_map
 
 
-def fit_profile(group, channel, count, device):
+DARK_WARNING = (
+    "BaSiCPy dark-field estimates can be unstable. Inspect the fitted profiles "
+    "and corrected images against raw data and any measured controls."
+)
+
+
+def fit_profile(group, channel, count, device, *, dark_path=None):
+    """Fit flat field alone by default. A dark path opts into joint estimation."""
     files = group["files"]
     import torch
     import torch.nn.functional as F
@@ -119,13 +126,26 @@ def fit_profile(group, channel, count, device):
         sample[j] = raw
     if not sample.any():
         raise ValueError("Blank channel. Check markers or disable correction.")
-    fit = BatchBasic(device=device, working_size=64, get_darkfield=False)
+    fit = BatchBasic(
+        device=device, working_size=64, get_darkfield=dark_path is not None
+    )
     fit.fit(sample)
     flat = fit.flatfield
     if not np.all(np.isfinite(flat)) or flat.min() < 0.05:
         raise ValueError(
             "Unstable flat-field profile. Inspect inputs or disable correction."
         )
+    if dark_path is not None:
+        dark = np.asarray(fit.darkfield, dtype=np.float32)
+        if (
+            dark.shape != tuple(group["size"])
+            or not np.isfinite(dark).all()
+            or np.abs(dark).max() > np.iinfo(group["dtype"]).max
+        ):
+            raise ValueError(
+                "Unstable dark-field profile. Inspect inputs or disable dark-field fitting."
+            )
+        tf.imwrite(dark_path, dark)
     return flat, idx.tolist(), bool(fit._converge_flag)
 
 
@@ -212,6 +232,9 @@ def align(groups, cfg, folder, log, parent=None, *, moving_anchor=None):
                 raise ValueError("Legacy reference positions could not be reproduced.")
             entry["affine"] = [ref.lr.coef_.tolist(), ref.lr.intercept_.tolist()]
             ref.positions = parent.positions[0].copy()
+    fit_dark = cfg.get("fit_dark", False)
+    if fit_dark:
+        log("warning", DARK_WARNING)
     for j, group in enumerate(groups[start:], start=start):
         records = []
         tag = f"Cycle {j + 1}"
@@ -221,12 +244,22 @@ def align(groups, cfg, folder, log, parent=None, *, moving_anchor=None):
             torch.set_num_threads(min(4, cfg["workers"]))
             for i, name in enumerate(group["names"]):
                 log("correct", f"{tag} · fitting {name}")
+                base = f"flat_{j + 1:02d}_{i + 1:02d}"
                 flat, idx, converged = fit_profile(
-                    group, i, cfg["samples"], cfg["device"]
+                    group,
+                    i,
+                    cfg["samples"],
+                    cfg["device"],
+                    dark_path=folder / (base + "_dark.tif") if fit_dark else None,
                 )
-                tf.imwrite(folder / f"flat_{j + 1:02d}_{i + 1:02d}.tif", flat)
+                tf.imwrite(folder / (base + ".tif"), flat)
                 records.append(
-                    dict(marker=name, sample_indices=idx, converged=converged)
+                    dict(
+                        marker=name,
+                        sample_indices=idx,
+                        converged=converged,
+                        fit_dark=fit_dark,
+                    )
                 )
 
                 if not converged:
@@ -236,7 +269,9 @@ def align(groups, cfg, folder, log, parent=None, *, moving_anchor=None):
                     )
         # A later panel can move the DNA marker without changing the fixed
         # reference reader or the channel order of any acquisition.
-        anchor = moving_anchor if parent and moving_anchor is not None else cfg["anchor"]
+        anchor = (
+            moving_anchor if parent and moving_anchor is not None else cfg["anchor"]
+        )
         reader = Reader(group, {**cfg, "anchor": anchor})
         log("align", f"{tag} · registering {len(reader.files)} tiles")
         params = dict(channel=anchor, max_shift=cfg["shift"], filter_sigma=1)

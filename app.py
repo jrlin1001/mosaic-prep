@@ -62,6 +62,7 @@ def reopen(folder, device=None):
     if cells:
         info = json.loads((folder / "analysis.json").read_text(encoding="utf8"))
         info["path"] = str(cells)
+
         # Surface recorded devices, even when reopening the analysis on another host.
         def record(name):
             path = cells / (name + ".json")
@@ -102,17 +103,22 @@ def reopen(folder, device=None):
                 f"{v.names[suggested[i]]} · {matched}/{len(registration['ncc'])} direct matches · minimum correlation {min(scores, default=0):.3f} · correction {g['correction']}"
             )
             if registration.get("batch_sizes"):
-                matches[-1] += f" · CUDA groups up to {max(registration['batch_sizes'])} fields"
+                matches[-1] += (
+                    f" · CUDA groups up to {max(registration['batch_sizes'])} fields"
+                )
     from adaptive import latest as latest_adaptive
 
     adaptive_summary = latest_adaptive(v)
     summary = dict(
         adaptive=adaptive_summary,
+        can_refresh=bool(info and (folder / "adaptive" / "summary.json").is_file()),
+        background=v.settings.get("background", []),
         matches=matches,
         anchors=suggested,
         kinds=[g.get("kind", "raw") for g in v.groups],
         device=v.settings.get("device", "cpu"),
-        can_raw=any(
+        can_raw=bool(v.background)
+        or any(
             g.get("correction", v.settings["correction"]) != "none" for g in v.groups
         ),
         cells=info,
@@ -156,6 +162,7 @@ def start(task, d):
             trial=None,
             qc=None,
             review=None,
+            imageqc=None,
             ome=None,
             running=True,
             stage=task,
@@ -167,6 +174,9 @@ def start(task, d):
     def run():
         try:
             if task in (
+                "refreshqc",
+                "background",
+                "imageqc",
                 "qcscan",
                 "qcrevise",
                 "append",
@@ -193,6 +203,51 @@ def start(task, d):
                 )
                 with lock:
                     state["batch"] = result
+            elif task == "refreshqc":
+                from adaptive import refresh
+
+                new = refresh(
+                    active, active.folder.parent / ("QC-" + uid()), log=report
+                )
+                reopen(new.folder, active.settings.get("device", "cpu"))
+            elif task == "background":
+                from background import apply
+
+                corrected = apply(
+                    active,
+                    active.folder.parent / ("Background-" + uid()),
+                    d["rules"],
+                    reuse=d.get("reuse", False),
+                    log=report,
+                )
+                reopen(corrected.folder, active.settings.get("device", "cpu"))
+            elif task == "imageqc":
+                from image_qc import scan
+
+                dest = active.folder / ("ImageQC-" + uid())
+                qc = scan(
+                    active,
+                    dest,
+                    anchor=d.get("anchor"),
+                    grid=d.get("grid", 6),
+                    size=d.get("size", 256),
+                    compare=d.get("compare", True),
+                    log=report,
+                )
+                with lock:
+                    state["imageqc"] = dict(
+                        url=dest.name + "/index.html",
+                        **{
+                            k: qc[k]
+                            for k in (
+                                "path",
+                                "sampled_windows",
+                                "tissue_fraction",
+                                "flagged_channels",
+                                "sampled_fraction",
+                            )
+                        },
+                    )
             elif task == "qcscan":
                 from registration_qc import scan
 
@@ -274,12 +329,20 @@ def start(task, d):
                         d["title"],
                         report,
                         d.get("native", False),
+                        table_mode=d.get("table_mode", "auto"),
                     )
+                source = json.loads((where / "source.json").read_text(encoding="utf8"))
                 running = launch(where)
                 sessions.append(running)
                 with lock:
                     state["view"]["review"] = str(where)
-                    state["review"] = dict(url=running.url, path=str(where))
+                    state["review"] = dict(
+                        url=running.url,
+                        path=str(where),
+                        table_mode=source.get("table_mode", "measured"),
+                        blanked_values=source.get("blanked_values", 0),
+                        valid_counts=source.get("valid_counts", {}),
+                    )
             elif task == "preview":
                 from preview import preview
 
@@ -342,7 +405,13 @@ def start(task, d):
 def layer(v, ch, x, y, w, h, s, corrected):
     # Use native pyramid levels only for display, never for the mask or table.
     j, c = v.channels[ch]
-    if j == 0 and v.stitched and s > 1 and (x, y, w, h) == (0, 0, v.w, v.h):
+    if (
+        j == 0
+        and v.stitched
+        and ch not in v.background
+        and s > 1
+        and (x, y, w, h) == (0, 0, v.w, v.h)
+    ):
         from orion import _overview
 
         return display(_overview(v.groups[0], c, s, lambda *r: v.read(ch, *r)))
@@ -421,6 +490,21 @@ def api(task, d):
         if not d.get("output"):
             raise ValueError("Choose the saved batch folder.")
         return status(d["output"])
+    if task == "bgpreview":
+        from background import preview
+
+        with lock:
+            v = active
+            if state["running"] or not v or str(v.folder) != d["folder"]:
+                raise ValueError("Open the current project first.")
+            v.verify()
+            cx, cy = d.get("point") or (v.w // 2, v.h // 2)
+            w, h = min(512, v.w), min(512, v.h)
+            x, y = (
+                max(0, min(v.w - w, int(cx) - w // 2)),
+                max(0, min(v.h - h, int(cy) - h // 2)),
+            )
+            return preview(v, d["rule"], x, y, w, h)
     if task == "hardware":
         from accelerate import capabilities
 
@@ -511,6 +595,9 @@ def api(task, d):
         )
     if task in [
         "batchrun",
+        "refreshqc",
+        "background",
+        "imageqc",
         "qcscan",
         "qcrevise",
         "stitched",
@@ -573,20 +660,30 @@ class Handler(BaseHTTPRequestHandler):
         if not self.valid():
             return self.send_error(404)
         mime = "text/html"
-        if self.path.startswith(prefix + "adaptive/") and active is not None:
+        image_report = re.fullmatch(
+            r"(ImageQC-[0-9]{8}-[0-9]{6}-[a-f0-9]{4})/(index[.]html|channels[.]csv|windows[.]csv|summary[.]json)",
+            self.path[len(prefix) :],
+        )
+        if (
+            image_report or self.path.startswith(prefix + "adaptive/")
+        ) and active is not None:
             from adaptive import latest as latest_adaptive
 
             obj = active
             rel = self.path[len(prefix + "adaptive/") :]
-            if not re.fullmatch(
+            if not image_report and not re.fullmatch(
                 r"(?:index[.]html|summary[.]json|review_fields[.]csv|cells_review[.]csv|cycle-[0-9]{3,}/(?:registration[.]csv|tissue/(?:regions|cells)[.]csv))",
                 rel,
             ):
                 return self.send_error(404)
-            folder = obj.folder / "adaptive"
+            if image_report:
+                folder = obj.folder / image_report[1]
+                rel = image_report[2]
+            else:
+                folder = obj.folder / "adaptive"
             item = folder / rel
             if (
-                not latest_adaptive(obj)
+                (not image_report and not latest_adaptive(obj))
                 or folder.is_symlink()
                 or not item.resolve().is_relative_to(folder.resolve())
                 or not item.is_file()
@@ -595,7 +692,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_response(200)
             self.send_header(
                 "Content-Security-Policy",
-                "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'",
+                "default-src 'none'; img-src data:; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'",
             )
             self.send_header(
                 "Content-Type",
@@ -617,7 +714,12 @@ class Handler(BaseHTTPRequestHandler):
             with item.open("rb") as f:
                 shutil.copyfileobj(f, self.wfile)
             return
-        if self.path in (prefix + "qc.js", prefix + "qc.css", prefix + "batch.js"):
+        if self.path in (
+            prefix + "qc.js",
+            prefix + "qc.css",
+            prefix + "batch.js",
+            prefix + "quality.js",
+        ):
             path = Path(__file__).with_name(self.path[len(prefix) :])
             mime = "text/javascript" if path.suffix == ".js" else "text/css"
         elif self.path == prefix:

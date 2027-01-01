@@ -97,6 +97,7 @@ def append(
     series=None,
     offset_yx=None,
     device=None,
+    fit_dark=False,
 ):
     """Keep the parent intact even on failure. Commit the revision at the end."""
     if not str(src).strip():
@@ -136,6 +137,7 @@ def append(
                 correction,
                 overlap,
                 device=device,
+                fit_dark=fit_dark,
             )
         else:
             opts["device"] = device
@@ -188,6 +190,11 @@ if __name__ == "__main__":
     )
     p.add_argument("--destination")
     p.add_argument(
+        "--fit-dark",
+        action="store_true",
+        help="Estimate a dark field with fitted incoming raw tiles on a stitched base",
+    )
+    p.add_argument(
         "--channel",
         type=int,
         help="Zero-based marker index. Uses project reference by default.",
@@ -215,6 +222,7 @@ if __name__ == "__main__":
                 not args.no_reuse,
                 moving_anchor=args.moving_anchor,
                 correction=args.correction,
+                fit_dark=args.fit_dark,
                 overlap=args.overlap,
                 stitched_input=args.stitched_input,
                 series=args.series,

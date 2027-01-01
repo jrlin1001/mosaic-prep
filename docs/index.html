@@ -21,7 +21,7 @@
   <a class="skip" href="#start">Skip to walkthrough</a>
   <header>
     <nav class="wrap" aria-label="Main navigation">
-      <a class="brand" href="#top"><img src="assets/mosaic.svg" alt="" width="34" height="34">Mosaic Prep <span>v1.0</span></a>
+      <a class="brand" href="#top"><img src="assets/mosaic.svg" alt="" width="34" height="34">Mosaic Prep <span>v1.1</span></a>
 
       <div class="links">
         <a href="#start">Start</a>
@@ -40,7 +40,7 @@
     <div class="hero">
       <div class="wrap">
         <div class="intro">
-          <p class="eyebrow">Source v1.0 · Windows preview v0.9</p>
+          <p class="eyebrow">Source v1.1 · Windows preview v0.9</p>
           <h1>From image tiles <span>to single cells</span></h1>
           <p class="lede">Start from raw fields or an Orion slide. Add later cycles, check where tissue changed and resume a batch on your own computer.</p>
           <div class="actions">
@@ -82,6 +82,7 @@
             <li><a href="#assemble">Assemble raw tiles</a></li>
             <li><a href="#orion">Open an Orion slide</a></li>
             <li><a href="#qc">Check registration</a></li>
+            <li class="aside-demo"><a href="#image-qc">Correct and inspect signal</a></li>
             <li><a href="#cells">Measure single cells</a></li>
             <li><a href="#append">Add cycles to a TIFF</a></li>
             <li><a href="#adaptive">Check tissue and correct</a></li>
@@ -256,6 +257,19 @@ sample/markers.csv</code></pre>
             <pre><code>.\runtime\python.exe -I .\app\get_example.py --sample 001 exemplar-001</code></pre>
             <p>Open <strong>New assembly</strong> and choose <code>exemplar-001</code>. Use the supplied profiles. Scan DNA_1 against DNA_10 after registration. For the exact definitions of shift, correlation and loss, see the <a href="https://github.com/jrlin1001/mosaic-prep/blob/main/QC.md">registration guide</a>.</p></details>
         </section>
+        <section id="image-qc">
+          <p class="eyebrow">Image quality · v1.1</p>
+          <h2>Check what subtraction removes</h2>
+          <p>Use a matched control acquired with the same filter. Start with a well-registered image and check detector settings. If you are using Orion, start with unmixed channels.</p>
+          <ol>
+            <li>Click a tissue region and open <strong>Background</strong>. Choose a target and a blank or autofluorescence channel. Enter the two exposures in the same units. For a constant correction, choose <strong>Constant only</strong> and enter the offset.</li>
+            <li>Select <strong>Preview crop</strong>. The two images share display limits. Inspect weak and bright signal, the amount clipped to zero and any missing control coverage. In Exemplar-002 try CD4 and A488_background. Equal exposure tests the calculation only.</li>
+            <li>Click <strong>Add or update rule</strong> for each marker. Select <strong>Save new project</strong>. Reuse the mask only if the corrected channels played no role in segmentation.</li>
+            <li>Open <strong>Image QC</strong>. Set the reference to DNA_1, choose 4 windows per axis and a 256-pixel width, then <strong>Generate report</strong>. Inspect the tissue map and matched crops. Follow each flag back to the slide before excluding anything.</li>
+          </ol>
+          <p class="check"><svg aria-hidden="true"><use href="#check"/></svg><span><strong>In the ten-cycle example</strong> the report sampled 16 windows on each of 40 channels. That covers 2.72% of the image. A separate check verified the subtraction at all 38,545,200 pixels.</span></p>
+          <p>Each report folder includes an offline HTML page, channel and window CSVs, and a JSON summary. Its native crops may contain sensitive tissue data. <a href="https://github.com/jrlin1001/mosaic-prep/blob/main/QUALITY.md">Correction settings and limitations</a> · <a href="https://github.com/jrlin1001/mosaic-prep/tree/main/validation/v11">Reproduce both checks</a></p>
+        </section>
         <section id="cells">
           <p class="eyebrow">05 · Segmentation and quantification</p>
           <h2>Check a crop before measuring the slide</h2>
@@ -338,6 +352,8 @@ sample/markers.csv</code></pre>
             <a class="shot" href="assets/data.png"><img src="assets/data.png" width="1440" height="930" loading="lazy" alt="Mosaic Data displaying the Exemplar-002 tissue composite and linked table with nuclear labels and CD45 coloring."><svg aria-hidden="true"><use href="#zoom"/></svg></a>
             <figcaption>The 4× downsampled story uses full-resolution label coordinates. The opening group combines DNA_1, KERATIN, CD45 and SMA.</figcaption>
           </figure>
+          <p><strong>Check the denominator.</strong> A new review uses adaptive QC by default when available. In the three-cycle demo all 2,780 cells remain, with 2,696 measured values for each cycle 3 marker. The other 84 are blank. The detector missed 19 of the 103 simulated losses, so inspect the region as well. Save gates to this copy and use its CSV in Mosaic Report. Check valid counts for each marker or marker combination.</p>
+          <p>Choose <strong>Original measurements</strong> to inspect all measured values in a separate copy. After replacing the mask, choose <strong>Refresh cycle QC</strong> if the previous report is stale.</p>
           <p>Save any new gates to the review CSV. <strong>Resume last review</strong> reopens the latest review for that analysis. Prep keeps its own measurements unchanged for future appends. Transfer annotations by CellID only after confirming that both analyses use the same labels.</p>
           <a class="next" href="https://jrlin1001.github.io/mosaic-data/">Continue to the Mosaic Data gating tutorial <svg aria-hidden="true"><use href="#right"/></svg></a>
         </section>

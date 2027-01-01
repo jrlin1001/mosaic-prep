@@ -29,6 +29,7 @@ if __name__ == "__main__":
         import tkinter, torch, stitch, basicpy, app as prep, cellpose, quant, review
         import orion, registration_qc, accelerate
         import adaptive, batch, local_registration, tissue_loss
+        import background, image_qc
         from cellpose import models
 
         for asset in (
@@ -36,6 +37,7 @@ if __name__ == "__main__":
             "qc.js",
             "qc.css",
             "batch.js",
+            "quality.js",
             "ADAPTIVE.md",
             "BATCH.md",
             "LOCAL.md",
@@ -45,6 +47,6 @@ if __name__ == "__main__":
 
         for model in ["nuclei", "cyto3"]:
             assert Path(models.model_path(model)).parent == root / "models"
-        print("Mosaic Prep 1.0.0 · runtime imports OK")
+        print("Mosaic Prep 1.1.0 · runtime imports OK")
     else:
         runpy.run_path(str(app / "app.py"), run_name="__main__")

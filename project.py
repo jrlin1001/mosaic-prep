@@ -12,6 +12,7 @@ DEFAULT = dict(
     anchor=0,
     workers=4,
     correction="fit",
+    fit_dark=False,
     samples=16,
     device="cpu",
 )
@@ -140,6 +141,10 @@ def build(path, folder, options, log=print, parent=None, *, moving_anchor=None):
         raise ValueError("Invalid mode")
     if len(groups[0]["files"]) == 1:
         cfg["correction"] = "none"
+    if type(cfg["fit_dark"]) is not bool or (
+        cfg["fit_dark"] and cfg["correction"] != "fit"
+    ):
+        raise ValueError("Dark-field fitting requires BaSiCPy fit mode on raw tiles.")
     if cfg["correction"] == "supplied":
         for g in groups[len(parent.groups) if parent else 0 :]:
             for k in ["ffp", "dfp"]:
@@ -179,7 +184,7 @@ def build(path, folder, options, log=print, parent=None, *, moving_anchor=None):
     if files != stamp(groups):
         raise ValueError("Files changed during registration.")
     meta = dict(
-        version="1.0.0",
+        version="1.1.0",
         shape=shape,
         groups=groups,
         settings=cfg,
@@ -200,6 +205,7 @@ def build(path, folder, options, log=print, parent=None, *, moving_anchor=None):
         parent.verify()
         meta["appended_to"] = str(parent.folder.resolve())
         meta["registration_edits"] = parent.meta.get("registration_edits", [])
+        meta["background_edits"] = parent.meta.get("background_edits", [])
         meta["previous_channels"] = len(parent.names)
     save(folder / "project.json", meta)
     return meta
@@ -214,10 +220,20 @@ if __name__ == "__main__":
     p.add_argument("correction", choices=["fit", "supplied", "none"])
     p.add_argument("--device", choices=["cpu", "cuda"], default="cpu")
     p.add_argument("--workers", type=int, default=4)
+    p.add_argument(
+        "--fit-dark",
+        action="store_true",
+        help="Estimate dark and flat fields together in fit mode",
+    )
     args = p.parse_args()
     m = build(
         args.source,
         args.output,
-        dict(correction=args.correction, device=args.device, workers=args.workers),
+        dict(
+            correction=args.correction,
+            fit_dark=args.fit_dark,
+            device=args.device,
+            workers=args.workers,
+        ),
     )
     print(m["shape"], m["seconds"], m["warnings"])

@@ -312,7 +312,7 @@ def revise(v, dest, reference, moving, points, radius, log=print):
     if json.loads(parent.read_text(encoding="utf8")) != v.meta:
         raise ValueError("The parent project changed. Reopen the project.")
     meta = copy.deepcopy(v.meta)
-    meta["version"] = "1.0.0"
+    meta["version"] = "1.1.0"
     meta["settings"]["device"] = v.settings.get("device", "cpu")
     meta["alignment"][j].setdefault("local_warps", []).append(data)
     meta.setdefault("registration_edits", []).append(
@@ -337,7 +337,7 @@ def revise(v, dest, reference, moving, points, radius, log=print):
     stage.mkdir(parents=True)
     try:
         for name in meta.get("fitted_profiles", {}):
-            if not re.fullmatch(r"flat_[0-9]+_[0-9]+\.tif", name):
+            if not re.fullmatch(r"flat_[0-9]+_[0-9]+(?:_dark)?\.tif", name):
                 raise ValueError("Invalid fitted profile name.")
             file = stage / name
             shutil.copy2(v.folder / name, file)

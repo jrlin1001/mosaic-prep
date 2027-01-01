@@ -1,10 +1,14 @@
-# Mosaic Prep 1.0.0
+# Mosaic Prep 1.1.0
 
 [Interactive tutorial](https://jrlin1001.github.io/mosaic-prep/) · [Windows releases](https://github.com/jrlin1001/mosaic-prep/releases) · [Build and test logs](https://github.com/jrlin1001/mosaic-prep/actions/workflows/windows.yml) · [Mosaic suite](https://jrlin1001.github.io/mosaic/)
 
 Process multiplexed tissue images locally, from raw fields or a prestitched slide to a registered image, cell table, Mosaic story and a Mosaic Data review. A virtual assembly reads just the requested regions. The full stitched OME-TIFF is optional.
 
 [Try the interactive DNA registration example](https://jrlin1001.github.io/mosaic-prep/#qc) · [Check a prestitched Orion slide](https://jrlin1001.github.io/mosaic-prep/#orion)
+
+## Corrections and QC in 1.1
+
+**Background** creates a separate virtual revision with exposure-scaled blank or autofluorescence subtraction. **Image QC** checks native crops for focus, saturation, banding and uneven signal. The 1.0.1 handoff carries per-cycle flags and missing values into the editable Mosaic Data copy. [Walkthrough](https://jrlin1001.github.io/mosaic-prep/#image-qc) · [Parameters and batch fields](QUALITY.md) · [Exemplar-002 and synthetic checks](validation/v11/)
 
 ## Try a stitched slide and two new cycles
 
@@ -22,7 +26,7 @@ On one Google Colab machine, registration, Cellpose and quantification together 
 
 [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/jrlin1001/mosaic-prep/blob/main/notebooks/Mosaic_Prep_v1_Exemplar_002.ipynb) · [Full-slide results and controls](validation/v10/) · [CUDA setup](GPU.md#set-up-the-source-edition)
 
-The Windows preview linked below is the earlier CPU build. Existing 0.9 project files remain readable. Resume a paused 0.9 queue with its original application or start a fresh 1.0 output folder.
+The Windows preview linked below is the earlier CPU build. Existing 0.9 project files remain readable. Resume a paused 0.9 queue with its original application or start a fresh output folder with this version.
 
 ## Earlier 0.9 CPU and GPU results in Google Colab
 

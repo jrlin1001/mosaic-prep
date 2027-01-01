@@ -60,6 +60,19 @@ class TestBatch(TestCase):
     def run_queue(self, manifest=None, **kwargs):
         return batch.run(manifest, self.output, log=quiet, **kwargs)
 
+    def test_qc_stages(self):
+        self.slide.update(
+            options=dict(anchor=1),
+            background=dict(rules=[dict(target=0, offset=100)]),
+            image_qc=dict(grid=2, size=96),
+        )
+        item = self.run_queue(self.manifest)["slides"][0]
+        self.assertEqual(item["done"], ["import", "background", "image_qc"])
+        self.assertTrue(Path(item["image_qc"]).is_file())
+        v = VirtualImage(item["project"])
+        np.testing.assert_array_equal(v.read(0), self.image[0] - 100)
+        self.assertEqual(self.run_queue()["slides"][0]["skipped"], item["done"])
+
     def test_pause_resume_with_analysis_exports(self):
         self.slide.update(
             options=dict(mask=self.mask.name),

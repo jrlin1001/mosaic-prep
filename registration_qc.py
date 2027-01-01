@@ -392,7 +392,7 @@ def revise(
             "This translation would move the selection completely outside the canvas."
         )
     meta = copy.deepcopy(v.meta)
-    meta["version"] = "1.0.0"
+    meta["version"] = "1.1.0"
     meta["settings"]["device"] = _device(v, device)
     meta["alignment"][j]["positions_yx"] = pos.tolist()
     record = {
@@ -415,7 +415,7 @@ def revise(
     stage.mkdir(parents=True)
     try:
         for name in meta.get("fitted_profiles", {}):
-            if not re.fullmatch(r"flat_[0-9]+_[0-9]+\.tif", name):
+            if not re.fullmatch(r"flat_[0-9]+_[0-9]+(?:_dark)?\.tif", name):
                 raise ValueError("Invalid illumination profile path.")
             out = stage / name
             shutil.copy2(v.folder / name, out)
