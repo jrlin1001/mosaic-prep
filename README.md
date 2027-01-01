@@ -16,6 +16,12 @@ In cycle 3 a square of simulated signal loss covers 103 nuclei completely. Compa
 
 ## Compare CPU and GPU results in Google Colab
 
+All nine CUDA tests passed on a Tesla T4. Across four paired runs on the same Colab host, median registration time for 60 Exemplar-002 fields fell from **8.2446 s to 1.6534 s (4.99×)**. The synthetic workflow, including quantification, QC and export, took **9.4800 s on CPU and 7.1365 s on T4 (1.33×)**. It reused a supplied mask and excluded Cellpose inference and BaSiCPy fitting.
+
+[View the benchmark](https://jrlin1001.github.io/mosaic-prep/#gpu-benchmark) · [Inspect the measurements](validation/v09/colab-t4/README.md) · [Repeat the paired runs in Colab](https://colab.research.google.com/github/jrlin1001/mosaic-prep/blob/main/notebooks/Mosaic_Prep_T4_rerun.ipynb)
+
+### Quick hardware check
+
 [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/jrlin1001/mosaic-prep/blob/main/notebooks/Mosaic_Prep_Colab_GPU.ipynb) · [Notebook source](notebooks/Mosaic_Prep_Colab_GPU.ipynb) · [GPU test guide](GPU.md#run-in-google-colab)
 
 Choose **Runtime → Change runtime type → GPU**, then **Run all**. The notebook runs eight CUDA tests and processes the same synthetic slide on both devices. To add the ninth test on public Exemplar-002 images, enable `INCLUDE_EXEMPLAR` in the first cell before starting. The notebook uses the source edition of Mosaic Prep 0.9.0 and requires no local installation.
@@ -35,7 +41,7 @@ Choose **Runtime → Change runtime type → GPU**, then **Run all**. The notebo
 
 - [Interactive registration QC](QC.md) compares a repeated channel in two acquisitions. Overlay, split or blink the images, inspect a flagged field and preview a shift. Save the result as a new project to preserve the original analysis.
 - [Prestitched Orion import and append](ORION.md) reads fluorescence OME-TIFFs and folders of single-channel TIFFs. Register later stitched acquisitions by translation using a marker such as Hoechst. Keep the raw fields or the original prestitched images available for virtual reads.
-- [Optional CUDA processing](GPU.md) covers supported registration, correction, resampling, Cellpose and quantification operations. CPU runs by default. The source edition needs CUDA PyTorch and a compatible NVIDIA GPU. CUDA performance remains unmeasured.
+- [Optional CUDA processing](GPU.md) covers supported registration, correction, resampling, Cellpose and quantification operations. CPU runs by default. The source edition needs CUDA PyTorch and a compatible NVIDIA GPU.
 - [Exemplar validation](validation/v07/) includes the comparison harness for Exemplar-001 and Exemplar-002. Prep uses Cellpose and a rewritten MCQuant-compatible reducer. [Earlier append validation](validation/v05/README.md) covers adding raw fields to a stitched reference.
 
 [![Exemplar-002 after appending two cycles](docs/assets/prep.png)](https://jrlin1001.github.io/mosaic-prep/#append)
@@ -55,7 +61,7 @@ Try the built-in synthetic slide or follow the [interactive Exemplar-002 example
 3. Leave the terminal open. The interface opens in your browser on this computer. If necessary, copy the printed local address into Chrome or Edge. Press Ctrl+C in the terminal after the job finishes to exit.
 4. Click **Try synthetic demo** and then **Build virtual assembly**. This small example includes a known shift between cycles. For your own data, choose **New assembly**, paste the sample folder or browse to a file, and select **Inspect**.
 
-**Linux** with Python 3.12 and venv installed can use `sh start.sh`. The application and CPU pipeline were exercised on Linux with Python 3.12 and Chromium. The standalone tests use a Windows CPU runner. CUDA and other hardware configurations remain untested. The default install uses CPU PyTorch. CUDA requires a compatible PyTorch build and driver. If a native file picker is unavailable, paste an absolute path. On a failed install check the terminal, confirm Python 3.12, network access to PyPI and download.pytorch.org and an available Java runtime. The launcher retries setup on the next start.
+**Linux** with Python 3.12 and venv installed can use `sh start.sh`. The application and CPU pipeline were exercised on Linux with Python 3.12 and Chromium. The standalone tests use a Windows CPU runner. The default install uses CPU PyTorch. For CUDA, follow the [source setup instructions](GPU.md#set-up-the-source-edition). If a native file picker is unavailable, paste an absolute path. On a failed install check the terminal, confirm Python 3.12, network access to PyPI and download.pytorch.org and an available Java runtime. The launcher retries setup on the next start.
 
 ## Start with a previously stitched slide
 

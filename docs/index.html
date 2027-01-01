@@ -90,6 +90,7 @@
             <li><a href="#export">Save and share</a></li>
           </ol>
           <a href="#validation">Exemplar benchmarks</a>
+          <a href="#gpu-benchmark">CPU vs. T4 GPU</a>
           <a href="#help">Troubleshooting</a>
           <a href="https://jrlin1001.github.io/mosaic/">Mosaic suite ↗</a>
         </nav>
@@ -181,6 +182,7 @@
             <li>For an optional ninth test, check <code>INCLUDE_EXEMPLAR</code> in the first cell. This adds a registration check on public Exemplar-002 images (about 1.1 GB).</li>
             <li>Choose <strong>Runtime → Run all</strong>. The final cell starts the download of <code>Mosaic_Prep_GPU_results.zip</code>. Save it before disconnecting to keep the hardware details, timings, checks and logs.</li>
           </ol>
+          <a class="next" href="#gpu-benchmark">See the T4 results and repeat the four paired runs <svg aria-hidden="true" class="down"><use href="#right"/></svg></a>
         </section>
         <section id="assemble">
           <p class="eyebrow">02 · Registration</p>
@@ -350,6 +352,7 @@ sample/markers.csv</code></pre>
         <section id="validation">
           <p class="eyebrow">CPU benchmark · 10 cycles × 4 channels</p>
           <h2>From fields to a cell table</h2>
+          <p>For timings on the same hardware with and without CUDA, see the <a href="#gpu-benchmark">Colab T4 comparison</a>.</p>
           <p>We used the same nuclear masks, markers and supplied illumination profiles in both workflows. Prep measured the virtual slide. Upstream ASHLAR rendered a full OME-TIFF before MCQuant measured the cells.</p>
           <div class="timings"><div class="timingLegend"><span>Registration and assembly</span><span>Quantification</span></div>
 <h3>Exemplar-001 · 13,685 nuclei</h3>
@@ -394,6 +397,45 @@ sample/markers.csv</code></pre>
             <p>Choose <strong>New assembly</strong> and inspect the downloaded <code>exemplar-002</code> directory. Select the supplied illumination profiles and the first DNA channel. A full sample has ten cycles of 30 fields and four channels per cycle.</p>
           </details>
           <a class="next" href="https://github.com/jrlin1001/mosaic-prep/tree/main/validation/v05">View the earlier stitched-reference experiment <svg aria-hidden="true"><use href="#right"/></svg></a>
+        </section>
+        <section id="gpu-benchmark">
+          <p class="eyebrow">Google Colab · v0.9.0 · January 1, 2027</p>
+          <h2>How much faster was the T4?</h2>
+          <p>On one Colab host, the NVIDIA Tesla T4 registered 60 Exemplar-002 fields <strong>4.99× faster</strong> than the Intel Xeon CPU. For a separate synthetic slide, adding two cycles and exporting the results was <strong>1.33× faster</strong>.</p>
+          <figure class="timings">
+            <div class="timingLegend"><span>Intel Xeon CPU</span><span>NVIDIA Tesla T4</span></div>
+            <h3>Exemplar-002 · Register cycles 9 and 10 to cycle 1 DNA</h3>
+            <div class="timingRow"><span>CPU</span><div aria-hidden="true"><i style="width:82.446%"></i></div><strong>8.24 s</strong></div>
+            <div class="timingRow"><span>T4</span><div aria-hidden="true"><b style="width:16.534%"></b></div><strong>1.65 s</strong></div>
+            <h3>Synthetic slide · Append, measure, check and export</h3>
+            <div class="timingRow"><span>CPU</span><div aria-hidden="true"><i style="width:94.8%"></i></div><strong>9.48 s</strong></div>
+            <div class="timingRow"><span>T4</span><div aria-hidden="true"><b style="width:71.365%"></b></div><strong>7.14 s</strong></div>
+            <figcaption>Median time over four paired runs, alternating which device ran first. All bars use a 0–10 second scale. Speedups use the unrounded medians.</figcaption>
+          </figure>
+          <p class="check"><svg aria-hidden="true"><use href="#check"/></svg><span><strong>All nine CUDA tests passed</strong> along with seven CPU tests and two device checks.</span></p>
+          <p>Both devices matched all 60 fields in every run. Their coordinates differed by less than 0.000002 pixel per axis. This measures agreement between the two implementations.</p>
+          <p>The <a href="#append-demo">synthetic slide</a> used a fixed mask. Its timing includes registration, quantification, QC, story generation and OME-TIFF export. Neither benchmark measured Cellpose inference or BaSiCPy fitting.</p>
+          <details>
+            <summary>Did the measurements and tissue-loss flags agree?</summary>
+            <p>On each device, all 33,360 cell means matched independent calculations from that device’s exported pixels. The 11,120 original means were unchanged. Across the 22,240 added measurements, the largest CPU–GPU difference was 0.0494 intensity units for SMA.</p>
+            <p>All 2,780 cycle 3 QC labels agreed. Both devices flagged 84 of 103 fully blank nuclei as loss candidates and classified the remaining 19 as uncertain. Neither flagged any other nuclei as candidates.</p>
+          </details>
+          <div class="actions">
+            <a class="button primary" href="gpu-benchmark.html">View full report <svg aria-hidden="true"><use href="#right"/></svg></a>
+            <a class="button primary" href="Mosaic_Prep_T4_comparison.zip" download><svg aria-hidden="true"><use href="#download"/></svg>Results ZIP</a>
+            <a href="https://github.com/jrlin1001/mosaic-prep/tree/main/validation/v09/colab-t4">CSV tables and methods</a>
+          </div>
+          <div class="colabHead" style="margin-top:24px">
+            <div>
+              <p class="eyebrow">All nine tests · Four paired runs</p>
+              <h2>Repeat the benchmark</h2>
+            </div>
+            <a class="button" target="_blank" rel="noopener noreferrer" href="https://colab.research.google.com/github/jrlin1001/mosaic-prep/blob/main/notebooks/Mosaic_Prep_T4_rerun.ipynb" aria-label="Open the full benchmark in Colab">
+              <svg class="colabMark" viewBox="0 0 34 20" aria-hidden="true"><path stroke="#ffd064" d="M14 5a7 7 0 1 0 0 10"/><circle stroke="#f79c33" cx="24" cy="10" r="7"/></svg>
+              Open in Colab <svg aria-hidden="true"><use href="#external"/></svg>
+            </a>
+          </div>
+          <p>Choose a fresh GPU runtime and select <strong>Runtime → Run all</strong>. The full notebook downloads public Exemplar-002 inputs (about 1.1 GB) plus software dependencies. Save the results ZIP before disconnecting. For a shorter test, use the <a href="#colab">standard notebook</a>.</p>
         </section>
         <section id="help">
           <p class="eyebrow">Troubleshooting</p>

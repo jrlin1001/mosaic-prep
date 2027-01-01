@@ -2,12 +2,31 @@
 
 Mosaic Prep defaults to CPU. An NVIDIA GPU can run the PyTorch operations listed below when you launch the source edition in a CUDA-enabled environment. The standalone Windows build and default setup scripts install CPU PyTorch. Keep those installations separate.
 
+## Tesla T4 benchmark
+
+On 1 January 2027, Mosaic Prep 0.9.0 passed **9 CUDA tests, 7 CPU tests and 2 device-selection checks** in Google Colab. Each workload ran four times per device, alternating which device ran first. Speedup is the ratio of median wall times on the same host (Intel Xeon 2.00 GHz, 2 vCPUs, NVIDIA Tesla T4, PyTorch 2.7.1, CUDA 12.6).
+
+| Workload | CPU median | T4 median | Speedup |
+| --- | ---: | ---: | ---: |
+| Exemplar-002 registration, 60 fields | 8.2446 s | 1.6534 s | **4.99×** |
+| Synthetic slide, two appended cycles through export | 9.4800 s | 7.1365 s | **1.33×** |
+
+**Exemplar-002.** After a warmup on each device, both paths matched all 30 fields from each of cycles 9 and 10 directly to the stitched cycle 1 DNA reference in every run. Coordinates differed by at most 1.94 × 10⁻⁶ pixel per axis. This measures CPU–GPU agreement on one sample. Only registration was timed.
+
+**Synthetic slide.** Each run reused a fixed mask and included registration, quantification, QC, story generation and OME-TIFF export. All 33,360 means on each device matched independent calculations from its exported pixels. For the 22,240 new means, the largest CPU–GPU difference was 0.0494 intensity units. Both devices assigned the same cycle 3 QC labels to all 2,780 nuclei. The timings exclude Cellpose inference and BaSiCPy fitting.
+
+[Read the illustrated report](https://jrlin1001.github.io/mosaic-prep/gpu-benchmark.html) · [Review the timings and checks](validation/v09/colab-t4/README.md) · [View the benchmark notebook](notebooks/Mosaic_Prep_T4_rerun.ipynb)
+
+To [repeat the four paired runs in Colab](https://colab.research.google.com/github/jrlin1001/mosaic-prep/blob/main/notebooks/Mosaic_Prep_T4_rerun.ipynb), select a GPU in a fresh runtime and choose **Runtime → Run all**. Save the results ZIP before disconnecting.
+
 ## Run in Google Colab
+
+For a **quick hardware check**, the notebook below processes the synthetic slide once per device.
 
 [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/jrlin1001/mosaic-prep/blob/main/notebooks/Mosaic_Prep_Colab_GPU.ipynb) · [Read the notebook](notebooks/Mosaic_Prep_Colab_GPU.ipynb) · [View the synthetic slide](https://jrlin1001.github.io/mosaic-prep/#append-demo)
 
 1. Sign in to Colab and select an NVIDIA GPU under **Runtime → Change runtime type**. Availability varies. The first cell displays the GPU, total device memory and driver. If the GPU cannot run CUDA, the notebook stops.
-2. For a full run, enable `INCLUDE_EXEMPLAR` in the first cell. This adds about 1.1 GB of public Exemplar-002 inputs. Leave it off for the eight standalone CUDA tests and the three-cycle demo.
+2. To include the ninth CUDA test, enable `INCLUDE_EXEMPLAR` in the first cell. This adds about 1.1 GB of public Exemplar-002 inputs. Leave it off for the eight standalone CUDA tests and the three-cycle demo.
 3. Choose **Runtime → Run all**. Colab downloads a pinned [Mosaic Prep revision](https://github.com/jrlin1001/mosaic-prep/commit/e0edeb79d4a28d1c04f601bd9ddd2b55ba7e3469), builds an isolated Python 3.12 environment and runs the checks. Only simulated and public data are used. No Drive mount or local image upload is needed.
 4. Save `Mosaic_Prep_GPU_results.zip` before disconnecting. If the automatic download is blocked, open the file browser in Colab and use the path printed by the last cell.
 
@@ -85,7 +104,7 @@ The development environment had CPU-only PyTorch. The table reports maximum abso
 | Stitched reference matching vs. archived OpenCV results | 8 | 2.39 × 10⁻⁶ px | 1.20 × 10⁻⁷ NCC |
 | Pair registration vs. ASHLAR 1.20 | 4 | 3.82 × 10⁻⁷ px | 2.98 × 10⁻⁴ log error |
 
-These comparisons measure agreement between implementations. They do not establish biological accuracy, CUDA accuracy or a GPU speedup. The hardware tests remain to be run on an NVIDIA workstation.
+These earlier CPU-only comparisons measure agreement between implementations. The [Tesla T4 benchmark](#tesla-t4-benchmark) separately measures CUDA agreement and performance in Colab.
 
 ## Compare a local NVIDIA workstation with CPU
 

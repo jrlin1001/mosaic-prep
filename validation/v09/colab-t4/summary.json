@@ -1,0 +1,95 @@
+{
+  "date_ET": "2027-01-01",
+  "version": "0.9.0",
+  "source": "e0edeb79d4a28d1c04f601bd9ddd2b55ba7e3469",
+  "notebook_fix": "08ea91c9d70693c3513d63cd606e9afe3bb34bc9",
+  "platform": {
+    "runtime": "Colab",
+    "cpu": "Intel Xeon 2.00 GHz",
+    "vcpus": 2,
+    "gpu": "Tesla T4",
+    "gpu_mib": 15360,
+    "driver": "580.82.07",
+    "torch": "2.7.1+cu126",
+    "cuda": "12.6",
+    "python": "3.12.3"
+  },
+  "passed": {
+    "cuda": 9,
+    "torch_cpu": 7,
+    "device_selection": 2
+  },
+  "initial_synthetic_batch_seconds_excluded": {
+    "cpu": 8.432,
+    "cuda": 7.886
+  },
+  "paired_benchmarks": {
+    "registration": {
+      "seconds": {
+        "cpu": [
+          8.743880246000003,
+          8.561516780000034,
+          7.927686838999989,
+          7.679300728000044
+        ],
+        "cuda": [
+          1.7192215000000033,
+          1.5835628920000318,
+          1.9494608290000315,
+          1.5875282209999568
+        ]
+      },
+      "medians": {
+        "cpu": 8.244601809500011,
+        "cuda": 1.65337486049998
+      },
+      "speedup": 4.9865290724251405,
+      "percent_time_saved": 79.94597072480995
+    },
+    "synthetic": {
+      "seconds": {
+        "cpu": [
+          9.416,
+          9.508,
+          9.452,
+          9.546
+        ],
+        "cuda": [
+          6.654,
+          7.421,
+          7.741,
+          6.852
+        ]
+      },
+      "medians": {
+        "cpu": 9.48,
+        "cuda": 7.1365
+      },
+      "speedup": 1.3283822602115885,
+      "percent_time_saved": 24.720464135021103
+    }
+  },
+  "registration": {
+    "max_axis_px": 1.9376863065190264e-06,
+    "max_abs_ncc_delta": 9.5367431640625e-07,
+    "distinct_fields": 60,
+    "paired_runs": 4
+  },
+  "synthetic": {
+    "cells": 2780,
+    "markers": 12,
+    "means_verified_per_device": 33360,
+    "original_means_preserved": 11120,
+    "appended_means": 22240,
+    "appended_means_exact": 20874,
+    "mean_abs_difference_appended": 0.0007511173681142357,
+    "max_abs_difference_appended": 0.04938271604805777,
+    "cycle_3_qc_disagreements": 0,
+    "fully_blank": 103,
+    "fully_blank_candidates": 84,
+    "fully_blank_uncertain": 19,
+    "other_candidates": 0,
+    "other_cells": 2677
+  },
+  "provenance": "Reconstructed from the displayed Colab logs and tables. The supplied notebook is a clean rerun version."
+}

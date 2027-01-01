@@ -1,0 +1,52 @@
+Mosaic Prep 0.9.0 | Colab T4 | Final rerun
+Transcribed from the printed notebook output. Thumbnail progress lines omitted.
+The initial virtual assembly import failed when the isolated worker inherited
+the Colab inline plotting backend. The rerun used MPLBACKEND=Agg.
+
+kernels.log
+test_explicit_device (test_accelerate.DeviceSelection.test_explicit_device) ... ok
+test_requested_hardware (test_accelerate.DeviceSelection.test_requested_hardware) ... ok
+test_ashlar_pair (test_accelerate.TorchCPU.test_ashlar_pair) ... ok
+test_fractional_translation (test_accelerate.TorchCPU.test_fractional_translation) ... ok
+test_grouped_intensity (test_accelerate.TorchCPU.test_grouped_intensity) ... ok
+test_qc_full_search (test_accelerate.TorchCPU.test_qc_full_search) ... ok
+test_stitched_reference (test_accelerate.TorchCPU.test_stitched_reference) ... ok
+test_tile_correction (test_accelerate.TorchCPU.test_tile_correction) ... ok
+test_ashlar_pair (test_accelerate.TorchCUDA.test_ashlar_pair) ... ok
+test_fractional_translation (test_accelerate.TorchCUDA.test_fractional_translation) ... ok
+test_grouped_intensity (test_accelerate.TorchCUDA.test_grouped_intensity) ... ok
+test_measure (test_accelerate.TorchCUDA.test_measure) ... ok
+test_qc_full_search (test_accelerate.TorchCUDA.test_qc_full_search) ... ok
+test_stitched_reference (test_accelerate.TorchCUDA.test_stitched_reference) ... ok
+test_tile_correction (test_accelerate.TorchCUDA.test_tile_correction) ... ok
+test_virtual_assembly (test_accelerate.TorchCUDA.test_virtual_assembly) ...
+    estimated cycle offset [y x] = [ 5. -7.]
+ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 9.980s
+
+OK
+CUDA tests passed 8
+exemplar.log
+test_exemplar002_stitched_append (test_accelerate.TorchCPU.test_exemplar002_stitched_append)
+Optional independent comparison using validation/v05's Extended project. ... cpu Max OpenCV differences (px, NCC) [2.2954561e-06 1.1920929e-07]
+cpu Max ASHLAR differences (px, log error) [3.81469818e-07 2.97492197e-04]
+ok
+test_exemplar002_stitched_append (test_accelerate.TorchCUDA.test_exemplar002_stitched_append)
+Optional independent comparison using validation/v05's Extended project. ... cuda Max OpenCV differences (px, NCC) [1.73043009e-06 5.96046448e-07]
+cuda Max ASHLAR differences (px, log error) [3.81469818e-07 3.69229494e-05]
+ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 13.763s
+
+OK
+CUDA tests passed 1
+
+Cycle 2 QC: 0 candidates among 2780 labels
+Cycle 3 QC for 71 core labels: {'candidate': 71}
+Fully blank labels: 84/103 true hits, 19 missed. Counts: {'candidate': 84, 'uncertain': 19}
+Other labels: 0/2677 false hits.
+Partial overlap: {'uncertain': 9, 'retained': 8}
+PASS - AppendDemo checks completed.
