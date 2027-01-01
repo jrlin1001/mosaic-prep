@@ -53,9 +53,9 @@ details{margin-top:15px}summary{color:#d0c2ff}
 #compareSetup p{margin:5px 0}
 #compareSetup .row{margin-top:8px}
 dialog:has(#comparePage:not([hidden])){width:min(1160px,96vw)}
-</style><link rel="stylesheet" href="qc.css">
+</style><link rel="stylesheet" href="qc.css"><link rel="stylesheet" href="followup.css">
 <header>
-<div class="brand"><svg width="33" height="34" viewBox="0 0 32 32" fill="none" stroke-width="2.5" stroke-linejoin="round"><path d="M2 21l14 8 14-8" stroke="#61e6c3"/><path d="M2 15l14 8 14-8" stroke="#ff6998"/><path d="M2 9l14 8 14-8-14-7z" stroke="#b9a3ff" fill="#3c3356"/></svg><div>Mosaic <span>Prep</span></div></div><span class="tag wide">v1.2.0</span>
+<div class="brand"><svg width="33" height="34" viewBox="0 0 32 32" fill="none" stroke-width="2.5" stroke-linejoin="round"><path d="M2 21l14 8 14-8" stroke="#61e6c3"/><path d="M2 15l14 8 14-8" stroke="#ff6998"/><path d="M2 9l14 8 14-8-14-7z" stroke="#b9a3ff" fill="#3c3356"/></svg><div>Mosaic <span>Prep</span></div></div><span class="tag wide">v1.6.0.dev0</span>
 <div class="grow"></div><select id="device" aria-label="Compute device" title="Local processing"><option value="cpu">CPU</option><option disabled value="cuda">CUDA GPU</option></select>
 <button id="batchOpen" class="activeBtn">Batch</button><button class="ghost" id="open">Open project</button><button id="stitched">Open stitched / Orion</button><button id="new">+ New assembly</button><button id="append" disabled>Append cycles</button><button id="analyze" disabled>Cell analysis</button><button class="primary" id="export" disabled>Export</button></header>
 <main>
@@ -65,18 +65,18 @@ dialog:has(#comparePage:not([hidden])){width:min(1160px,96vw)}
 <div class="row"><button id="choose" class="primary">Choose images</button><button id="demo">Try synthetic demo</button></div>
 <div style="margin-top:32px;border-top:1px solid #383949;padding-top:16px"><small>Local processing &nbsp; · &nbsp; ASHLAR registration &nbsp; · &nbsp; BaSiCPy correction &nbsp; · &nbsp; Cellpose</small></div></div>
 <div id="desk" hidden>
-<div class="bar"><button id="fit">Fit slide</button><button id="grid">Tile map</button><button id="raw">Raw</button><button id="pinPoint" title="Save the current crop center for segmentation comparison">Pin crop</button><button id="bgOpen">Background</button><button id="iqOpen">Image QC</button><button id="qcOpen" class="activeBtn">Registration QC</button><button id="refreshQC" hidden>Refresh cycle QC</button><a id="cycleReport" hidden class="link" href="adaptive/index.html" target="_blank" rel="noreferrer">Cycle report ↗</a><button id="mask" hidden>Mask</button><div class="grow"></div><label class="row">Brightness <input type="range" min="0.4" max="3" step=".05" value="1" id="gain" style="width:92px;padding:0;accent-color:#b9a3ff"></label></div>
+<div class="bar"><button id="fit">Fit slide</button><button id="grid">Tile map</button><button id="raw">Raw</button><button id="pinPoint" title="Save the current crop center for segmentation comparison">Pin crop</button><button id="revisitOpen">Revisit</button><button id="pairOpen" class="activeBtn">Pair H&amp;E / IHC</button><button id="bgOpen">Background</button><button id="iqOpen">Image QC</button><button id="qcOpen" class="activeBtn">Registration QC</button><button id="refreshQC" hidden>Refresh cycle QC</button><a id="cycleReport" hidden class="link" href="adaptive/index.html" target="_blank" rel="noreferrer">Cycle report</a><button id="mask" hidden>Mask</button><div class="grow"></div><label class="row">Brightness <input type="range" min="0.4" max="3" step=".05" value="1" id="gain" style="width:92px;padding:0;accent-color:#b9a3ff"></label></div>
 <div id="stage"><div id="frame" hidden><img id="photo" alt="Virtual fluorescence composite"><svg id="map"></svg></div><div id="wait" hidden>Rendering tiles…</div></div>
 <div id="quality" hidden></div>
 <footer><span id="coords"></span><span class="grow"></span><span id="hint"></span></footer></div>
 <aside id="side" hidden>
 <section><div class="row"><h3 class="grow">Assembly</h3><button id="info" class="ghost" style="padding:0">Details</button></div><h2 class="clip" id="name" style="margin:6px 0"></h2><small id="dim"></small><div id="method" style="color:#78e3c8;font-size:12px;margin-top:7px"></div></section>
-<section id="cellcard" hidden style="padding:12px 20px;background:#202535"><div class="row"><b id="objectCount" class="grow"></b><button id="results" style="padding:4px 9px">Results</button></div><small id="dataStatus"></small><button style="width:100%;margin-top:10px;color:#71ecd1;border-color:#367267" id="data">Open in Mosaic Data ↗</button></section>
+<section id="cellcard" hidden style="padding:12px 20px;background:#202535"><div class="row"><b id="objectCount" class="grow"></b><button id="results" style="padding:4px 9px">Results</button></div><small id="dataStatus"></small><button style="width:100%;margin-top:10px;color:#71ecd1;border-color:#367267" id="data">Open in Mosaic Data</button></section>
 <section style="padding-bottom:12px"><div class="row"><h2 class="grow">Channels</h2><small id="count"></small><button class="ghost" style="padding:3px" id="reset">Reset</button></div><input id="search" type="search" placeholder="Filter markers" style="margin-top:12px" aria-label="Filter channels"></section>
 <div id="list"></div><section style="border-top:1px solid var(--edge);padding:12px 20px"><small>Up to four channels · Contrast adapts to the current view.</small></section>
 </aside></main>
 <dialog id="modal"><div class="row"><h2 id="heading" class="grow"></h2><button class="ghost" id="close">Close</button></div>
-<div id="pick"><button id="addOrion" class="activeBtn" style="margin-top:12px" hidden>Append stitched / Orion image</button>
+<div id="pick"><button id="incoming" hidden>Find new cycles</button><button id="addOrion" class="activeBtn" style="margin-top:12px" hidden>Append stitched / Orion image</button>
 <p id="pickHint"></p><input id="path" placeholder="Paste a local path" aria-label="Image or project path">
 <div class="row" style="margin-top:9px"><button id="folder">Browse folder</button><button id="file">Browse file</button><span class="grow"></span><button id="inspect" class="primary">Inspect</button></div></div>
 <div id="setup">
@@ -91,7 +91,11 @@ dialog:has(#comparePage:not([hidden])){width:min(1160px,96vw)}
 <p id="appendStats"></p>
 <label for="newNames">New markers in acquisition order · one per line</label>
 <textarea id="newNames" rows="6"></textarea>
-<p id="appendPolicy"></p><label for="moving">Matching channel in each new cycle</label><select id="moving"></select><div id="extra"><div class="row"><div class="grow"><label>New tile correction</label><select id="correction"><option value="auto">Use profiles if present</option><option value="fit">Fit BaSiCPy</option><option value="supplied">Require profiles</option><option value="none">None</option></select></div><div id="gridOption"><label>Grid overlap (%)</label><input id="pitch" type="number" value="10" min="1" max="45"></div></div><label hidden id="extraDarkRow"><input type="checkbox" id="extraDark"> Fit dark fields</label></div>
+<label for="tileRef">Match to an earlier acquisition</label><select id="tileRef"></select>
+<details class="seed"><summary>Partial scan · approximate top-left on the IF image</summary>
+<p>Leave both blank for a full field. Use native canvas pixels, before refinement.</p>
+<div class="grid"><label>X (px)<input id="tileX" type="number" step="any"></label><label>Y (px)<input id="tileY" type="number" step="any"></label></div>
+<button id="tileHere">Use current viewport origin</button></details><p id="appendPolicy"></p><label for="moving">Matching channel in each new cycle</label><select id="moving"></select><div id="extra"><div class="row"><div class="grow"><label>New tile correction</label><select id="correction"><option value="auto">Use profiles if present</option><option value="fit">Fit BaSiCPy</option><option value="supplied">Require profiles</option><option value="none">None</option></select></div><div id="gridOption"><label>Grid overlap (%)</label><input id="pitch" type="number" value="10" min="1" max="45"></div></div><label hidden id="extraDarkRow"><input type="checkbox" id="extraDark"> Fit dark fields</label></div>
 <label class="row"><input id="checkAppend" type="checkbox" checked>Adaptive cycling · check registration and tissue retention</label>
 <label class="row"><input id="reuse" type="checkbox" checked>Reuse the latest mask and any existing measurements</label>
 <p>The new project uses the same reference and canvas. The original project is preserved. Inspect the new channels for tissue loss and misalignment.</p>
@@ -130,6 +134,61 @@ dialog:has(#comparePage:not([hidden])){width:min(1160px,96vw)}
 </div>
 <div class="row end"><button id="preview">Test crop</button><button id="startCells" class="primary">Run analysis</button></div>
 </div>
+<div id="revisitPage">
+ <div class="row followTabs"><button id="planTab">Plan regions</button><button id="watchTab">Find new cycles</button></div>
+ <div id="regionsPane">
+  <p>Select pinned crops or areas flagged by cycle QC. Check weak signal and tissue damage before ordering a rescan.</p>
+  <div class="grid"><label>Repeated marker<select id="revisitRef"></select></label><label>Pin width and height (px)<input type="number" min="1" step="1" value="512" id="pinWidth"></label></div>
+  <label>Additional markers, separated by commas<input id="newPanel" placeholder="CD8, CD3, Ki67"></label>
+  <div id="planRows"></div><p id="planMessage"></p>
+  <p>Exports JSON, CSV and GeoJSON in image coordinates. Verify instrument coordinates separately.</p>
+  <div class="row end"><button class="primary" id="savePlan">Save selected regions</button></div>
+ </div>
+ <div id="incomingPane" hidden>
+  <p>Check a folder for cycle subfolders, raw OME fields or assembled slides. Already loaded files are skipped.</p>
+  <div class="row"><input class="grow" id="inPath" placeholder="Acquisition folder"><button id="inChoose">Folder</button><button class="primary" id="scanCycles">Scan</button></div>
+  <label class="row"><input type="checkbox" id="monitor">Check every 10 seconds while this tab is open</label>
+  <div id="inRows"></div><p id="inStatus"></p>
+  <p>Stable size and modification time cannot prove acquisition is complete. Verify all fields before appending.</p>
+ </div>
+ <p id="planResult" role="status"></p>
+</div>
+<div id="pairPage">
+ <div class="row followTabs"><b class="grow">1 · Select images</b><select id="pairList" aria-label="Previous alignments"></select><button id="loadPair">Reopen fit</button></div>
+ <div class="row"><input class="grow" aria-label="Companion slide" id="companionPath" placeholder="H&amp;E, IHC or grayscale slide"><button id="pairChoose">File</button><button id="readPair">Inspect</button></div>
+ <div class="pairOptions">
+  <label>Fixed IF marker<select id="pairChannel"></select></label>
+  <label>Companion µm/px<input id="companionPixel" type="number" step="any" placeholder="From metadata"></label>
+  <label>Stain<select id="pairKind"><option>H&amp;E</option><option>IHC</option><option>Other</option></select></label>
+  <label>Section<select id="pairSection"><option value="same">Same section</option><option value="serial">Serial sections</option></select></label>
+ </div>
+ <p id="pairMeta">Use a bright DNA marker and an RGB or grayscale TIFF. Small JPEG and PNG files also work.</p>
+ <div id="pairWork" hidden>
+  <div class="row"><b class="grow">2 · Match structures</b><select id="pairModel" aria-label="Transform"><option value="rigid">Rigid</option><option value="similarity">Similarity</option><option value="affine" selected>Affine</option><option value="deformable">Affine + local refinement</option></select>
+   <button id="undoLandmark">Undo</button><button id="clearLandmarks">Clear</button><button id="fitPair" class="primary">Align automatically</button></div>
+  <p id="pairHint"></p>
+  <div class="pairViews"><figure><figcaption>Fixed · IF</figcaption><canvas id="fixedCanvas"></canvas></figure><figure><figcaption>Moving · companion</figcaption><canvas id="movingCanvas"></canvas></figure></div>
+ </div>
+ <div id="pairReview" hidden>
+  <div class="row"><b class="grow">3 · Check alignment</b><label>IF</label><input aria-label="Blend companion" id="blendPair" type="range" min="0" max="100" value="55"><label>Companion</label></div>
+  <div class="pairViews">
+   <figure><figcaption>Overview · click to inspect at native IF scale</figcaption><canvas id="overlayPair"></canvas></figure>
+   <figure><figcaption id="detailTitle">Local correlation · click for native detail</figcaption><canvas id="localPair"></canvas></figure>
+  </div>
+  <div class="row"><span class="grow" id="pairMetrics"></span><button id="mapPair">Show agreement map</button></div>
+  <p id="pairWarnings"></p><p id="transformPath"></p>
+  <details id="pairFiles"><summary>4 · Export a linked story, registered image or mapped data</summary>
+   <div class="row"><label><input type="checkbox" id="storyPair" checked> Linked Mosaic story</label><select id="pairScale" aria-label="Story resolution"></select><label><input type="checkbox" id="imagePair"> Registered OME-TIFF</label></div>
+   <p>Story includes the fixed marker and visible IF channels. The companion is always rendered on the IF canvas.</p>
+   <label>Coordinate transfer for optional files<select id="toFrame"><option value="if">Companion → IF</option><option value="moving">IF → companion</option></select></label>
+   <label>Regions · GeoJSON</label><div class="row"><input id="mapRois" class="grow" aria-label="Region file"><button data-path="mapRois">File</button></div>
+   <div id="cellTransfers"><label>Points · CSV</label><div class="row"><input id="mapPoints" class="grow" aria-label="Point file"><button data-path="mapPoints">File</button></div>
+   <label>Labels · integer TIFF</label><div class="row"><input id="mapMask" class="grow" aria-label="Label file"><button data-path="mapMask">File</button><button id="useAnalysis">Use IF analysis</button></div></div>
+   <label class="row"><input type="checkbox" id="reviewPair">I checked local agreement, the overlay and transfer direction.</label>
+   <div class="row end"><button class="primary" disabled id="writePair">Export reviewed fit</button></div><p id="pairResult" role="status"></p>
+  </details>
+ </div>
+</div>
 <div id="comparePage"><p>Compare outlines at the same native scale. Foreground Dice measures area overlap. It cannot distinguish merged cells from correctly separated cells. Timing includes loading. Full-slide normalization can change predictions.</p><div id="comparisonGrid"></div><div class="row end"><button id="backToCells">Back to settings</button></div></div>
 <div id="cellResults"><p id="cellSummary"></p><p id="deviceSummary"></p><h3>Local output folder</h3><p id="outFolder" style="overflow-wrap:anywhere"></p><p id="outputList"></p><p>Select Mask to show labels. Click tissue to inspect outlines in a native crop.</p><div class="row end"><a href="cells.csv" download class="link" id="dlCSV">Save CSV</a><a href="labels.tif" download class="link">Save mask</a><button class="primary" id="showMask">Review mask</button></div></div>
 <div id="base">
@@ -139,7 +198,11 @@ dialog:has(#comparePage:not([hidden])){width:min(1160px,96vw)}
 <div id="baseOptions" hidden><p id="baseSize"></p><select id="whichSeries" aria-label="OME series" hidden></select>
 <div class="row"><div class="grow"><label>Reference marker</label><select id="fixed"></select></div><div class="grow"><label>Pixel size (µm)</label><input type="number" id="mpp" step="any"></div></div>
 <details><summary>Channel names · one per line</summary><textarea rows="4" id="baseNames"></textarea><div class="row"><button id="shortNames">Use marker names</button><button id="fullNames">Use acquisition names</button></div></details>
-<div id="addOptions"><label class="row"><input type="checkbox" id="manualOffset">Use a known translation instead of automatic alignment</label>
+<div id="addOptions"><label for="stRef">Match to an earlier acquisition</label><select id="stRef"></select>
+<details class="seed"><summary>Partial scan · approximate top-left on the IF image</summary>
+<p>Leave both blank for a full field. Use native canvas pixels, before refinement.</p>
+<div class="grid"><label>X (px)<input id="stX" type="number" step="any"></label><label>Y (px)<input id="stY" type="number" step="any"></label></div>
+<button id="stHere">Use current viewport origin</button></details><label class="row"><input type="checkbox" id="manualOffset">Use a known translation instead of automatic alignment</label>
 <div id="offsets" class="grid" hidden><div><label>Offset X (px)</label><input id="ox" type="number" step="any" value="0"></div><div><label>Offset Y (px)</label><input id="oy" type="number" step="any" value="0"></div></div>
 <label class="row"><input type="checkbox" id="checkStitched" checked>Adaptive cycling · check registration and tissue retention</label>
 <label class="row"><input type="checkbox" id="reuseOrion">Reuse the current mask and measurements</label>
@@ -171,10 +234,10 @@ dialog:has(#comparePage:not([hidden])){width:min(1160px,96vw)}
 <div><label for="iqSize">Crop width (px)</label><input type="number" value="256" min="64" max="512" id="iqSize"></div></div>
 <label><input id="iqCompare" type="checkbox" checked> Compare before and after correction</label>
 <div class="row end"><button class="primary" id="iqScan">Generate report</button></div></div>
-<div id="iqReady"><p id="iqStats"></p><p id="iqPath" style="overflow-wrap:anywhere"></p><div class="row end"><a class="link primary" id="iqLink" target="_blank" rel="noreferrer">Open image QC ↗</a></div></div>
-<div id="reviewReady"><p id="reviewMode"></p><p id="reviewPath"></p><p>Keep Prep running while you work. Save gates to the review CSV to retain your edits.</p><div class="row end"><a class="link primary" id="goData" target="_blank" rel="noreferrer">Launch Mosaic Data ↗</a></div></div>
+<div id="iqReady"><p id="iqStats"></p><p id="iqPath" style="overflow-wrap:anywhere"></p><div class="row end"><a class="link primary" id="iqLink" target="_blank" rel="noreferrer">Open image QC</a></div></div>
+<div id="reviewReady"><p id="reviewMode"></p><p id="reviewPath"></p><p>Keep Prep running while you work. Save gates to the review CSV to retain your edits.</p><div class="row end"><a class="link primary" id="goData" target="_blank" rel="noreferrer">Launch Mosaic Data</a></div></div>
 <div id="omeReady"><p>Native image saved. This TIFF can be used as a new reference for future cycles.</p><p id="omePath"></p></div>
-<div id="publish"><div id="tableChoice"><label for="tableMode">New review table</label><select id="tableMode"><option value="auto">Use adaptive QC when available</option><option value="qc">Require adaptive QC</option><option value="measured">Original measurements</option></select><p>QC keeps cycle flags and leaves excluded marker values blank. Resume reopens your existing copy.</p></div><div id="resumeBox"><button id="resume">Resume last review</button><p id="previous"></p></div><p id="explainer"></p><label for="title">Story title</label><input id="title"><label for="set">Channels</label><select id="set"><option value="view">Visible channels</option><option value="all">All channels, visible first</option></select><label for="scale">Story resolution</label><select id="scale"></select><p id="estimate"></p><p>Exports the entire slide with project correction and automatic display limits. Raw preview, zoom and brightness are temporary.</p><div class="row end"><button id="native">All channels · OME-TIFF</button><button id="write" class="primary">Create offline HTML</button></div></div>
+<div id="publish"><div id="tableChoice"><label for="tableMode">New review table</label><select id="tableMode"><option value="auto">Use adaptive QC when available</option><option value="qc">Require adaptive QC</option><option value="measured">Original measurements</option></select><p>QC keeps cycle flags and leaves excluded marker values blank. Resume reopens your existing copy.</p><label class="row" id="carryRow" hidden><input type="checkbox" id="carry">Carry over gate and annotation columns from the previous review</label></div><div id="resumeBox"><button id="resume">Resume last review</button><p id="previous"></p></div><p id="explainer"></p><label for="title">Story title</label><input id="title"><label for="set">Channels</label><select id="set"><option value="view">Visible channels</option><option value="all">All channels, visible first</option></select><label for="scale">Story resolution</label><select id="scale"></select><p id="estimate"></p><p>Exports the entire slide with project correction and automatic display limits. Raw preview, zoom and brightness are temporary.</p><div class="row end"><button id="native">All channels · OME-TIFF</button><button id="write" class="primary">Create offline HTML</button></div></div>
 <div id="progress"><div id="busyLine"></div><p id="activity"></p></div>
 <div id="saved"><p id="result"></p><p id="savedPath"></p><div class="row end"><a class="link primary" href="download" download>Download another copy</a></div></div>
 <div id="details"><p id="facts"></p><p id="gpuInfo"></p><h3>Project location</h3><p id="location"></p><p>Keep source files in place. Use Open project to resume from project.json.</p></div>
@@ -193,17 +256,17 @@ async function api(task,d={}){
 }
 function modal(page,title){
  activePage=page;show('err',false);txt('msg','')
- for(let k of ['comparePage','bgPage','iqPage','iqReady','base','reviewReady','omeReady','pick','setup','extend','cells','trial','cellResults','publish','progress','saved','details'])show(k,k===page)
+ for(let k of ['revisitPage','pairPage','comparePage','bgPage','iqPage','iqReady','base','reviewReady','omeReady','pick','setup','extend','cells','trial','cellResults','publish','progress','saved','details'])show(k,k===page)
  show('close',page!=='progress');txt('heading',title);if(!$('modal').open)$('modal').showModal()
 }
 $('close').onclick=()=>$('modal').close()
 $('modal').oncancel=e=>{if(activePage==='progress')e.preventDefault()}
 function pick(open=false,extend=false){
- extending=extend;show("addOrion",extend);
+ extending=extend;show("addOrion",extend);show("incoming",extend);
  opening=open;modal('pick',open?'Open project':'Choose images')
  txt('pickHint',open?'Choose a project folder or its project.json file.':'Choose an MCMICRO sample folder, a multi-field OME-TIFF or a folder of r01_c01 grid tiles.')
- if(extending){txt('heading','Append cycles');txt('pickHint','Choose new cycles or the original sample folder with new cycles added at the end. Use the same calibration, layout and correction profiles.')}
- if(extending&&v.stitched)txt('pickHint','Choose only the new cycles. Use the same pixel size, orientation and field of view as the reference.')
+ if(extending){txt('heading','Append cycles');txt('pickHint','Choose new cycles or the original sample folder with new cycles added at the end. Choose an earlier reference marker for a different tile layout.')}
+ if(extending&&v.stitched)txt('pickHint','Choose only the new cycles. Use the same pixel size and orientation. For partial scans, enter an approximate origin.')
  txt('inspect',open?'Open':'Inspect');$('path').value=''
 }
 $('choose').onclick=$('new').onclick=$('change').onclick=()=>pick()
@@ -221,10 +284,11 @@ async function inspect(demo,path){
  $('newNames').value=source.names.join('\n')
  txt('appendPolicy','Reference channel '+(v.anchor+1)+' · Correction mode '+v.correction)
  show('extra',v.stitched)
- if(v.stitched)txt('appendPolicy','Match incoming fields to '+v.names[v.anchor]+' in the original TIFF. Keep one common channel index in this group of new cycles.')
+ if(v.stitched)txt('appendPolicy','Match incoming fields to '+v.names[v.anchor]+' in the original TIFF. Choose the same repeated marker for each incoming cycle.')
  $('moving').replaceChildren(...source.names.slice(0,Math.min(...source.counts)).map((n,i)=>new Option((i+1)+' · '+n,i)))
  if(!v.stitched)$('moving').value=String(v.anchor)
  show('gridOption',source.grid)
+ setReference('tile')
  $('reuse').checked=!!v.cells;$('reuse').disabled=!v.cells
  return}
  document.querySelector("details").open=false;let s=source;modal('setup','Assembly settings');txt('pathLabel',s.path)
@@ -261,14 +325,14 @@ async function job(task,d){
  if(task==='imageqc')showImageQC(state.imageqc)
  if(task==='preview'){modal('trial','Test crop');let t=state.trial;txt('trialCount',t.objects+' objects · '+t.rect[2]+' × '+t.rect[3]+' px · x '+t.rect[0]+'  y '+t.rect[1]);$('trialImage').src='data:image/png;base64,'+t.data}
  if(state.story&&task==='export'){
- let a=state.story;modal('saved','Story saved');txt('result',a.channels.length+' channels · '+a.width+' × '+a.height+' px · '+(a.bytes/1e6).toFixed(1)+' MB');txt('savedPath',a.path)}
+ let a=state.story;modal('saved','Story saved');txt('result',a.channels.length+' channels · '+a.width+' × '+a.height+' px · '+(a.bytes/1e6).toFixed(1)+' MB · '+(a.reused_planes||0)+' cached planes');txt('savedPath',a.path)}
 }
 function loadView(obj){
  v=obj;show('landing',!v);show('side',v);show('desk',v);$('export').disabled=!v
  $('analyze').disabled=!v;$('append').disabled=!v
  if(!v)return
  setupMethods(v);txt('bgOpen',v.background.length?'Background · '+v.background.length:'Background');$('bgOpen').disabled=v.anchors.length===v.names.length;show('refreshQC',v.can_refresh&&!v.adaptive);show('cycleReport',!!v.adaptive)
- if(v.adaptive){const a=v.adaptive;txt('cycleReport','Cycle report · '+a.cycles.length+' checked ↗');$('cycleReport').title=a.reused_channels+' retained · '+a.measured_channels+' measured'}
+ if(v.adaptive){const a=v.adaptive;txt('cycleReport','Cycle report · '+a.cycles.length+' checked');$('cycleReport').title=a.reused_channels+' retained · '+a.measured_channels+' measured'}
  $('qcOpen').disabled=v.names.length<2;$('device').value=v.device;$('cpdevice').value=v.device
  $('raw').title='Show uncorrected intensities'
  show('grid',!v.stitched);show('data',!!v.cells?.table);outlines=false;show('cellcard',!!v.cells);show('mask',!!v.cells)
@@ -331,7 +395,7 @@ $('frame').onclick=e=>{let b=$('frame').getBoundingClientRect();point=[rect[0]+r
 let reviewing=false
 function publish(data=false){
  reviewing=data===true
- show('tableChoice',reviewing);$('tableMode').value='auto'
+ show('carryRow',reviewing&&v.parent);$('carry').checked=false;show('tableChoice',reviewing);$('tableMode').value='auto'
  show('resumeBox',reviewing&&!!v.review)
  txt('previous',v.review||'')
  txt('explainer',reviewing?'Create a review with an editable CSV copy and the native mask. Choose a display story or a full-resolution TIFF for image QC.':'Create a portable display story or save all channels at full resolution in a tiled BigTIFF.')
@@ -350,20 +414,26 @@ function sel(){return $('set').value==='all'?selected.concat(v.names.map((_,i)=>
 function estimate(){txt('estimate',sel().length+' channels · '+v.names[sel()[0]]+' repeats across panels. Display values only.')}
 $('set').onchange=estimate;$('export').onclick=publish
 $('data').onclick=()=>publish(true)
-function reviewJob(task,native=false,resume=false){return job(task,{folder:v.folder,channels:sel(),scale:+$('scale').value,title:$('title').value,native,resume,table_mode:$('tableMode').value})}
+function reviewJob(task,native=false,resume=false){return job(task,{folder:v.folder,channels:sel(),scale:+$('scale').value,title:$('title').value,native,resume,inherit_columns:$('carry').checked,table_mode:$('tableMode').value})}
 $('resume').onclick=()=>reviewJob('review',false,true)
 $('native').onclick=()=>reviewJob(reviewing?'review':'ome',true)
 $('write').onclick=()=>reviewJob(reviewing?'review':'export')
 $('append').onclick=()=>pick(false,true)
-$('addCycles').onclick=()=>{if(!$('moving').value)throw Error('Select the repeated marker for the incoming cycles.');return job('append',{adaptive:$('checkAppend').checked,folder:v.folder,path:source.path,names:$('newNames').value.trim().split('\n').map(n=>n.trim()),reuse:$('reuse').checked,options:v.stitched?{moving_anchor:+$('moving').value,correction:$('correction').value,fit_dark:$('correction').value==='fit'&&$('extraDark').checked,overlap:+$('pitch').value}:{moving_anchor:+$('moving').value}})}
+$('addCycles').onclick=()=>{
+ if(!$('moving').value)throw Error('Select the repeated marker for the incoming cycles.')
+ const options={...referenceOptions('tile'),moving_anchor:+$('moving').value}
+ if(!$('extra').hidden)Object.assign(options,{correction:$('correction').value,fit_dark:$('correction').value==='fit'&&$('extraDark').checked,overlap:+$('pitch').value})
+ return job('append',{adaptive:$('checkAppend').checked,folder:v.folder,path:source.path,names:$('newNames').value.trim().split('\n').map(n=>n.trim()),reuse:$('reuse').checked,options})
+}
 const pathVal=k=>$(k).value.trim().replace(/^"|"$/g,'')
 let adding=false,baseInfo
 function openStitched(append){
  adding=append;modal('base',adding?'Append stitched image':'Open stitched / Orion')
  show('baseOptions',false);show('addOptions',adding);show('baseImport',!adding)
- txt('baseHint','Choose a stitched OME-TIFF or a folder of single-channel TIFFs. '+(adding?'Select the incoming marker matching '+v.names[v.anchor]+'.':'Check the suggested reference marker and pixel size.'))
+ txt('baseHint','Choose a stitched OME-TIFF or a folder of single-channel TIFFs. '+(adding?'Select a repeated marker in each acquisition.':'Check the suggested reference marker and pixel size.'))
  txt('useBase',adding?'Create extended project':'Create project')
  for(let k of ['imagePath','labelPath','csvPath','series'])$(k).value=''
+ if(adding)setReference('st')
  $('manualOffset').checked=false;show('offsets',false);$('reuseOrion').checked=adding&&!!v.cells;$('reuseOrion').disabled=!adding||!v.cells
 }
 $('stitched').onclick=()=>openStitched(false)
@@ -397,7 +467,7 @@ $('readBase').onclick=async()=>{
  baseNames(b.names);show('baseOptions')}
 $('useBase').onclick=()=>{
  const path=pathVal('imagePath'),names=$('baseNames').value.trim().split('\n').map(n=>n.trim()),device=$('device').value,series=baseInfo.series,anchor=+$('fixed').value
- if(adding)return job('append',{adaptive:$('checkStitched').checked,folder:v.folder,path,names,reuse:$('reuseOrion').checked,options:{stitched_input:true,series,moving_anchor:anchor,device,offset_yx:$('manualOffset').checked?[+$('oy').value,+$('ox').value]:null}})
+ if(adding)return job('append',{adaptive:$('checkStitched').checked,folder:v.folder,path,names,reuse:$('reuseOrion').checked,options:{...referenceOptions('st'),stitched_input:true,series,moving_anchor:anchor,device,offset_yx:$('manualOffset').checked?[+$('oy').value,+$('ox').value]:null}})
  return job('stitched',{path,output:pathVal('baseOut'),options:{names,series,device,pixel:+$('mpp').value,anchor,mask:pathVal('labelPath'),table:pathVal('csvPath'),kind:$('kind').value}})}
 $('device').onchange=async()=>{
  if(!v)return
@@ -488,4 +558,4 @@ window.onerror=m=>fail(Error(m));window.addEventListener('DOMContentLoaded',()=>
 </div></div><div id="qError" role="alert" hidden></div>
 </dialog>
 
-<script src="qc.js"></script><script src="batch.js"></script><script src="quality.js"></script><script src="comparison.js"></script></html>
+<script src="qc.js"></script><script src="batch.js"></script><script src="quality.js"></script><script src="comparison.js"></script><script src="followup.js"></script></html>

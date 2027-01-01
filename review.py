@@ -198,7 +198,15 @@ def _transfer(v, run, folder, seg, info, table_mode):
 
 
 def prepare(
-    v, scale=4, channels=None, title=None, log=print, native=False, table_mode="auto"
+    v,
+    scale=4,
+    channels=None,
+    title=None,
+    log=print,
+    native=False,
+    table_mode="auto",
+    *,
+    inherit_columns=False,
 ):
     v.verify()
     run = current(v)
@@ -212,6 +220,10 @@ def prepare(
         channels = list(range(len(v.names)))
     try:
         source = _transfer(v, run, folder, seg, info, table_mode)
+        if inherit_columns:
+            from revisit import inherit
+
+            inherit(v, folder, source)
         if native:
             from stitched import export_ome
 

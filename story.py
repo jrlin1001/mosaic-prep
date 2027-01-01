@@ -1,22 +1,30 @@
 """Stream a portable, reserved-settings Mosaic Viewer HTML without a registered TIFF."""
 
 import base64
+import hashlib
 import io
 import json
 import math
 import os
+import re
 import secrets
 import tempfile
 import time
+from functools import lru_cache
 from pathlib import Path
 
+import numpy as np
 from PIL import Image
+from PIL.PngImagePlugin import PngInfo
 
-from source import save
 from prep_io import ordered_map, read_workers
+from segment import sha
+from source import save
 from virtual import VirtualImage, display
 
 PALETTE = ["788cff", "27e6bf", "ff4f88", "ffd34b", "b285ff", "86ee49"]
+CACHE_BYTES = 128 << 20
+RENDER_VERSION = "1.6.0.dev0"  # Bump for changes to native assembly or display scaling.
 
 
 def pack(obj):
@@ -25,7 +33,149 @@ def pack(obj):
     ).replace("<", "\\u003c")
 
 
-def make_story(v, path, title, selected, scale, log=print):
+def _digest(value):
+    return hashlib.sha256(pack(value).encode()).hexdigest()
+
+
+def _plane_keys(v, selected, scale):
+    """Hash the read dependencies of each IF plane, independent of story order."""
+    # A custom reader might not share the VirtualImage rendering contract.
+    if (
+        type(v) is not VirtualImage
+        or getattr(v.read, "__func__", None) is not VirtualImage.read
+    ):
+        return {}
+
+    @lru_cache(None)
+    def acquisition(j):
+        group = v.groups[j]
+        files = set(group["files"]) | {group[k] for k in ("ffp", "dfp") if k in group}
+        # Use the project's verified source stamps plus filesystem identities.
+        # Do not rescan gigapixel TIFF contents on every story export.
+        sources = []
+        for path in sorted(files):
+            stat = os.stat(path)
+            sources.append(
+                [
+                    path,
+                    v.meta["sources"][path],
+                    stat.st_dev,
+                    stat.st_ino,
+                    stat.st_ctime_ns,
+                ]
+            )
+        return _digest(
+            [
+                group,
+                sources,
+                v.positions[j].tolist(),
+                v.meta["alignment"][j].get("local_warps"),
+            ]
+        )
+
+    @lru_cache(None)
+    def plane(i):
+        j, c = v.channels[i]
+        group = v.groups[j]
+        mode = group.get("correction", v.settings["correction"])
+        profiles = []
+        if mode == "fit" and group.get("kind") != "stitched":
+            base = f"flat_{j + 1:02d}_{c + 1:02d}"
+            profiles.append(sha(v.folder / (base + ".tif")))
+            if group.get("fit_dark", v.settings.get("fit_dark", False)):
+                profiles.append(sha(v.folder / (base + "_dark.tif")))
+        return [acquisition(j), c, mode, profiles]
+
+    keys = {}
+    for i in selected:
+        rule = v.background.get(i)
+        blank = rule and rule["blank"]
+        keys[i] = _digest(
+            [
+                RENDER_VERSION,
+                v.w,
+                v.h,
+                str(v.dtype),
+                v.settings.get("device", "cpu"),
+                scale,
+                plane(i),
+                rule,
+                plane(blank) if blank is not None else None,
+            ]
+        )
+    return keys
+
+
+def _checksum(key, limits, array):
+    digest = hashlib.sha256(pack([key, limits]).encode())
+    digest.update(np.ascontiguousarray(array))
+    return digest.hexdigest()
+
+
+def _cached(folder, key, size):
+    path = folder / f"{key}.png"
+    try:
+        if folder.is_symlink() or path.is_symlink():
+            return None
+        with Image.open(path, formats=["PNG"]) as image:
+            if image.size != size or image.mode != "L":
+                return None
+            lo, hi = json.loads(image.info["limits"])
+            if not 0 <= lo < hi <= 65536:
+                return None
+            array = np.asarray(image)
+            if image.info["checksum"] == _checksum(key, [lo, hi], array):
+                return array, [lo, hi]
+    except (
+        OSError,
+        ValueError,
+        KeyError,
+        TypeError,
+        SyntaxError,
+        Image.DecompressionBombError,
+    ):
+        pass  # An absent, unreadable or damaged entry is just a miss.
+    return None
+
+
+def _cache_plane(folder, key, array, limits):
+    try:
+        if folder.is_symlink():
+            return
+        folder.mkdir(exist_ok=True)
+        info = PngInfo()
+        info.add_text("limits", pack(limits))
+        info.add_text("checksum", _checksum(key, limits, array))
+        with tempfile.NamedTemporaryFile(dir=folder, delete=False) as tmp:
+            path = Path(tmp.name)
+        try:
+            Image.fromarray(array).save(path, "PNG", pnginfo=info, compress_level=1)
+            os.replace(path, folder / f"{key}.png")
+        finally:
+            path.unlink(missing_ok=True)
+    except OSError:
+        pass  # Read-only projects can still export stories elsewhere.
+
+
+def _trim(folder):
+    try:
+        if folder.is_symlink():
+            return
+        entries = []
+        for path in folder.glob("*.png"):
+            if re.fullmatch(r"[0-9a-f]{64}\.png", path.name) and not path.is_symlink():
+                stat = path.stat()
+                entries.append((stat.st_mtime_ns, path, stat.st_size))
+        used = 0
+        for _, path, size in sorted(entries, reverse=True):
+            used += size
+            if used > CACHE_BYTES:
+                path.unlink(missing_ok=True)
+    except OSError:
+        pass
+
+
+def make_story(v, path, title, selected, scale, log=print, *, companion=None):
     v.verify()
     start = time.monotonic()
     path = Path(path)
@@ -33,7 +183,11 @@ def make_story(v, path, title, selected, scale, log=print):
         raise ValueError("Story path must end in .html")
     if path.exists() or path.with_suffix(".json").exists():
         raise FileExistsError("Choose a new story name.")
-    if not selected or len(set(selected)) != len(selected):
+    if (
+        not selected
+        or len(set(selected)) != len(selected)
+        or any(type(i) is not int or not 0 <= i < len(v.names) for i in selected)
+    ):
         raise ValueError("Select distinct channels.")
     scale = int(scale)
     if scale not in [1, 2, 4, 8, 16, 32, 64, 128]:
@@ -41,6 +195,19 @@ def make_story(v, path, title, selected, scale, log=print):
     w, h = math.ceil(v.w / scale), math.ceil(v.h / scale)
     if w * h > 18_000_000:
         raise ValueError("Choose more downsampling for this slide.")
+    rgb_name = None
+    if companion is not None:
+        rgb_name, rgb = companion
+        if not isinstance(rgb_name, str) or not rgb_name.strip() or rgb_name in v.names:
+            raise ValueError("Use a distinct name for the companion image.")
+        if (
+            not isinstance(rgb, np.ndarray)
+            or rgb.shape != (h, w, 3)
+            or rgb.dtype != np.uint8
+        ):
+            raise ValueError(
+                f"Expected a registered uint8 RGB image of {w} × {h} pixels."
+            )
     levels = max(0, math.ceil(math.log2(max(w, h) / 512)))
     chans = []
     tiles = []
@@ -56,17 +223,40 @@ def make_story(v, path, title, selected, scale, log=print):
     # Cap work in flight for large display canvases.
     workers = min(read_workers(v.settings, 2), max(1, 20_000_000 // (w * h)))
 
+    cache = v.folder / ".story-cache"
+    folders = [cache]
+    if v.meta.get("appended_to"):
+        folders.append(Path(v.meta["appended_to"]) / ".story-cache")
+    keys = _plane_keys(v, selected, scale)
+    reused = 0
+
     def render(channel):
-        return display(v.read(channel, scale=scale))
+        if channel is None:
+            return rgb, None, False
+        key = keys.get(channel)
+        if key:
+            for folder in folders:
+                hit = _cached(folder, key, (w, h))
+                if hit is not None:
+                    if folder != cache:
+                        _cache_plane(cache, key, *hit)
+                    return *hit, True
+        pixels, bounds = display(v.read(channel, scale=scale))
+        if key:
+            _cache_plane(cache, key, pixels, bounds)
+        return pixels, bounds, False
 
     with tempfile.TemporaryFile(dir=path.parent) as stream:
-        frames = ordered_map(render, selected, workers=workers, depth=workers + 1)
-        for ix, (ch, (u, bounds)) in enumerate(zip(selected, frames)):
-            name = v.names[ch]
-            log("story", f"{ix + 1}/{len(selected)} · {name}")
-            limits[name] = bounds
+        jobs = list(selected) + ([None] if companion is not None else [])
+        frames = ordered_map(render, jobs, workers=workers, depth=workers + 1)
+        for ix, (ch, (u, bounds, hit)) in enumerate(zip(jobs, frames)):
+            name = v.names[ch] if ch is not None else rgb_name
+            reused += hit
+            log("story", f"{ix + 1}/{len(jobs)} · {name}")
+            if ch is not None:
+                limits[name] = bounds
             im = Image.fromarray(u)
-            chans.append(dict(Name=name, Path=f"c{ix}", Rendered=False))
+            chans.append(dict(Name=name, Path=f"c{ix}", Rendered=ch is None))
             for z in range(levels + 1):
                 for y in range(0, im.height, 512):
                     for x in range(0, im.width, 512):
@@ -91,17 +281,29 @@ def make_story(v, path, title, selected, scale, log=print):
                         ((im.width + 1) // 2, (im.height + 1) // 2),
                         Image.Resampling.BOX,
                     )
-        names = [c["Name"] for c in chans]
+        _trim(cache)
+        log("story", f"Reused {reused}/{len(selected)} IF display planes")
+        names = [c["Name"] for c in chans if not c["Rendered"]]
         # The first channel is the common reference for groups of three markers.
         batches = [names[1:][i : i + 3] for i in range(0, len(names) - 1, 3)] or [[]]
         for i, b in enumerate(batches):
             g = "Overview" if i == 0 else f"Panel {i + 1}"
-            colors = PALETTE[: len(b) + 1]
-            groups.append(dict(Name=g, Channels=[names[0]] + b, Colors=colors))
+            groups.append(
+                dict(Name=g, Channels=[names[0]] + b, Colors=PALETTE[: len(b) + 1])
+            )
+        if companion is not None:
+            group_name = rgb_name
+            if group_name in {g["Name"] for g in groups}:
+                group_name += " (RGB)"
+            groups.insert(
+                1, dict(Name=group_name, Channels=[rgb_name], Colors=["ffffff"])
+            )
+        for group in groups:
+            g = group["Name"]
             ways.append(
                 dict(
                     Name=g,
-                    Description=" · ".join([names[0]] + b),
+                    Description=" · ".join(group["Channels"]),
                     Group=g,
                     Pan=[w / h / 2, 0.5],
                     Zoom=min(1, h / w),
@@ -110,10 +312,12 @@ def make_story(v, path, title, selected, scale, log=print):
                     Overlays=[],
                 )
             )
+        if companion is not None:
+            ways[0]["MosaicComparison"] = dict(Group=group_name)
         exhibit = dict(
             Title=title,
             Header=f"Mosaic Prep · {scale}× downsample · display values only",
-            Credit="Generated from a virtual assembly with Mosaic Prep 1.2.0. Display limits use channel percentiles.",
+            Credit="Generated from a virtual assembly with Mosaic Prep 1.6.0.dev0. IF display limits use channel percentiles.",
             PixelsPerMicron=1 / (v.settings["pixel"] * scale),
             MosaicDownsample=scale,
             MosaicRegion=dict(x=0, y=0, w=v.w, h=v.h),
@@ -159,7 +363,9 @@ def make_story(v, path, title, selected, scale, log=print):
     report = dict(
         file=path.name,
         io_workers=workers,
-        channels=names,
+        channels=[c["Name"] for c in chans],
+        companion=rgb_name,
+        reused_planes=reused,
         limits=limits,
         scale=scale,
         width=w,

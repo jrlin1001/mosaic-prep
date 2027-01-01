@@ -1,10 +1,19 @@
-# Mosaic Prep 1.2.0
+# Mosaic Prep 1.6.0.dev0
 
 [Interactive tutorial](https://jrlin1001.github.io/mosaic-prep/) · [Windows releases](https://github.com/jrlin1001/mosaic-prep/releases) · [Build and test logs](https://github.com/jrlin1001/mosaic-prep/actions/workflows/windows.yml) · [Mosaic suite](https://jrlin1001.github.io/mosaic/)
 
 Process multiplexed tissue images locally, from raw fields or a prestitched slide to a registered image, cell table, Mosaic story and a Mosaic Data review. A virtual assembly reads just the requested regions. The full stitched OME-TIFF is optional.
 
 [Try the interactive DNA registration example](https://jrlin1001.github.io/mosaic-prep/#qc) · [Check a prestitched Orion slide](https://jrlin1001.github.io/mosaic-prep/#orion)
+
+## Development preview · adaptive cycling and histology registration
+
+This branch combines the 1.5 and 1.6 workflows. Use the source launcher with Python 3.12. The published 1.2 Windows download and public tutorial cover the stable version.
+
+- **Revisit** a pinned region or a field flagged in cycle QC. Detect a new acquisition, match it to a marker in any earlier cycle and retain the original canvas. Carry verified annotation and gate columns into a new Mosaic Data review.
+- **Pair H&E / IHC** with an IF marker. Check an automatic or landmark-based fit, inspect native crops, then open a linked comparison in Mosaic Viewer. Transfer regions between sections or map cell coordinates and labels on the same section.
+
+[Try both workflows](FOLLOWUP.md) · [Exemplar-002 cycles 8–10](validation/v15/) · [Orion and H&E recovery test](validation/v16/)
 
 ## Segmentation comparison in 1.2
 
@@ -142,7 +151,7 @@ The reducer uses NumPy grouped sums and a global count per label. Each spatial b
 
 Open the parent project, then choose **Append cycles**. Select either a folder of new cycles or the same sample folder with the original files first and new cycles at the end. If the parent was built using supplied profiles, include matching new flat and dark fields. Keep the old markers.csv intact when working in a separate new folder. To extend the original sample folder directly, add the corresponding marker rows to its CSV. Check the names and ensure the same DNA index, pixel calibration, field dimensions, stage convention and correction policy are appropriate.
 
-**Create extended project** creates a sibling run and leaves the original untouched. The reference canvas and all original positions stay fixed. New cycles use the saved reference geometry and ASHLAR's layer alignment. With reuse enabled, the new project gets a copy of the latest mask. If the parent has a table, the program checks the mask, prior marker order and CSV integrity, then computes only the new columns. If the parent only has a mask, select **Quantify the current mask** afterwards. To rerun segmentation on a new stain, disable reuse. IDs are stable only when the original mask is reused.
+**Create extended project** creates a sibling run and leaves the original untouched. The reference canvas and all original positions stay fixed. By default, new cycles use the saved reference geometry and ASHLAR's layer alignment. To match fields directly to another cycle or place a cropped grid, [choose a registration marker or origin](FOLLOWUP.md). With reuse enabled, the new project gets a copy of the latest mask. If the parent has a table, the program checks the mask, prior marker order and CSV integrity, then computes only the new columns. If the parent only has a mask, select **Quantify the current mask** afterwards. To rerun segmentation on a new stain, disable reuse. IDs are stable only when the original mask is reused.
 
 Raw-tile projects need their original source files. To start instead from a previously stitched slide, use Open stitched / Orion. A portable story cannot serve as a quantitative reference. A v0.2 tiled project lacking the saved affine model must reproduce its original reference positions before append can continue. The reference frame clips new tissue outside its bounds. Inspect each added cycle for image shifts, missing tissue and deformation before using inherited masks. Quantitative measurements include uncovered pixels as zero. The separate adaptive review table uses blanks for candidate loss and uncovered labels.
 

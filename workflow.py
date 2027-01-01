@@ -103,10 +103,41 @@ def append(
     offset_yx=None,
     device=None,
     fit_dark=False,
+    reference_channel=None,
+    origin_yx=None,
 ):
     """Keep the parent intact even on failure. Commit the revision at the end."""
     if not str(src).strip():
         raise ValueError("Choose a source for the added cycles.")
+    if reference_channel is not None and (
+        type(reference_channel) is not int
+        or not 0 <= reference_channel < len(v.channels)
+    ):
+        raise ValueError("Choose an existing zero-based reference channel.")
+    if offset_yx is not None and not stitched_input:
+        raise ValueError(
+            "Use an estimated origin for raw tiles. Fixed offsets require a stitched input."
+        )
+    if offset_yx is not None and origin_yx is not None:
+        raise ValueError(
+            "Use an estimated origin or a manual stitched offset, never both."
+        )
+    # Keep ASHLAR replay for legacy, same-layout tile acquisitions. A
+    # changed grid, explicit anchor or ROI uses the already registered pixels.
+    direct = v.stitched or reference_channel is not None or origin_yx is not None
+    if not stitched_input and not direct:
+        from project import new_groups
+
+        base = v.groups[0]
+        direct = (
+            any(
+                g["size"] != base["size"]
+                or [list(rc) for rc in g.get("rc", [])] != base.get("rc", [])
+                or len(g["files"]) != len(base["files"])
+                for g in new_groups(src, v)
+            )
+            or len(base["files"]) == 1
+        )
     dest = Path(dest).resolve()
     if dest.exists():
         raise FileExistsError("Choose a new output folder.")
@@ -128,8 +159,10 @@ def append(
                 series=series,
                 offset_yx=offset_yx,
                 device=device,
+                reference_channel=reference_channel,
+                origin_yx=origin_yx,
             )
-        elif v.stitched:
+        elif direct:
             from register_base import extend
 
             extend(
@@ -138,11 +171,15 @@ def append(
                 stage,
                 names,
                 log,
-                0 if moving_anchor is None else moving_anchor,
+                (0 if v.stitched else v.settings["anchor"])
+                if moving_anchor is None
+                else moving_anchor,
                 correction,
                 overlap,
                 device=device,
                 fit_dark=fit_dark,
+                reference_channel=reference_channel,
+                origin_yx=origin_yx,
             )
         else:
             opts["device"] = device
@@ -184,6 +221,17 @@ if __name__ == "__main__":
     )
     p.add_argument("--series", type=int)
     p.add_argument("--offset-yx", nargs=2, type=float)
+    p.add_argument(
+        "--reference-channel",
+        type=int,
+        help="Global index of the registered marker used for matching, starting at zero",
+    )
+    p.add_argument(
+        "--origin-yx",
+        type=float,
+        nargs=2,
+        help="Approximate top left Y X of incoming tiles or stitched ROI on the fixed canvas, in native pixels",
+    )
     p.add_argument(
         "--moving-anchor",
         type=int,
@@ -242,6 +290,8 @@ if __name__ == "__main__":
                 stitched_input=args.stitched_input,
                 series=args.series,
                 offset_yx=args.offset_yx,
+                reference_channel=args.reference_channel,
+                origin_yx=args.origin_yx,
                 device=args.device,
             ).folder
         )

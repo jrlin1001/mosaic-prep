@@ -311,7 +311,7 @@ def _overview(g, c, step, reader):
     return out
 
 
-def _coarse(v, g, device):
+def _coarse(v, g, device, reference_channel=None):
     from accelerate import translation
     from register_base import highpass
 
@@ -323,11 +323,13 @@ def _coarse(v, g, device):
         raise ValueError(
             "Image dimensions unsuitable for automatic matching. Supply a measured offset."
         )
-    anchor = v.settings["anchor"]
+    anchor = v.settings["anchor"] if reference_channel is None else reference_channel
     j, c = v.channels[anchor]
     ref = (
         v.groups[j]
-        if v.groups[j].get("kind") == "stitched"
+        if j == 0
+        and v.groups[j].get("kind") == "stitched"
+        and anchor not in v.background
         else {"size": [v.h, v.w], "dtype": v.dtype.name}
     )
     a = _overview(ref, c, step, lambda *r: v.read(anchor, *r))
@@ -374,11 +376,13 @@ def _patches(v, g, offset, texture=None, step=1):
             yield int(x), int(y), int(w), int(h)
 
 
-def _register(v, g, offset_yx, device, log):
+def _register(v, g, offset_yx, device, log, reference_channel=None, origin_yx=None):
     from accelerate import translation
     from register_base import highpass
 
     manual = offset_yx is not None
+    anchor = v.settings["anchor"] if reference_channel is None else reference_channel
+    seed = None
     c = g["anchor"]
     name = g["names"][c]
     log("align", f"{name} · checking stitched cycle")
@@ -395,12 +399,17 @@ def _register(v, g, offset_yx, device, log):
                 "Supply an overlapping, finite Y X offset in reference pixels."
             )
         texture, step = None, 1
+    elif origin_yx is not None:
+        from registration_qc import estimate_origin
+
+        seed = estimate_origin(v, origin_yx, g["size"])
+        offset, texture, step = seed, None, 1
     else:
-        offset, texture, step = _coarse(v, g, device)
+        offset, texture, step = _coarse(v, g, device, anchor)
 
     def pairs():
         for rect in _patches(v, g, offset, texture, step):
-            a = highpass(v.read(v.settings["anchor"], *rect))
+            a = highpass(v.read(anchor, *rect))
             b = highpass(region(g, c, *rect, origin_yx=offset))
             if a.std() >= 0.01 and b.std() >= 0.01:
                 yield rect, a, b
@@ -435,6 +444,8 @@ def _register(v, g, offset_yx, device, log):
         "estimated": [],
         "method": "stitched-translation",
         "manual": manual,
+        "reference_channel": anchor,
+        "origin_yx": seed.tolist() if seed is not None else None,
         "windows": scores,
     }
 
@@ -449,6 +460,8 @@ def extend(
     series=None,
     offset_yx=None,
     device=None,
+    reference_channel=None,
+    origin_yx=None,
 ):
     """Add one prestitched cycle. The caller publishes the completed revision."""
     from accelerate import require_device
@@ -504,7 +517,7 @@ def extend(
         warning(
             f"{names[0]} · manual stitched offset. Inspect alignment before analysis."
         )
-    audit = _register(v, g, offset_yx, device, log)
+    audit = _register(v, g, offset_yx, device, log, reference_channel, origin_yx)
     folder.mkdir(parents=True)
     for source in v.folder.glob("flat_*.tif"):
         shutil.copy2(source, folder / source.name)
@@ -513,7 +526,7 @@ def extend(
     v.verify()
     meta = dict(
         v.meta,
-        version="1.2.0",
+        version="1.6.0.dev0",
         settings=dict(v.settings, names=v.names + names, device=device),
         groups=groups,
         alignment=v.meta["alignment"] + [audit],

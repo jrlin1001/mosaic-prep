@@ -2,6 +2,8 @@
 
 A lab can analyze the first acquisition, decide which markers to collect next and return to the same tissue section. The decision to stain or reacquire stays with the lab. Prep keeps a fixed coordinate system and records each new acquisition in a separate project. It does not control the microscope.
 
+See the [development preview](FOLLOWUP.md) for a new grid, a cropped field, an alternate reference, or transfer of prior review columns.
+
 ## Add an acquisition
 
 1. Open or assemble a reference slide. Check the pixel size, orientation and DNA marker. For cell-level comparisons, perform segmentation on the reference and save a measurement table before adding another acquisition.

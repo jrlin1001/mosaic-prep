@@ -114,7 +114,11 @@ def reopen(folder, device=None):
     from optional_models import availability
 
     adaptive_summary = latest_adaptive(v)
+    from paired import history
+
     summary = dict(
+        pairs=history(v),
+        parent=bool(v.meta.get("appended_to")),
         optional_models=availability(),
         adaptive=adaptive_summary,
         can_refresh=bool(info and (folder / "adaptive" / "summary.json").is_file()),
@@ -166,6 +170,7 @@ def start(task, d):
             task=task,
             batch=None,
             trial=None,
+            followup=None,
             comparison=None,
             qc=None,
             review=None,
@@ -181,6 +186,11 @@ def start(task, d):
     def run():
         try:
             if task in (
+                "pairinspect",
+                "pairfit",
+                "pairload",
+                "pairexport",
+                "revisit",
                 "refreshqc",
                 "background",
                 "imageqc",
@@ -211,6 +221,32 @@ def start(task, d):
                 )
                 with lock:
                     state["batch"] = result
+            elif task in (
+                "pairinspect",
+                "pairfit",
+                "pairload",
+                "pairexport",
+                "revisit",
+            ):
+                import paired
+                import revisit
+
+                actions = {
+                    "pairinspect": paired.inspect_pair,
+                    "pairfit": paired.fit,
+                    "pairload": paired.load,
+                    "pairexport": paired.export,
+                }
+                if task == "revisit":
+                    result = revisit.plan(
+                        active, d["boxes"], d["markers"], d["reference_channel"]
+                    )
+                else:
+                    result = actions[task](active, **d["options"], log=report)
+                with lock:
+                    state["followup"] = result
+                    if task == "pairfit":
+                        state["view"]["pairs"] = paired.history(active)
             elif task == "refreshqc":
                 from adaptive import refresh
 
@@ -337,6 +373,7 @@ def start(task, d):
                         d["title"],
                         report,
                         d.get("native", False),
+                        inherit_columns=d.get("inherit_columns", False),
                         table_mode=d.get("table_mode", "auto"),
                     )
                 source = json.loads((where / "source.json").read_text(encoding="utf8"))
@@ -504,6 +541,20 @@ def api(task, d):
         if not d.get("output"):
             raise ValueError("Choose the saved batch folder.")
         return status(d["output"])
+    if task in ("scanincoming", "suggestions", "pairdetail"):
+        import revisit
+
+        with lock:
+            v = active
+            if state["running"] or not v or str(v.folder) != d["folder"]:
+                raise ValueError("Open the current project first.")
+            if task == "scanincoming":
+                return dict(rows=revisit.scan(v, d["path"]))
+            if task == "suggestions":
+                return dict(rows=revisit.suggestions(v))
+            from paired import detail
+
+            return detail(v, d["id"], d["digest"], d["x"], d["y"])
     if task == "bgpreview":
         from background import preview
 
@@ -608,6 +659,11 @@ def api(task, d):
             series_options=g.get("series_options", []),
         )
     if task in [
+        "pairinspect",
+        "pairfit",
+        "pairload",
+        "pairexport",
+        "revisit",
         "batchrun",
         "compare",
         "refreshqc",
@@ -735,6 +791,8 @@ class Handler(BaseHTTPRequestHandler):
             prefix + "batch.js",
             prefix + "quality.js",
             prefix + "comparison.js",
+            prefix + "followup.js",
+            prefix + "followup.css",
         ):
             path = Path(__file__).with_name(self.path[len(prefix) :])
             mime = "text/javascript" if path.suffix == ".js" else "text/css"

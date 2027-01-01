@@ -1,4 +1,4 @@
-"""Match incoming raw anchor fields directly against the stitched reference."""
+"""Match incoming raw anchor fields against a registered virtual marker."""
 
 import shutil
 import time
@@ -12,7 +12,7 @@ import tifffile as tf
 from accelerate import match_patch, match_patches, require_device
 from pixels import plane, profile
 from prep_io import ordered_map, read_workers
-from source import discover, save, stamp
+from source import save, stamp
 from stitched import check_names
 
 
@@ -36,7 +36,7 @@ def peak(a, b):
     return p, s
 
 
-def _prepare(v, g, i, center, anchor):
+def _prepare(v, g, i, center, anchor, reference_channel=None):
     # Discard the outer margin to avoid seams and uncovered border pixels.
     raw = plane(g, i, anchor)
     h, w = raw.shape
@@ -55,7 +55,9 @@ def _prepare(v, g, i, center, anchor):
     for py in range(t, bottom, 2048):
         for px in range(l, right, 2048):
             block = v.read(
-                v.settings["anchor"],
+                v.settings["anchor"]
+                if reference_channel is None
+                else reference_channel,
                 px,
                 py,
                 min(2048, right - px),
@@ -67,8 +69,8 @@ def _prepare(v, g, i, center, anchor):
     return patch, raw, margin, y, x
 
 
-def match(v, g, i, center, anchor, device="cpu"):
-    pair = _prepare(v, g, i, center, anchor)
+def match(v, g, i, center, anchor, device="cpu", reference_channel=None):
+    pair = _prepare(v, g, i, center, anchor, reference_channel)
     if pair is None:
         return center, 0.0
     patch, raw, margin, y, x = pair
@@ -140,7 +142,17 @@ def _batch_matches(pairs, centers, sizes, device="cuda"):
 
 
 def register(
-    v, g, anchor, overlap, log, device="cpu", *, batch_size=None, io_workers=None
+    v,
+    g,
+    anchor,
+    overlap,
+    log,
+    device="cpu",
+    *,
+    batch_size=None,
+    io_workers=None,
+    reference_channel=None,
+    origin_yx=None,
 ):
     nominal = (
         np.array(g["stage"]) / v.settings["pixel"]
@@ -148,7 +160,11 @@ def register(
         else np.array(g["rc"]) * np.rint(np.array(g["size"]) * (1 - overlap / 100))
     )
     nominal -= nominal.min(axis=0)
-    center = nominal + (np.array([v.h, v.w]) - nominal.max(axis=0) - g["size"]) / 2
+    from registration_qc import estimate_origin
+
+    extent = nominal.max(axis=0) + g["size"]
+    seed = estimate_origin(v, origin_yx, extent) if origin_yx is not None else None
+    center = nominal + ((np.array([v.h, v.w]) - extent) / 2 if seed is None else seed)
     positions = []
     scores = []
     require_device(device)
@@ -161,8 +177,8 @@ def register(
         # Each worker opens independent raw and stitched TIFF handles. CUDA
         # processing stays on the consumer thread.
         if device == "cuda":
-            return _prepare(v, g, i, center[i], anchor)
-        return match(v, g, i, center[i], anchor, device)
+            return _prepare(v, g, i, center[i], anchor, reference_channel)
+        return match(v, g, i, center[i], anchor, device, reference_channel)
 
     with closing(
         ordered_map(process, range(len(center)), workers=readers, depth=readers)
@@ -209,6 +225,10 @@ def register(
         positions_yx=pos.tolist(),
         anchor=anchor,
         ncc=scores,
+        reference_channel=v.settings["anchor"]
+        if reference_channel is None
+        else reference_channel,
+        origin_yx=seed.tolist() if seed is not None else None,
         estimated=np.flatnonzero(~good).tolist(),
         method="stitched-ncc",
         batch_size=batch,
@@ -229,15 +249,17 @@ def extend(
     overlap=10,
     device=None,
     fit_dark=False,
+    reference_channel=None,
+    origin_yx=None,
 ):
-    from project import overview
+    from project import overview, new_groups
 
     v.verify()
     device = require_device(
         v.settings.get("device", "cpu") if device is None else device
     )
     t = time.perf_counter()
-    added = discover(src)
+    added = new_groups(src, v)
     if names is None:
         names = overview(src, v)["names"]
     check_names(v.names + names, len(v.names) + sum(len(g["names"]) for g in added))
@@ -246,7 +268,6 @@ def extend(
     if type(fit_dark) is not bool or (fit_dark and correction != "fit"):
         raise ValueError("Dark-field fitting requires BaSiCPy fit mode on raw tiles.")
     allgroups = v.groups + added
-    raw_shape = next(g["size"] for g in allgroups if g.get("kind") != "stitched")
     files = stamp(allgroups)
     used = set()
     from pathlib import Path
@@ -275,20 +296,16 @@ def extend(
             raise ValueError(
                 "Supply new raw multi-field OME cycles or rXX_cYY grid tiles."
             )
-        if (
-            g["dtype"] != v.dtype.name
-            or g["size"] != raw_shape
-            or (g["pixel"] and abs(g["pixel"] - v.settings["pixel"]) > 0.0001)
+        if g["dtype"] != v.dtype.name or (
+            g["pixel"] and abs(g["pixel"] - v.settings["pixel"]) > 0.0001
         ):
-            raise ValueError(
-                "Match reference bit depth and calibration. Use a common raw field size."
-            )
+            raise ValueError("Match reference bit depth and calibration.")
         if not g["pixel"]:
             emit(
                 "warning",
                 "Missing tile spacing metadata. Assuming the reference pixel size.",
             )
-        if not 0 <= moving_anchor < len(g["names"]):
+        if type(moving_anchor) is not int or not 0 <= moving_anchor < len(g["names"]):
             raise ValueError("Check the alignment channel for incoming cycles.")
         n = len(g["names"])
         g["names"] = names[offset : offset + n]
@@ -330,13 +347,24 @@ def extend(
                 tf.imwrite(folder / (base + ".tif"), flat)
                 if not done:
                     emit("warning", g["names"][c] + " fit did not converge.")
-        audit.append(register(v, g, moving_anchor, overlap, emit, device))
+        audit.append(
+            register(
+                v,
+                g,
+                moving_anchor,
+                overlap,
+                emit,
+                device,
+                reference_channel=reference_channel,
+                origin_yx=origin_yx,
+            )
+        )
     if files != stamp(allgroups):
         raise ValueError("Source changed during append.")
     v.verify()
     meta = dict(
         v.meta,
-        version="1.2.0",
+        version="1.6.0.dev0",
         settings=dict(v.settings, names=v.names + names, device=device),
         groups=allgroups,
         alignment=audit,

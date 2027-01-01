@@ -29,6 +29,20 @@ MIN_PEAK = 0.35
 SAMPLE_SIZE = 1024
 
 
+def estimate_origin(v, origin_yx, extent_yx):
+    """Approximate top-left of an incoming acquisition in native canvas pixels."""
+    origin = np.asarray(origin_yx)
+    if (
+        origin.shape != (2,)
+        or origin.dtype.kind not in "iuf"
+        or not np.isfinite(origin).all()
+        or np.any(origin >= [v.h, v.w])
+        or np.any(origin <= -np.asarray(extent_yx, dtype=float))
+    ):
+        raise ValueError("Supply a finite Y X origin overlapping the reference canvas.")
+    return origin.astype(float)
+
+
 def anchors(v):
     """Suggest a valid global marker index for each acquisition, including legacy imports."""
     out = []
@@ -79,10 +93,30 @@ def _device(v, device):
 
 def _rects(v, j, kind):
     if kind == "region":
-        # Rectangles partition the fixed canvas. Large slides use representative
-        # central windows to bound peak memory and limit the number of reads.
-        ys = np.linspace(0, v.h, 1 + min(12, math.ceil(v.h / SAMPLE_SIZE)), dtype=int)
-        xs = np.linspace(0, v.w, 1 + min(12, math.ceil(v.w / SAMPLE_SIZE)), dtype=int)
+        # A stitched crop can occupy only a small fraction of the fixed canvas.
+        top, left, bottom, right = 0, 0, v.h, v.w
+        if (
+            j
+            and (
+                v.meta["alignment"][j].get("origin_yx") is not None
+                or np.any(np.array(v.groups[j]["size"]) < [v.h, v.w])
+            )
+            and not v.local_warps[j]
+        ):
+            pos = v.positions[j][0]
+            top, left = np.maximum(0, np.ceil(pos)).astype(int)
+            bottom, right = np.minimum(
+                [v.h, v.w], np.floor(pos + v.groups[j]["size"])
+            ).astype(int)
+        if bottom <= top or right <= left:
+            yield int(left), int(top), 0, 0
+            return
+        ys = np.linspace(
+            top, bottom, 1 + min(12, math.ceil((bottom - top) / SAMPLE_SIZE)), dtype=int
+        )
+        xs = np.linspace(
+            left, right, 1 + min(12, math.ceil((right - left) / SAMPLE_SIZE)), dtype=int
+        )
         for y, t in itertools.pairwise(ys):
             for x, r in itertools.pairwise(xs):
                 yield int(x), int(y), int(r - x), int(t - y)
@@ -392,7 +426,7 @@ def revise(
             "This translation would move the selection completely outside the canvas."
         )
     meta = copy.deepcopy(v.meta)
-    meta["version"] = "1.2.0"
+    meta["version"] = "1.6.0.dev0"
     meta["settings"]["device"] = _device(v, device)
     meta["alignment"][j]["positions_yx"] = pos.tolist()
     record = {

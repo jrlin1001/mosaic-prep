@@ -15,7 +15,7 @@ from segment import sha
 from virtual import VirtualImage
 from workflow import analyze, copy_mask, current, key, publish
 
-VERSION = "1.2.0"
+VERSION = "1.6.0.dev0"
 LOCK = ".prep-batch.lock"
 RECEIPT = ".checkpoint.json"
 
@@ -109,7 +109,7 @@ def _manifest(source):
     _fields(m, ("slides", "version"))
     if not isinstance(m.get("slides"), list) or not m["slides"]:
         raise ValueError("Specify at least one batch slide.")
-    if m.get("version", VERSION) not in (1, "0.9.0", "1.0.0", "1.1.0", VERSION):
+    if m.get("version", VERSION) not in (1, "0.9.0", "1.0.0", "1.1.0", "1.2.0", VERSION):
         raise ValueError("Unsupported batch manifest version.")
 
     def absolute(path):

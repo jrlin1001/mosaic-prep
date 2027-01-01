@@ -231,7 +231,7 @@ def apply(v, destination, rules, *, reuse=False, log=print):
     if not changed:
         raise ValueError("No changes to the background rules.")
     meta = copy.deepcopy(v.meta)
-    meta["version"] = "1.2.0"
+    meta["version"] = "1.6.0.dev0"
     meta["settings"]["device"] = v.settings.get("device", "cpu")
     meta["settings"]["background"] = list(active.values())
     meta.setdefault("background_edits", []).append(
