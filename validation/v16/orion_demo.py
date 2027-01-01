@@ -217,7 +217,7 @@ GUIDE = """# Synthetic two-cycle Orion-style IF and H&E
 This entirely simulated same-section example contains no patient data. Both IF images are
 four-channel prestitched OME-TIFFs. All three images are 1,024 × 768 pixels at 0.325 µm/px.
 
-1. In Mosaic Prep 1.8, open **Batch** and select **batch.json**. Use a new output folder outside this example.
+1. In Mosaic Prep 1.9, select **Batch → JSON manifest** and open **batch.json**. Use a new output folder outside this example.
 2. Open the project at **OrionDemo/append-001/project** in the batch output. Check DNA_1 and DNA_2 with **Review → Registration QC**. Registration should shift cycle 2 left 13 px and down 9 px.
 3. Select **Assemble → Pair H&E / IHC**, use DNA_1, choose **HE.ome.tif** and select the same section. Inspect the images and run automatic affine registration.
 4. Check the overlay at native scale. A 7° rotation with a translation of +8, −5 px was applied to produce H&E. Inspect **truth.json** for the precise coordinate maps.

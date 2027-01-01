@@ -1,6 +1,6 @@
 # Mosaic Prep slide workspace
 
-Mosaic Prep v1.8 combines the v1.7 interface work and v1.8 review tools. It uses the v1.6 processing engine and project format, including batch checkpoints. Use the [Windows standalone](README.md#windows-x64-standalone) or [source launchers](README.md#install-from-source-on-windows).
+Mosaic Prep v1.9 connects the slide workspace to [Batch Manager](BATCH_MANAGER.md). Select a field in **Cohort QC** and choose **Open project** to inspect the registration, image quality and measurements. Use the [Windows standalone](README.md#windows-x64-standalone) or [source launchers](README.md#install-from-source-on-windows).
 
 ## Open a slide
 
@@ -13,7 +13,7 @@ Paste an absolute path and choose **Check input**, or browse to a local file or 
 | Saved project folder or project.json | Reopen the virtual assembly |
 | Additional acquisition with a project open | Append after checking the source and calibration |
 | Companion histology image | Open the corresponding IF project first, then pair the image |
-| Batch manifest or saved batch directory | Review the slide list or resume a saved run |
+| Excel or CSV sample sheet, JSON manifest or saved batch directory | Review the slide list or resume a saved run |
 
 Automatic detection is a suggestion. For an ambiguous single-field TIFF, choose **Raw tiles** or **Stitched / Orion** manually. **Import → Back to slide** returns to the existing view. Use **Assemble** to append cycles, pair histology, edit background correction, revisit tissue or start a batch.
 

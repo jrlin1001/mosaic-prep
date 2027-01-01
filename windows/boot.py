@@ -61,6 +61,6 @@ if __name__ == "__main__":
 
         for model in ["nuclei", "cyto3"]:
             assert Path(models.model_path(model)).parent == root / "models"
-        print("Mosaic Prep 1.9.0-dev · runtime imports OK")
+        print("Mosaic Prep 1.9.0 · runtime imports OK")
     else:
         runpy.run_path(str(app / "app.py"), run_name="__main__")

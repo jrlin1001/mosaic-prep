@@ -2,7 +2,32 @@
 
 Use **Batch** on the import page or **Assemble → Batch processing** with a slide open. A queue runs on the local computer. Keep the source images available and leave the application running.
 
-## Try the four-slide Orion example
+## Run a downloadable example
+
+The [batch tutorial](https://jrlin1001.github.io/mosaic-prep/#batch) covers both ZIPs. Check the SHA-256, extract the entire archive and keep its folder structure intact. From **Batch → JSON manifest**, browse to the file and click **Load plan**. Keep **Use slide settings from JSON**. Choose an empty output folder outside the example, then **Check inputs → Start batch**.
+
+| Synthetic example | First run | What to check |
+| --- | --- | --- |
+| [Batch24 · 46.5 MB](https://github.com/jrlin1001/mosaic-prep/releases/download/v1.9.0/Mosaic_Prep_v1.9_Batch24.zip) · [SHA-256](https://github.com/jrlin1001/mosaic-prep/releases/download/v1.9.0/Mosaic_Prep_v1.9_Batch24.zip.sha256) | `Batch24/Inputs/pilot4.json` | Four fields with paired H&E, including one control and three deliberate imaging defects |
+| [Quick50 · 4.4 MB](https://github.com/jrlin1001/mosaic-prep/releases/download/v1.9.0/Mosaic_Prep_v1.9_Quick50.zip) · [SHA-256](https://github.com/jrlin1001/mosaic-prep/releases/download/v1.9.0/Mosaic_Prep_v1.9_Quick50.zip.sha256) | `Mosaic_Quick50/batch.json` | 50 small images with alternating DNA channel positions and five clipped CD45 fields |
+
+### Batch24 · Registration, measurement and cohort review
+
+Open `Batch24/START_HERE.html` for an offline preview. The pilot includes S01-A as a control, S02-B with PanCK clipping, S06-B with missing CD20 signal and S10-B with Ki67 banding. For a single-field trial, choose **Test one slide**. Use **Start batch** to run the whole pilot.
+
+Load `Batch24/Inputs/batch.json` with a new output folder to process 12 specimens with two fields each. Each field is a separate job with two IF cycles, eight channels, a supplied nuclear mask and a paired H&E image. Expect 144 completed stages, 9,992 labels and 79,936 marker means. In **Cohort QC**, compare the **QC table** with `Batch24/Expected/qc_targets.csv`. The six deliberate defects can appear alongside additional channel warnings. All 24 H&E fits require visual review.
+
+To test an alternative input method, discover the `Inputs` folder or import its `samples.xlsx` or `samples.csv`. Choose **Existing masks + QC + story**. The 48 acquisition rows should resolve to 24 fields.
+
+### Quick50 · Scheduling and recovery
+
+Select **Pause after stage**, wait for the queue to pause and choose **Resume**. After closing and reopening Prep, use **Open saved run** on the same output folder. Expect 150 stages across 50 images. Compare the exported table with `Mosaic_Quick50/expected_qc.csv`. Look for CD45 clipping on Case-010, Case-020, Case-030, Case-040 and Case-050.
+
+For folder discovery, select `Mosaic_Quick50/inputs`. For Excel or CSV, open the sheet next to the manifest. Choose **Image QC + story**, two windows per axis, a width of 64 pixels and a 2× downsampled story.
+
+The [regression checks](validation/batch_datasets/) cover known simulated transforms, measurements, QC and checkpoint recovery. Supplied masks do not test segmentation accuracy. These small fields cannot predict whole-slide throughput.
+
+## Generate a separate four-slide Orion example from source
 
 With the [source environment](README.md) active, run the following command from the repository root. Use a new destination.
 

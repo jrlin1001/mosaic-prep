@@ -149,6 +149,14 @@ class Scheduler(unittest.TestCase):
         self.assertEqual(r["slides"][0]["skipped"], [])
         self.assertEqual(r["slides"][1]["skipped"], ["import", "ome"])
 
+    def test_resume_batch_manager_preview(self):
+        with patch.object(batch, "VERSION", "1.9.0-dev"):
+            initial = batch.run(self.manifest, self.output, log=quiet, pause_after=1)
+        self.assertEqual(initial["status"], "paused")
+        resumed = batch.run(None, self.output, log=quiet)
+        self.assertEqual(resumed["status"], "complete")
+        self.assertEqual(resumed["slides"][0]["skipped"], ["import"])
+
     def test_exact_pause_and_legacy_version(self):
         with patch.object(batch, "VERSION", "1.8.0"):
             r = batch.run(
