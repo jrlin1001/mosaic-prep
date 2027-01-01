@@ -1,4 +1,45 @@
-# Optional CUDA validation on Linux or Colab
+# Beta validation
+
+The [Windows build](https://github.com/jrlin1001/mosaic-prep/actions/runs/53162447860), [two add-on checks](https://github.com/jrlin1001/mosaic-prep/actions/runs/53161968176) and [Linux queue runs](https://github.com/jrlin1001/mosaic-prep/actions/runs/53162447839) check different parts of the system. The Windows runners have no physical GPU. Both official Windows wheels were downloaded, verified and imported separately on CPU hosts. The launcher selected CPU when CUDA could not initialize.
+
+## Run on an NVIDIA Windows workstation
+
+1. Extract the Windows beta. Open **GPU setup**, choose the optional download and restart after verification.
+2. Extract [the beta repository](https://github.com/jrlin1001/mosaic-prep/archive/refs/heads/windows-gpu-v2.0-beta.zip) to a separate folder. The checkout contains the validation scripts and both synthetic cohorts.
+3. In Command Prompt, from the extracted folder containing **Start Mosaic Prep.exe**, replace the first path below with the path to the checkout. Use a fresh result folder.
+
+~~~bat
+runtime\python.exe -I -u "C:\prep-source\validation\v20\windows_gpu.py" D:\prep-gpu-test
+~~~
+
+This check first calls the actual Windows launcher's **--gpu-status** diagnostic. It then uses the packaged Python, Java, Cellpose models, application modules and verified GPU runtime. It refuses CPU substitution. The test fetches two public Exemplar-002 cycles unless a cache is provided. Close competing GPU jobs before starting.
+
+## CPU baselines and selective reruns
+
+[Machine-readable results](cpu-checks.json) include full Linux CPU processing, independent intensity calculations, selective reruns and a reduced CPU exercise of the hardware-check script. The latter cannot certify GPU execution.
+
+| Input | Full CPU run | Revision check |
+| --- | --- | --- |
+| Exemplar-002 | Ten cycles, 40 channels, 25,874 watershed objects. All 1,034,960 means matched SciPy on the same virtual image and mask. | Reused assembly, changed diameter from 17 to 19 pixels and requested segmentation only. |
+| Batch24 | 9,992 labels, 79,936 matching means, all six deliberate defects detected. | Changed the QC grid for S02-B, recomputed two stages and reused 142. |
+| Quick50 | All 100 planes and the five clipping controls matched. | Repeated QC and story generation for 11 slides with warnings, including all five clipping controls. Reused 128 stages. |
+
+The three parent manifests remained unchanged. All three revisions reopened and reused every completed stage. The example data validate processing consistency. The Exemplar-002 result includes two separate tile groups and three channel flags requiring inspection. The Batch24 masks were supplied and all 24 synthetic H&E fits remained pending review.
+
+From a source checkout with dependencies installed, use new input and output directories. The raw sample requires about 3.6 GiB. Do not point these commands at an existing study.
+
+~~~sh
+python get_example.py samples/ex002
+python -I examples/batch/prepare.py samples/fixtures
+python -I validation/v19/exemplar_batch.py samples/ex002 results/ex --report results/ex.json
+python -I validation/v19/check_exemplar.py results/ex --report results/ex-check.json
+python -I validation/batch_datasets/run.py samples/fixtures results/batches --report results/both.json
+python -I validation/v20/check_revisions.py results/ex results/batches results/revision.json
+~~~
+
+## Optional CUDA validation on Linux or Colab
+
+[Open the pinned test notebook in Colab](https://colab.research.google.com/github/jrlin1001/mosaic-prep/blob/windows-gpu-v2.0-beta/notebooks/Mosaic_Prep_v2_GPU.ipynb). Select a T4 runtime, run all cells and save the report. Disconnect the runtime afterwards.
 
 Use a fresh GPU runtime with Python 3.12 in the source checkout. The Windows
 runtime installer has separate tests. In Colab, run these shell commands in a
@@ -35,3 +76,9 @@ times include setup, reference checks and repeated runs and are unsuitable for
 benchmarking. The optional `--cpu-smoke` flag uses the Batch24 four-field pilot,
 all of Quick50 and the same Exemplar fields, explicitly recording
 `cuda_validated` as false. None of these checks measures biological accuracy.
+
+## Windows test results
+
+[Windows build record and checksum](windows-checks.json) · [Tested beta archive](https://github.com/jrlin1001/mosaic-prep/actions/runs/53162447860/artifacts/18411381742). Sign in to GitHub to download the artifact, then extract the inner Windows ZIP. The artifact is scheduled to expire on January 31, 2027.
+
+The packaged Windows app reviewed 10 Exemplar-002 cycles with 40 channels and flagged 11 of the 270 follow-up fields for inspection. The full synthetic queues processed 24 and 50 slides and reused all 294 stages on resume. All 79,936 Batch24 means matched the reference and all five Quick50 clipping controls were detected. A separate four-field test verified paired story export after H&E review. These are CPU results.

@@ -1,0 +1,201 @@
+{
+  "tested_app": "894cb5ce884dae06623bdeed820afd7a36500e44",
+  "version": "2.0.0-beta.1",
+  "platform": "Linux",
+  "backend": "CPU",
+  "cuda_validated": false,
+  "exemplar": {
+    "version": "2.0.0-beta.1",
+    "dataset": "MCMICRO Exemplar-002",
+    "inputs_verified": 31,
+    "cycles": 10,
+    "reference_fields": 30,
+    "channels": 40,
+    "model": "watershed",
+    "objects": 25874,
+    "grid_windows": 4,
+    "flagged_channels": 3,
+    "warnings": [
+      "2 separate tile groups. Inspect seams and the reference channel.",
+      "3 channels flagged"
+    ],
+    "story_bytes": 22268393,
+    "seconds": {
+      "assemble": 85.233,
+      "segment": 24.166,
+      "quant": 101.991,
+      "image_qc": 28.559,
+      "story": 82.69
+    },
+    "stages_reused": 5,
+    "table_unchanged": true,
+    "passed": true
+  },
+  "exemplar_check": {
+    "passed": true,
+    "dataset": "MCMICRO Exemplar-002",
+    "device": "cpu",
+    "method": "SciPy region means on the saved segmentation and Prep virtual image",
+    "objects": 25874,
+    "areas_exact": true,
+    "story_channel_order_matches": true,
+    "channels": 40,
+    "means_checked": 1034960,
+    "max_absolute_error": 0.0
+  },
+  "queues": {
+    "platform": "Linux",
+    "version": "2.0.0-beta.1",
+    "synthetic": true,
+    "executable": "app.py",
+    "batch24": {
+      "slides": 24,
+      "stages": 144,
+      "reused": 144,
+      "seconds": 129.585,
+      "peak_parallel": 2,
+      "stories": 24,
+      "thumbnails": 48,
+      "folder_csv_excel_match": true,
+      "objects": 9992,
+      "means_checked": 79936,
+      "max_abs_mean_error": 0.0,
+      "labels_preserved": true,
+      "qc_targets": 6,
+      "cycle_max_error_px": 0.0,
+      "he_probe_count": 840,
+      "he_mean_error_px": 0.0138255880653186,
+      "he_max_error_px": 0.0681487435828889,
+      "fits_awaiting_review": 24
+    },
+    "quick50": {
+      "slides": 50,
+      "stages": 150,
+      "reused": 150,
+      "seconds": 63.075,
+      "peak_parallel": 2,
+      "stories": 50,
+      "thumbnails": 50,
+      "folder_csv_excel_match": true,
+      "planes_checked": 100,
+      "clipping": [
+        "Case-010",
+        "Case-020",
+        "Case-030",
+        "Case-040",
+        "Case-050"
+      ]
+    },
+    "passed": true
+  },
+  "revisions": {
+    "version": "2.0.0-beta.1",
+    "Batch24": {
+      "selected": [
+        "S02-B"
+      ],
+      "source_version": "2.0.0-beta.1",
+      "stages": 144,
+      "reused": 142,
+      "recomputed": 2,
+      "unchanged_parent": true,
+      "reopened_and_reused": 144
+    },
+    "Mosaic_Quick50": {
+      "selected": [
+        "Case-007",
+        "Case-010",
+        "Case-016",
+        "Case-020",
+        "Case-022",
+        "Case-030",
+        "Case-039",
+        "Case-040",
+        "Case-045",
+        "Case-048",
+        "Case-050"
+      ],
+      "source_version": "2.0.0-beta.1",
+      "stages": 150,
+      "reused": 128,
+      "recomputed": 22,
+      "unchanged_parent": true,
+      "reopened_and_reused": 150
+    },
+    "Exemplar-002": {
+      "selected": [
+        "Exemplar-002"
+      ],
+      "source_version": "2.0.0-beta.1",
+      "stages": 2,
+      "reused": 1,
+      "recomputed": 1,
+      "unchanged_parent": true,
+      "reopened_and_reused": 2
+    },
+    "passed": true
+  },
+  "smoke": {
+    "version": "2.0.0-beta.1",
+    "platform": "Linux",
+    "torch": "2.7.1+cpu",
+    "source": "local",
+    "device": "cpu",
+    "gpu": null,
+    "cuda_runtime": null,
+    "exemplar002": {
+      "raw_cycles": [
+        9,
+        10
+      ],
+      "fields": [
+        0,
+        10,
+        17,
+        27
+      ],
+      "max_shift_difference_px": 3.814698175119702e-07,
+      "max_error_difference": 0.0002974921968374178,
+      "cellpose_crop_yx": [
+        512,
+        512
+      ],
+      "field": 0,
+      "cycle": 9,
+      "objects": 180,
+      "model_device": "cpu",
+      "cuda_forward_batches": 0,
+      "means_checked": 720,
+      "cuda_reduction_batches": 0,
+      "check_seconds": 28.942
+    },
+    "batch24": {
+      "slides": 4,
+      "pilot": true,
+      "device": "cpu",
+      "means_checked": 13872,
+      "cuda_reduction_batches": 0,
+      "reused_stages": 24,
+      "check_seconds": 17.776
+    },
+    "quick50": {
+      "planes_checked": 100,
+      "clipping": [
+        "Case-010",
+        "Case-020",
+        "Case-030",
+        "Case-040",
+        "Case-050"
+      ],
+      "slides": 50,
+      "pilot": false,
+      "device": "cpu",
+      "means_checked": 400,
+      "cuda_reduction_batches": 0,
+      "reused_stages": 150,
+      "check_seconds": 32.153
+    },
+    "passed": true,
+    "cuda_validated": false
+  }
+}

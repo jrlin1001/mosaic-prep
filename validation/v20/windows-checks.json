@@ -1,0 +1,112 @@
+{
+  "version": "2.0.0-beta.1",
+  "commit": "894cb5ce884dae06623bdeed820afd7a36500e44",
+  "windows_run": 53162447860,
+  "windows_archive": "Mosaic-Prep-2.0.0-beta.1-Windows-x64.zip",
+  "windows_bytes": 495438292,
+  "windows_sha256": "40d93b8b362c609f97bd98869f7e00373487c83cf07bbbbba883317dd75c931a",
+  "artifact_url": "https://github.com/jrlin1001/mosaic-prep/actions/runs/53162447860/artifacts/18411381742",
+  "artifact_expires": "2027-01-31T16:10:09Z",
+  "outer_zip_digest": "sha256:1369e104e7a72de0b640495c9ef13f69a3130fccc26111ff79ebbd16cf807347",
+  "windows_backend": "CPU",
+  "physical_cuda_validated": false,
+  "windows_addon_workflow": 53161968176,
+  "windows_unit_checks": {
+    "run": 231,
+    "skipped": 20,
+    "successful": true
+  },
+  "slide_review": {
+    "orion": {
+      "channels": 8,
+      "preview": "413 objects · 512 × 512 px · x 189  y 128",
+      "fields": 1,
+      "flagged": 0,
+      "image_qc_windows": 4,
+      "decisions": "0 accepted · 1 to revisit · 1 saved decision",
+      "data_application": "cycle1.ome.tif · Mosaic Data",
+      "data_rows": 679,
+      "alignment_toggle": true,
+      "unchanged_files": 5
+    },
+    "full": {
+      "channels": 40,
+      "cycles": 10,
+      "reference_fields": 30,
+      "fields": 270,
+      "flagged": 11,
+      "decisions": "0 accepted · 1 to revisit · 1 saved decision",
+      "unchanged_files": 1
+    },
+    "version": "2.0.0-beta.1",
+    "platform": "Windows",
+    "browser": "161.0.8219.4",
+    "executable": "Start Mosaic Prep.exe",
+    "built_from_raw": true,
+    "passed": true
+  },
+  "cohorts": {
+    "platform": "Windows",
+    "version": "2.0.0-beta.1",
+    "synthetic": true,
+    "executable": "Start Mosaic Prep.exe",
+    "batch24": {
+      "slides": 24,
+      "stages": 144,
+      "reused": 144,
+      "seconds": 44.154,
+      "peak_parallel": 2,
+      "stories": 24,
+      "thumbnails": 48,
+      "folder_csv_excel_match": true,
+      "objects": 9992,
+      "means_checked": 79936,
+      "max_abs_mean_error": 0,
+      "labels_preserved": true,
+      "qc_targets": 6,
+      "cycle_max_error_px": 0,
+      "he_probe_count": 840,
+      "he_mean_error_px": 0.013833472420874538,
+      "he_max_error_px": 0.06808373380031472,
+      "fits_awaiting_review": 24
+    },
+    "quick50": {
+      "slides": 50,
+      "stages": 150,
+      "reused": 150,
+      "seconds": 22.27,
+      "peak_parallel": 2,
+      "stories": 50,
+      "thumbnails": 50,
+      "folder_csv_excel_match": true,
+      "planes_checked": 100,
+      "clipping": [
+        "Case-010",
+        "Case-020",
+        "Case-030",
+        "Case-040",
+        "Case-050"
+      ]
+    },
+    "passed": true
+  },
+  "paired_review": {
+    "executable": "Start Mosaic Prep.exe",
+    "version": "2.0.0-beta.1",
+    "passed": true,
+    "slides": 4,
+    "peak_parallel": 2,
+    "stages": 24,
+    "reused": 4,
+    "pilot": "Orion-02",
+    "thumbnails": 8,
+    "paired_story_after_review": true,
+    "layouts": [
+      390,
+      1024,
+      1366
+    ],
+    "browser": "161.0.8219.4",
+    "exemplar_reopened": false
+  }
+}

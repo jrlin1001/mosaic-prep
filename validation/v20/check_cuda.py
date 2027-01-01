@@ -18,7 +18,8 @@ for name in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS"):
     os.environ[name] = "1"
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT))
+if __name__ != "windows_cuda_check":
+    sys.path.insert(0, str(ROOT))
 
 import cv2
 import numpy as np
