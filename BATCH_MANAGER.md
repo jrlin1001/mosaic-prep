@@ -17,6 +17,10 @@ python validation/v19/orion_cohort.py generate OrionCohort
 5. Check **Run monitor** for progress, stage timings, retries and reused stages. **Pause after stage** lets active stages finish. After a restart, enter the same output directory and choose **Open saved run → Resume**.
 6. In **Cohort QC**, filter by **QC warnings** or **H&E fits**. Select a slide to inspect channels, object counts and alignment. Use **Open project** and inspect several native-resolution tissue regions before accepting a fit for export. Download the full cohort as a **QC table** or a self-contained **HTML report**. Both exports include all slides, regardless of filters.
 
+![Cohort QC with paired IF and H&E images and the unreviewed Orion-01 fit](validation/v19/cohort-view.png)
+
+To try spreadsheet import, save the [Excel example](validation/v19/sample-sheet.xlsx) or [CSV example](validation/v19/sample-sheet.csv) directly inside **OrionCohort**. Open it from the import page or choose **Excel / CSV** in Batch Manager. Eight rows describe the two IF acquisitions on each of four slides. Choose the template from step 2 before starting.
+
 ## Use your own samples
 
 - **Folder** finds raw samples, saved projects, and prestitched acquisitions. Check every automatic pairing and all discovery warnings, especially for serial sections. Use **+ Add slide** to enter an additional specimen manually. Select **+ Later acquisition** for the same specimen.

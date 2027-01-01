@@ -882,8 +882,12 @@ class Handler(BaseHTTPRequestHandler):
             )
         except Exception as e:
             data = json.dumps({"failure": str(e) or type(e).__name__})
-        self.headers_for("application/json", len(data))
-        self.wfile.write(data.encode("ascii"))
+        try:
+            self.headers_for("application/json", len(data))
+            self.wfile.write(data.encode("ascii"))
+        except (BrokenPipeError, ConnectionResetError):
+            # Reloading the monitor can close an outstanding status request.
+            return
 
 
 if __name__ == "__main__":

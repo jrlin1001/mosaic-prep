@@ -122,6 +122,13 @@ def check_inputs(manifest):
             path = Path(row["path"])
             if not path.exists():
                 raise ValueError("Input not found. " + str(path))
+            if opts.get("table") and not opts.get("mask"):
+                raise ValueError("Select the matching label mask for the cell table.")
+            if "pixel" in opts and (
+                type(opts["pixel"]) not in (int, float)
+                or not 0.001 <= opts["pixel"] <= 1000
+            ):
+                raise ValueError("Supply a pixel size between 0.001 and 1000 µm.")
             for extra in ("mask", "table"):
                 if opts.get(extra) and not Path(opts[extra]).is_file():
                     raise ValueError(f"Missing {extra} file.")
@@ -149,6 +156,8 @@ def check_inputs(manifest):
                 meta = overview(path)
                 if opts.get("correction") == "supplied" and not meta["supplied"]:
                     raise ValueError("Missing illumination profiles.")
+                if not opts.get("pixel", meta.get("pixel")):
+                    raise ValueError("Supply the raw pixel size in µm.")
                 n = min(meta["counts"])
                 total = sum(meta["counts"])
             anchor = opts.get("anchor", 0)

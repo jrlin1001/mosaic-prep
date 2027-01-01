@@ -92,7 +92,7 @@
    txt('bError',message); show('bError',!!message)
  }
  function handle(fn){
-   return async()=>{error();try{await fn()}catch(e){error(e.message)}}
+   return async(...args)=>{error();try{await fn(...args)}catch(e){error(e.message)}}
  }
  function save(name,blob){
     const a=el('a')
@@ -236,13 +236,15 @@
    browseRow(block,'Input',obj,'path',()=>selectKind.value==='stitched')
    if(first&&slide.kind==='stitched'){
      browseRow(block,'Mask',opts,'mask',true,'Optional label TIFF')
-     if(opts.table)browseRow(block,'Table',opts,'table',true)
+     browseRow(block,'Table',opts,'table',true,'Optional matching measurements CSV')
+   }
+   if(first&&slide.kind!=='project'){
      const line=el('div','bm-line')
      const pixel=el('input');pixel.type='number';pixel.min='0.001';pixel.step='any';pixel.placeholder='Metadata'
      pixel.setAttribute('aria-label','Pixel size in micrometers');pixel.value=opts.pixel??''
      pixel.oninput=()=>{if(pixel.value)opts.pixel=pixel.valueAsNumber;else delete opts.pixel}
      line.append(el('label','','µm/px'),pixel)
-     if(opts.mask){
+     if(slide.kind==='stitched'){
        select(line,'Mask type',{nuclei:'Nuclei',cells:'Cells'},opts.kind||'nuclei',v=>{opts.kind=v})
      }
      block.append(line)
@@ -317,7 +319,7 @@
     const path=clean($('bSource')),kind=source
     if(!path)throw Error('Choose an input path first.')
     if(slides.length&&!confirm('Replace the current slide list with these inputs?'))return
-    $('bLoad').disabled=true;txt('bHint','Reading input metadata…')
+    freeze(true);$('bLoad').disabled=true;txt('bHint','Reading input metadata…')
     try{
       const result=await api('batchInputs',{path,kind})
       slides=result.slides
@@ -328,7 +330,7 @@
       if(!slides.length&&!warnings.length)warnings.push('No slides found. Check your folder or import a sample sheet.')
       show('bWarnings',!!warnings.length);txt('bWarnings',warnings.join('\n'))
       list()
-    }finally{$('bLoad').disabled=false;hint()}
+    }finally{freeze(false);$('bLoad').disabled=false;hint()}
  }
  $('bLoad').onclick=handle(loadSlides)
  $('bSource').onkeydown=e=>{if(e.key==='Enter')$('bLoad').click()}
@@ -526,15 +528,17 @@
  }
  async function launch(resume=false,one=false){
     if(pending||busy)return
+    const originalTab=tab
     let output=resume?run.output:clean($('bOutput'))
     if(!output)throw Error('Choose an empty local output folder first.')
     if(one)output=output.replace(/[\\/]+$/,'')+'-pilot-'+Date.now()
     const d={output,resume,schedule:schedule()}
+    let started=false
     freeze(true);txt('bHint','Checking inputs…')
     try{
        if(!resume)d.manifest=await plan(one,true)
        await api('batchrun',d)
-       reset()
+       started=true;reset()
        busy=true;freeze(false)
        $('bPause').disabled=false;txt('bPause','Pause after stage')
        // Allow pause immediately, even during the first metadata check.
@@ -553,7 +557,7 @@
     }finally{
        busy=false;freeze(false);hint()
        if(!run?.slides?.length)reset()
-       view(run?(tab==='setup'?'queue':tab):'setup')
+       view(!run?'setup':started?tab:originalTab)
     }
  }
  $('bPause').onclick=handle(async()=>{
@@ -594,7 +598,7 @@
  window.openBatchManager=handle(async(kind,path)=>{
     await open();view('setup')
     if(kind==='resume'){field('bOutput',path);await inspect()}
-    else{sourceMode('json');field('bSource',path);await loadSlides()}
+    else{sourceMode(kind==='sheet'?'sheet':'json');field('bSource',path);await loadSlides()}
  })
  $('bClose').onclick=()=>dlg.close()
  dlg.oncancel=e=>{if(busy||pending)e.preventDefault()}

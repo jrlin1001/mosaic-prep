@@ -43,7 +43,7 @@
     new: ['Raw tiles', 'MCMICRO or tile grid'],
     stitched: ['Stitched / Orion', 'IF stack or channel files'],
     open: ['Open project', 'Folder or project.json'],
-    batchOpen: ['Batch', 'Slide list or saved run']
+    batchOpen: ['Batch', 'Folder, sample sheet or saved run']
   }
   for (const [id, [title, detail]] of Object.entries(manual)) {
     const small = document.createElement('small')
@@ -106,6 +106,7 @@
       stitched: [a.files > 1 ? 'Single-channel TIFFs' : 'Stitched fluorescence image', 'Review slide settings',
         (a.scenes > 1 ? 'Check the selected series. ' : '') + 'Suggested reference marker · ' + a.reference + '. Confirm the pixel size before import.'],
       pair: ['Companion image', 'Pair with current IF', view ? 'Check the matching DNA channel and tissue section before alignment.' : 'Open the IF project first. Then choose Pair H&E / IHC and select this image.'],
+      sheet: ['Batch sample sheet', 'Set up batch', 'Review the input list and select a processing template.'],
       batch: ['Batch manifest', 'Set up batch', 'Review the manifest and select an empty output folder before starting.'],
       resume: ['Saved batch', 'View saved run', 'Check completed stages before resuming.']
     }[a.kind]

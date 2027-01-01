@@ -44,6 +44,18 @@ def exercise(p, args):
         )
         assert p.locator(".bm-task .failed").count() == 0
 
+    def route(path):
+        p.fill("#importPath", str(path.resolve()))
+        p.click("#detectInput")
+        p.click("#importContinue")
+        p.wait_for_selector("#batchDialog")
+
+    route(args.cohort / "batch.json")
+    wait(
+        "$('bTemplate').value==='plan' && document.querySelectorAll('.bm-specimen').length===4"
+    )
+    p.click("#bClose")
+    p.reload()
     p.click("#batchOpen")
     p.wait_for_selector("#bTemplate option", state="attached")
     shot("blank")
@@ -57,10 +69,9 @@ def exercise(p, args):
     download("#bExcel", "samples.xlsx")
     download("#bCsv", "samples.csv")
     p.on("dialog", lambda d: d.accept())
-    p.click("[data-source=sheet]")
-    p.fill("#bSource", str(base / "samples.xlsx"))
+    p.click("#bClose")
     with p.expect_response(lambda r: r.url.endswith("/batchInputs")) as rr:
-        p.click("#bLoad")
+        route(base / "samples.xlsx")
     assert len(rr.value.json()["slides"]) == 4
     p.wait_for_timeout(260)
     p.select_option("#bTemplate", "mask")
@@ -87,6 +98,15 @@ def exercise(p, args):
     )
     print("One-slide pilot succeeded", flush=True)
     p.click("#bBack")
+    p.click(".bm-expand")
+    first_path = p.locator('.bm-specimen input[aria-label="Input"]').first
+    original = first_path.input_value()
+    first_path.fill(str(base / "missing-input.ome.tif"))
+    p.click("#bStart")
+    p.wait_for_selector("#bError")
+    assert p.is_visible("#bSetup") and "not found" in p.inner_text("#bError")
+    first_path.fill(original)
+    p.click(".bm-expand")
     p.click("#bStart")
     wait("document.querySelectorAll('.bm-task').length===4")
     wait("document.querySelectorAll('.bm-task .running').length>=1")
@@ -99,9 +119,7 @@ def exercise(p, args):
     print("Queue paused", flush=True)
     p.click("#bClose")
     p.reload()
-    p.click("#batchOpen")
-    p.fill("#bOutput", str(base / "queue"))
-    p.click("#bInspect")
+    route(base / "queue")
     wait("!$('bResume').hidden && $('bProgress').textContent.includes('paused')")
     p.click("#bResume")
     finish()
@@ -115,6 +133,10 @@ def exercise(p, args):
       }))
     }""")
     shot("qc")
+    if args.snaps:
+        p.set_viewport_size(dict(width=1420, height=980))
+        p.locator("#bLive").screenshot(path=str(base / "cohort-view.png"))
+        p.set_viewport_size(dict(width=1366, height=768))
     p.select_option("#bFilter", "he")
     assert p.locator(".bm-card").count() == 4
     p.fill("#bSearch", "02")

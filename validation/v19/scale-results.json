@@ -1,0 +1,33 @@
+{
+  "version": "1.9.0-dev",
+  "passed": true,
+  "synthetic": true,
+  "platform": "Linux",
+  "device": "cpu",
+  "slides": 50,
+  "channels_per_slide": 2,
+  "shape_yx": [
+    160,
+    192
+  ],
+  "discovery_and_xlsx_round_trip": true,
+  "raw_pixels_preserved": true,
+  "qc_reports": 50,
+  "qc_windows_per_channel": 4,
+  "known_clipped_slides": [
+    "Case-010",
+    "Case-020",
+    "Case-030",
+    "Case-040",
+    "Case-050"
+  ],
+  "stories": 50,
+  "summary_rows": 50,
+  "summary_thumbnails": 50,
+  "requested_parallel": 3,
+  "peak_parallel": 3,
+  "stages_completed": 150,
+  "stages_skipped_on_recheck": 150,
+  "batch_wall_seconds": 28.15,
+  "timing_scope": "Small synthetic CPU batch only. Excludes planning, checks and recheck. No whole-slide throughput inference."
+}

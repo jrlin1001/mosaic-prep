@@ -346,7 +346,7 @@ def check(folder, destination):
         platform=platform.system(),
         version=VERSION,
         synthetic=True,
-        seed=seed,
+        seed=truth["seed"],
         cycles=2,
         channels=len(NAMES),
         objects=len(ids),

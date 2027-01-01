@@ -1,10 +1,11 @@
 {
+  "executable": "app.py",
   "version": "1.9.0-dev",
   "passed": true,
   "slides": 4,
   "peak_parallel": 2,
   "stages": 24,
-  "reused": 6,
+  "reused": 4,
   "pilot": "Orion-02",
   "thumbnails": 8,
   "layouts": [

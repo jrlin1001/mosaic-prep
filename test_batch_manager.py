@@ -4,6 +4,7 @@ import copy
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 import numpy as np
 import tifffile as tf
@@ -75,6 +76,21 @@ class Manager(unittest.TestCase):
         self.assertEqual(output["analysis"]["segmentation"]["model"], "watershed")
         self.assertNotIn("story", output)
         self.assertEqual(slide, before)
+
+    def test_raw_calibration_and_sheet_route(self):
+        import importdesk
+        import batch_inputs
+
+        raw = dict(self.slide, kind="raw")
+        with patch("project.overview", return_value={"pixel": None, "counts": [2]}):
+            with self.assertRaisesRegex(ValueError, "raw pixel size"):
+                bm.check_inputs(bm.configure([raw]))
+            bm.check_inputs(bm.configure([dict(raw, options={"pixel": 0.4})]))
+        for fmt in ("xlsx", "csv"):
+            path = self.dir / ("inputs." + fmt)
+            path.write_bytes(batch_inputs.sheet_bytes([self.slide], fmt))
+            det = importdesk.detect(path)
+            self.assertEqual((det["kind"], det["slides"]), ("sheet", 1))
 
     def test_bad_settings_early(self):
         with self.assertRaisesRegex(ValueError, "label mask"):

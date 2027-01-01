@@ -79,6 +79,11 @@ def _stitched(path):
 
 def _file(path):
     suffix = path.suffix.lower()
+    if suffix in (".csv", ".xlsx"):
+        from batch_inputs import read_sheet
+
+        sheet = read_sheet(path)
+        return {"path": str(path), "kind": "sheet", "slides": len(sheet["slides"])}
     if suffix == ".json":
         return _json(path)
     if suffix in (".jpeg", ".jpg", ".png"):
