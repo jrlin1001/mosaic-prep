@@ -113,6 +113,12 @@ class OrionTests(unittest.TestCase):
         self.assertEqual(v.settings["pixel"], 0.325)
         self.assertEqual(v.settings["anchor"], 1)
         self.assertEqual(v.names, self.names)
+        from app import layer
+        from virtual import display
+
+        a, _ = layer(v, 1, 0, 0, v.w, v.h, 2, True)
+        np.testing.assert_array_equal(a, display(self.img[1, ::2, ::2])[0])
+        layer.cache_clear()
         np.testing.assert_array_equal(
             v.read(1, 1, 5, 126, 106), self.img[1, 5:111, 1:127]
         )
@@ -165,7 +171,7 @@ class OrionTests(unittest.TestCase):
         ctrl = np.zeros_like(self.img)
         ctrl[:, 6:, :-11] = self.img[:, :-6, 11:]
         src = write_stack(self.root / "first.ome.tif", ctrl, self.names)
-        new = append(v, src, self.root / "first", stitched_input=True, moving_anchor=1)
+        new = append(v, src, self.root / "first", stitched_input=True)
         np.testing.assert_array_equal(new.positions[1], [[-6, 11]])
         self.assertGreater(new.meta["alignment"][-1]["ncc"][0], 0.999)
         self.assertEqual(len(set(new.names)), 4)

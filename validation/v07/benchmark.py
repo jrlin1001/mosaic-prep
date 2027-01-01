@@ -144,9 +144,7 @@ def stage(task):
         for n in ("prep_setup", "virtual_quant", "stock_setup", "mcquant", "same"):
             results[n] = json.loads(Path(n + ".json").read_text())
         results["stock"] = json.loads(Path("stock/stock.json").read_text())
-        results["virtual_project_bytes"] = sum(
-            p.stat().st_size for p in Path("virtual").rglob("*") if p.is_file()
-        )
+        results["virtual_project_bytes"] = Path("virtual/project.json").stat().st_size
         results["shape_yx"] = [c.h, c.w]
         results["prep_seconds"] = sum(
             results[n]["elapsed_seconds"] for n in ("prep_setup", "virtual_quant")
@@ -156,7 +154,15 @@ def stage(task):
         )
         results["segmentation"] = {
             k: seg[k]
-            for k in ("model", "count", "mask_sha256", "diameter", "seconds")
+            for k in (
+                "model",
+                "version",
+                "count",
+                "mask_sha256",
+                "diameter_px",
+                "device",
+                "seconds",
+            )
             if k in seg
         }
         save("comparison.json", results)

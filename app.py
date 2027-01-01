@@ -272,6 +272,12 @@ def start(task, d):
 
 @lru_cache(maxsize=32)
 def layer(v, ch, x, y, w, h, s, corrected):
+    # Use native pyramid levels only for display, never for the mask or table.
+    j, c = v.channels[ch]
+    if j == 0 and v.stitched and s > 1 and (x, y, w, h) == (0, 0, v.w, v.h):
+        from orion import _overview
+
+        return display(_overview(v.groups[0], c, s, lambda *r: v.read(ch, *r)))
     return display(v.read(ch, x, y, w, h, s, corrected))
 
 

@@ -87,7 +87,7 @@ def append(
     names=None,
     reuse=True,
     log=print,
-    moving_anchor=0,
+    moving_anchor=None,
     correction="auto",
     overlap=10,
     stitched_input=False,
@@ -129,7 +129,7 @@ def append(
                 stage,
                 names,
                 log,
-                moving_anchor,
+                0 if moving_anchor is None else moving_anchor,
                 correction,
                 overlap,
                 device=device,
@@ -174,13 +174,21 @@ if __name__ == "__main__":
     )
     p.add_argument("--series", type=int)
     p.add_argument("--offset-yx", nargs=2, type=float)
-    p.add_argument("--moving-anchor", type=int, default=0)
+    p.add_argument(
+        "--moving-anchor",
+        type=int,
+        help="Zero-based matching marker. By default, detect DNA on stitched inputs and use channel 0 on raw tiles.",
+    )
     p.add_argument("--overlap", type=float, default=10)
     p.add_argument(
         "--correction", choices=["auto", "supplied", "fit", "none"], default="auto"
     )
     p.add_argument("--destination")
-    p.add_argument("--channel", type=int, default=0, help="Zero-based marker index")
+    p.add_argument(
+        "--channel",
+        type=int,
+        help="Zero-based marker index. Uses project reference by default.",
+    )
     p.add_argument("--secondary", type=int)
     p.add_argument("--model", choices=["nuclei", "cyto3"], default="nuclei")
     p.add_argument("--device", choices=["cpu", "cuda"])
@@ -220,7 +228,9 @@ if __name__ == "__main__":
                     segmentation=dict(
                         model=args.model,
                         device=args.device or v.settings.get("device", "cpu"),
-                        channel=args.channel,
+                        channel=v.settings["anchor"]
+                        if args.channel is None
+                        else args.channel,
                         diameter=args.diameter,
                         secondary=args.secondary,
                     ),

@@ -43,7 +43,7 @@ python workflow.py both MyProject --device cuda
 | Stage | Work on CUDA | Work on CPU |
 | --- | --- | --- |
 | Raw field assembly | BaSiCPy fitting if requested, ASHLAR pair filtering, FFT registration and subpixel shift estimation | TIFF decoding, thumbnail offsets, final edge checks and ASHLAR position graph |
-| Appending or checking cycles | Normalized template matching for raw fields against a stitched reference, translation estimates for prestitched images and QC | Region selection, geometric fits and QC decisions |
+| Appending or checking cycles | Normalized template matching for raw fields against a stitched reference, prestitched translation estimates and complete QC correlation maps | Region selection, geometric fits, QC peak refinement and ambiguity checks |
 | Virtual image reads | Raw tile flat-field and dark-field correction and bilinear translation | Edge blending, stitched image sampling, downsampling and export |
 | Segmentation and quantification | Cellpose inference when selected, per-label 64-bit integer intensity sums | Mask reconciliation, morphology, means and CSV generation |
 
@@ -51,7 +51,7 @@ GPU quantification processes one channel and one spatial block at a time. Perfor
 
 ## Reproduce the checks
 
-`test_accelerate.py` runs the tensor kernels on CPU and repeats them on CUDA when available. It checks the sign and magnitude of translations, blank fields, native tile correction, ASHLAR registration, stitched reference matching and integer sums exceeding 32 bits. CUDA tests additionally check a two-cycle assembly and whole-table agreement on a fixed mask. Set `MOSAIC_REQUIRE_CUDA=1` to fail the test run on a machine without a usable GPU.
+`test_accelerate.py` runs the tensor kernels on CPU and repeats them on CUDA when available. It checks the sign and magnitude of translations, blank fields, native tile correction, ASHLAR registration, stitched reference matching and integer sums exceeding 32 bits. The [registration QC](QC.md) test compares every score in the search window with OpenCV and checks that both paths accept a known shift and reject repeating patterns with distant competing peaks. CUDA tests additionally check a two-cycle assembly and whole-table agreement on a fixed mask. Set `MOSAIC_REQUIRE_CUDA=1` to fail the test run on a machine without a usable GPU.
 
 For real-image checks, create the **Extended** CPU project using the [Exemplar-002 validation procedure](validation/v05/README.md). Keep the base TIFF and the two incoming raw cycles in their original paths. Set `MOSAIC_EXTENDED_PROJECT` to this project's directory. For example, in a Linux shell on a GPU workstation, run
 
@@ -73,3 +73,15 @@ The development environment had CPU-only PyTorch. The table reports maximum abso
 | Pair registration vs. ASHLAR 1.20 | 4 | 3.82 × 10⁻⁷ px | 2.98 × 10⁻⁴ log error |
 
 These comparisons measure agreement between implementations. They do not establish biological accuracy, CUDA accuracy or a GPU speedup. The hardware tests remain to be run on an NVIDIA workstation.
+
+## Compare a local NVIDIA workstation with CPU
+
+After the [Exemplar CPU benchmark](validation/v07/README.md), use its working directory and the same CUDA-enabled Python installation for both runs. Keep the original inputs, project, CSV, mask and comparison JSON. Run the device tests with `MOSAIC_REQUIRE_CUDA=1` first. The separate hardware benchmark uses two registration workers, a single GPU measurement worker and the original CPU mask.
+
+```sh
+python "$APP/validation/v07/cuda_compare.py"
+```
+
+It fails if CUDA is unavailable. It saves the hardware description, fresh-process wall times, position differences and marker agreement in `cuda_comparison.json` and `cuda_markers.csv`. It excludes Cellpose inference and extra QC scans. A faster time is meaningful only when the resulting alignment and quantitative differences are acceptable. Check individual markers, tiles, and any low-confidence matches.
+
+Use `--device cpu` to read a saved GPU project on a CPU workstation with app.py, segment.py, workflow.py, story.py, review.py, registration_qc.py or the stitched.py export command.

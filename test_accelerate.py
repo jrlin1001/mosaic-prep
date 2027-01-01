@@ -112,6 +112,37 @@ class _Parity:
             _, score = acc.match_patch(patch, np.zeros_like(tile), h // 12, self.device)
             self.assertEqual(score, 0)
 
+    def test_qc_full_search(self):
+        import cv2
+        import registration_qc as qc
+
+        # The competing placements in the repeated image are separated by
+        # 16 pixels. A small noise component makes the true maximum unique.
+        radius = 38
+        noise = self.rng.normal(size=(192, 224))
+        pattern = np.tile(self.rng.normal(size=(16, 16)), (12, 14)) + 0.04 * noise
+        for image, valid in ((noise, True), (pattern, False)):
+            a = qc._structure(500 * image)
+            b = qc._structure(500 * np.roll(image, (5, -7), axis=(0, 1)))
+            core = b[radius:-radius, radius:-radius]
+            expected = cv2.matchTemplate(a, core, cv2.TM_CCOEFF_NORMED)
+            scores = acc.ncc_scores(a, core, self.device)
+            np.testing.assert_allclose(scores, expected, rtol=0, atol=2e-5)
+            baseline = qc._residual(a, b, radius, "cpu")
+            result = (
+                qc._residual(a, b, radius, "cuda")
+                if self.device == "cuda"
+                else qc._score_residual(scores, radius)
+            )
+            self.assertEqual(result[4:], baseline[4:])
+            self.assertEqual(result[4], valid)
+            if valid:
+                np.testing.assert_allclose(result[:4], baseline[:4], rtol=0, atol=2e-4)
+                np.testing.assert_allclose(result[2:4], [7, -5], atol=0.02)
+            else:
+                self.assertEqual(result[2:4], (None, None))
+                self.assertEqual(result[5], "ambiguous match")
+
     def test_exemplar002_stitched_append(self):
         """Optional independent comparison using validation/v05's Extended project."""
         path = os.environ.get("MOSAIC_EXTENDED_PROJECT")

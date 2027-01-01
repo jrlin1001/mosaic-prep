@@ -259,7 +259,7 @@ def ashlar_pair(fixed, moving, sigma=1, device="cuda"):
     ) if score > 0 else np.inf
 
 
-def _ncc_peak(a, b):
+def _ncc_scores(a, b):
     """Zero-mean NCC over valid placements via FFT and summed-area tables."""
     import torch
     import torch.nn.functional as F
@@ -268,7 +268,7 @@ def _ncc_peak(a, b):
     h, w = b.shape
     ny, nx = a.shape[0] - h + 1, a.shape[1] - w + 1
     if min(ny, nx) < 1:
-        return np.zeros(2), 0.0
+        raise ValueError("A registration template must fit inside its reference.")
     # Only valid placements are used, so padding to the next fast length of
     # the larger array suffices. The circular part is discarded.
     size = tuple(next_fast_len(i) for i in a.shape)
@@ -283,7 +283,21 @@ def _ncc_peak(a, b):
     numerator = torch.fft.irfft2(
         torch.fft.rfft2(a, s=size) * torch.fft.rfft2(b, s=size).conj(), s=size
     )[:ny, :nx]
-    scores = torch.where(energy > 0, numerator / energy.sqrt(), 0.0).clamp_(-1.0, 1.0)
+    return torch.where(energy > 0, numerator / energy.sqrt(), 0.0).clamp_(-1.0, 1.0)
+
+
+def ncc_scores(reference, template, device="cuda"):
+    """Return all valid normalized template scores for the QC ambiguity check."""
+    scores = _ncc_scores(_tensor(reference, device), _tensor(template, device))
+    return scores.cpu().numpy()
+
+
+def _ncc_peak(a, b):
+    """Find the subpixel template peak while retaining the score map on device."""
+    if any(i < j for i, j in zip(a.shape, b.shape)):
+        return np.zeros(2), 0.0
+    scores = _ncc_scores(a, b)
+    ny, nx = scores.shape
     y, x = np.unravel_index(int(scores.argmax().item()), (ny, nx))
     p = np.array([y, x], dtype=float)
     if y == 0 or x == 0 or y == ny - 1 or x == nx - 1:

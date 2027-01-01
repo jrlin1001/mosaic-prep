@@ -26,9 +26,9 @@ A scan writes a separate `Registration-*.csv` in the project folder. The CSV ide
 
 ### Computation
 
-Both images are filtered with the difference of two Gaussian blurs (σ = 1 and 5 pixels). The CPU search compares a central moving template against the reference within ±20% of the smaller sample dimension, capped at ±64 pixels. A parabola fit around the best integer peak estimates fractional offsets. CUDA uses an FFT translation estimate from PyTorch, followed by a local CPU correlation search within ±4 pixels of that estimate. Different search windows can yield different results on ambiguous structures.
+Both images are filtered with the difference of two Gaussian blurs (σ = 1 and 5 pixels). CPU and CUDA compare a central moving template against the reference within ±20% of the smaller sample dimension, capped at ±64 pixels. OpenCV computes the CPU correlation map. On CUDA, PyTorch uses FFT correlation and summed-area tables for normalization. Both paths evaluate every integer displacement in the search window, then fit a parabola around the best peak to estimate fractional offsets.
 
-A measurement is withheld for insufficient coverage (a side below 48 pixels), too little texture, an optimum at the search boundary, a weak peak (below 0.35 or worse than the current match), or a competing peak in the search window. Blank values in the CSV indicate unavailable measurements. The median residual includes reliable windows only. Very large shifts may require a new initial registration.
+A measurement is withheld for insufficient coverage (a side below 48 pixels), too little texture, an optimum at the search boundary, a weak peak (below 0.35 or worse than the current match), or an ambiguous match. To detect ambiguity, both paths exclude an 11 × 11 pixel square centered on the winning peak and reject the shift if any remaining score is within 0.025 of the maximum. Blank values in the CSV indicate unavailable measurements. The median residual includes reliable windows only. Very large shifts may require a new initial registration.
 
 The loss calculation thresholds positive filtered contrast separately in each channel at 1.5 standard deviations. It counts reference-positive pixels lacking a moving-positive pixel within about 3 pixels in the central overlap. It uses the accepted correction rounded to the nearest pixel when available, otherwise the current alignment. Fewer than 32 reference-positive pixels leave the value blank.
 
@@ -48,7 +48,7 @@ python registration_qc.py project 0 36 --destination corrected --auto
 python registration_qc.py project 0 36 --destination field-correction --field 2 --offset 1.5 -2
 ```
 
-Pass `--device cpu` or `--device cuda` to override the project setting. Run the file-backed tests with `python -m unittest test_registration_qc`. The test of local refinement supplies a simulated GPU peak and runs without an NVIDIA card.
+Pass `--device cpu` or `--device cuda` to override the project setting. Run `python -m unittest test_registration_qc test_accelerate` for file-backed tests and comparisons of full PyTorch score maps against OpenCV, including repeated patterns. These comparisons run on CPU and repeat on CUDA when available. See [GPU setup and checks](GPU.md).
 
 ## Browser validation
 

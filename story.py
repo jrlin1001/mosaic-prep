@@ -171,6 +171,7 @@ if __name__ == "__main__":
     )
     parser.add_argument("folder")
     parser.add_argument("html")
+    parser.add_argument("--device", choices=["cpu", "cuda"])
     parser.add_argument("--title", default="Mosaic Prep")
     parser.add_argument("--scale", type=int, default=4)
     parser.add_argument(
@@ -184,7 +185,7 @@ if __name__ == "__main__":
         help="Append all other channels after the named ones.",
     )
     args = parser.parse_args()
-    v = VirtualImage(args.folder)
+    v = VirtualImage(args.folder, device=args.device)
     indices = [v.names.index(name) for name in (args.channels or v.names)]
     if args.remaining:
         indices.extend([i for i in range(len(v.names)) if i not in indices])

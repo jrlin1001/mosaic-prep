@@ -247,8 +247,13 @@ if __name__ == "__main__":
     e = sub.add_parser("export")
     e.add_argument("folder")
     e.add_argument("path")
+    e.add_argument("--device", choices=["cpu", "cuda"])
     args = vars(a.parse_args())
     if args.pop("cmd") == "import":
         print(import_stitched(**args).folder)
     else:
-        print(export_ome(VirtualImage(args["folder"]), args["path"]))
+        print(
+            export_ome(
+                VirtualImage(args["folder"], device=args["device"]), args["path"]
+            )
+        )

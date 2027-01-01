@@ -119,29 +119,23 @@ def _loss(fixed, moving):
 
 
 def _residual(a, b, radius, device):
-    """Subpixel normalized cross-correlation, with optional GPU coarse registration."""
+    """Compare every valid displacement across the same radius on both devices."""
     r = radius
     core = b[r:-r, r:-r]
     if core.std() < 0.01 or a[r:-r, r:-r].std() < 0.01:
         return None
     if device == "cuda":
-        # Use the GPU estimate to reduce the full-resolution NCC search to ±4 px.
-        from accelerate import translation
+        from accelerate import ncc_scores
 
-        dyx, _ = translation(a, b, device=device)
-        iy, ix = np.rint(dyx).astype(int)
-        if abs(iy) >= r or abs(ix) >= r:
-            return None
-        y0, x0 = max(0, r + iy - 4), max(0, r + ix - 4)
-        y1, x1 = min(2 * r, r + iy + 4), min(2 * r, r + ix + 4)
-        scores = cv2.matchTemplate(
-            a[y0 : y1 + len(core), x0 : x1 + core.shape[1]], core, cv2.TM_CCOEFF_NORMED
-        )
-        ncc = float(cv2.matchTemplate(a[r:-r, r:-r], core, cv2.TM_CCOEFF_NORMED)[0, 0])
+        scores = ncc_scores(a, core, device=device)
     else:
-        y0 = x0 = 0
         scores = cv2.matchTemplate(a, core, cv2.TM_CCOEFF_NORMED)
-        ncc = float(scores[r, r])
+    return _score_residual(scores, r)
+
+
+def _score_residual(scores, r):
+    """Fit the peak and screen competing matches using the complete NCC map."""
+    ncc = float(scores[r, r])
     _, peak, _, (x, y) = cv2.minMaxLoc(scores)
     if y == 0 or x == 0 or y == scores.shape[0] - 1 or x == scores.shape[1] - 1:
         return ncc, peak, None, None, False, "search boundary"
@@ -151,8 +145,8 @@ def _residual(a, b, radius, device):
         den = 2 * mid - lo - hi
         return 0.5 * (hi - lo) / den if den > 0 else 0.0
 
-    dx = x + x0 - r + refine(scores[y], x)
-    dy = y + y0 - r + refine(scores[:, x], y)
+    dx = x - r + refine(scores[y], x)
+    dy = y - r + refine(scores[:, x], y)
     if peak < MIN_PEAK or peak + 1e-3 < ncc:
         return ncc, peak, None, None, False, "weak match"
     # Reject repeated peaks when comparing broad template searches.

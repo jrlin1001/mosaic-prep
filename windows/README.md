@@ -10,4 +10,6 @@ The Python runtime, packages, model files and bundled viewer retain their respec
 
 For a runtime check from Command Prompt run "Start Mosaic Prep.exe" --check
 To download all ten Exemplar-002 cycles into a new directory, run runtime\python.exe -I app\get_example.py exemplar-002
+For the smaller six-field Exemplar-001 sample run runtime\python.exe -I app\get_example.py --sample 001 exemplar-001
+See app/QC.md and app/ORION.md for registration and prestitched workflows. The optional GPU setup is for a separate source installation. See app/GPU.md.
 Allow several GB of disk space. Choose the downloaded folder from New assembly.

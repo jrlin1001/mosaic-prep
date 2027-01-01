@@ -218,18 +218,21 @@ class TestRegistrationQC(unittest.TestCase):
         self.assertEqual(result["flagged"], 1)
         self.assertIn("initial position estimated", result["rows"][1]["reason"])
 
-    def test_accelerated_refinement_with_mock_coarse_peak(self):
+    def test_accelerated_path_checks_distant_peaks(self):
         a = qc._structure(self.data[0])
         b = qc._structure(np.roll(self.data[0], (5, -7), axis=(0, 1)))
-        with patch(
-            "accelerate.translation", return_value=(np.array([-5.0, 7.0]), 0.98)
-        ) as coarse:
-            _, peak, dx, dy, reliable, _ = qc._residual(a, b, 38, "cuda")
-        self.assertEqual(coarse.call_args.kwargs["device"], "cuda")
-        self.assertTrue(reliable)
+        r = 38
+        scores = cv2.matchTemplate(a, b[r:-r, r:-r], cv2.TM_CCOEFF_NORMED)
+        scores[r - 5, r + 7 + 16] = 0.99
+        with patch("accelerate.ncc_scores", return_value=scores) as search:
+            _, peak, dx, dy, reliable, reason = qc._residual(a, b, r, "cuda")
+        self.assertEqual(search.call_args.kwargs["device"], "cuda")
+        self.assertEqual(search.call_args.args[1].shape, b[r:-r, r:-r].shape)
+        self.assertFalse(reliable)
         self.assertGreater(peak, 0.999)
-        self.assertAlmostEqual(dx, 7, delta=0.02)
-        self.assertAlmostEqual(dy, -5, delta=0.02)
+        self.assertIsNone(dx)
+        self.assertIsNone(dy)
+        self.assertEqual(reason, "ambiguous match")
 
 
 if __name__ == "__main__":

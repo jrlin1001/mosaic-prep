@@ -125,11 +125,14 @@ if __name__ == "__main__":
         help="Export a native OME-TIFF instead of a display story",
     )
     p.add_argument("--scale", type=int, default=4)
+    p.add_argument("--device", choices=["cpu", "cuda"])
     a = p.parse_args()
     folder = (
         a.folder
         if a.resume
-        else prepare(VirtualImage(a.folder), scale=a.scale, native=a.native)
+        else prepare(
+            VirtualImage(a.folder, device=a.device), scale=a.scale, native=a.native
+        )
     )
     print("Review folder", folder)
     with server(folder) as s:

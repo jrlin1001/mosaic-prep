@@ -27,7 +27,10 @@ handles = [
 if __name__ == "__main__":
     if sys.argv[1:] == ["--check"]:
         import tkinter, torch, stitch, basicpy, app as prep, cellpose, quant, review
+        import orion, registration_qc, accelerate
         from cellpose import models
+        for asset in ("gui.html", "qc.js", "qc.css"):
+            assert (app / asset).is_file()
 
         for model in ["nuclei", "cyto3"]:
             assert Path(models.model_path(model)).parent == root / "models"

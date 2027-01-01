@@ -213,8 +213,25 @@ def segment(
 
 
 if __name__ == "__main__":
-    import sys
-
+    import argparse
     from virtual import VirtualImage
 
-    print(segment(VirtualImage(sys.argv[1]), sys.argv[2]))
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("project")
+    p.add_argument("output")
+    p.add_argument(
+        "--channel",
+        type=int,
+        help="Zero-based channel. Uses the project reference by default.",
+    )
+    p.add_argument("--device", choices=["cpu", "cuda"])
+    a = p.parse_args()
+    v = VirtualImage(a.project, device=a.device)
+    print(
+        segment(
+            v,
+            a.output,
+            channel=v.settings["anchor"] if a.channel is None else a.channel,
+            device=v.settings.get("device", "cpu"),
+        )
+    )
