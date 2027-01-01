@@ -1,0 +1,74 @@
+{
+  "DNA_2": {
+    "fields": 6,
+    "reliable": 6,
+    "flagged": 0,
+    "median_residual_px": 0.03414317630842531,
+    "median_ncc": 0.9956876337528229,
+    "median_unsupported_fraction": 0.0016050487156037139
+  },
+  "DNA_3": {
+    "fields": 6,
+    "reliable": 6,
+    "flagged": 0,
+    "median_residual_px": 0.23043056579635143,
+    "median_ncc": 0.9736084342002869,
+    "median_unsupported_fraction": 0.013186419649490359
+  },
+  "DNA_4": {
+    "fields": 6,
+    "reliable": 6,
+    "flagged": 0,
+    "median_residual_px": 0.2029509346052703,
+    "median_ncc": 0.9737087786197662,
+    "median_unsupported_fraction": 0.01133652736064496
+  },
+  "DNA_5": {
+    "fields": 6,
+    "reliable": 6,
+    "flagged": 0,
+    "median_residual_px": 0.1702947036998884,
+    "median_ncc": 0.9784502685070038,
+    "median_unsupported_fraction": 0.01115104484225694
+  },
+  "DNA_6": {
+    "fields": 6,
+    "reliable": 6,
+    "flagged": 0,
+    "median_residual_px": 0.21262977130316926,
+    "median_ncc": 0.9595865607261658,
+    "median_unsupported_fraction": 0.02071167738012128
+  },
+  "DNA_7": {
+    "fields": 6,
+    "reliable": 6,
+    "flagged": 0,
+    "median_residual_px": 0.09823857383480139,
+    "median_ncc": 0.9526362121105194,
+    "median_unsupported_fraction": 0.02997844500410877
+  },
+  "DNA_8": {
+    "fields": 6,
+    "reliable": 6,
+    "flagged": 0,
+    "median_residual_px": 0.08272934742347185,
+    "median_ncc": 0.9543336033821106,
+    "median_unsupported_fraction": 0.02617121356504805
+  },
+  "DNA_9": {
+    "fields": 6,
+    "reliable": 6,
+    "flagged": 0,
+    "median_residual_px": 0.2078288862120658,
+    "median_ncc": 0.9305656552314758,
+    "median_unsupported_fraction": 0.03721751805108132
+  },
+  "DNA_10": {
+    "fields": 6,
+    "reliable": 6,
+    "flagged": 0,
+    "median_residual_px": 0.12742138793130123,
+    "median_ncc": 0.9275981783866882,
+    "median_unsupported_fraction": 0.03937509889241786
+  }
+}

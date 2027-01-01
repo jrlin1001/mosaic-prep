@@ -1,0 +1,76 @@
+{
+  "max_ashlar_position_error_px": 0.0,
+  "max_same_pixels_abs_error": 0.0,
+  "count": 13685,
+  "intensities": 547400,
+  "mask_unchanged": true,
+  "pearson_median": 0.9999450769162148,
+  "pearson_min": 0.999900650360425,
+  "pearson_max": 0.999994836083813,
+  "least_correlated": "DNA_2",
+  "normalized_mae_median": 0.00333720229474271,
+  "prep_setup": {
+    "elapsed_seconds": 32.575,
+    "peak_rss_MiB": 405.9
+  },
+  "virtual_quant": {
+    "elapsed_seconds": 32.582,
+    "peak_rss_MiB": 585.2
+  },
+  "stock_setup": {
+    "elapsed_seconds": 112.424,
+    "peak_rss_MiB": 423.2
+  },
+  "mcquant": {
+    "elapsed_seconds": 39.54,
+    "peak_rss_MiB": 238.1
+  },
+  "same": {
+    "elapsed_seconds": 15.037,
+    "peak_rss_MiB": 871.6
+  },
+  "stock": {
+    "seconds": 108.32781132599985,
+    "registration": 21.338398723999944,
+    "render": 86.8791961779998,
+    "bytes": 629421862
+  },
+  "virtual_project_bytes": 37738,
+  "shape_yx": [
+    3137,
+    2508
+  ],
+  "prep_seconds": 65.157,
+  "upstream_seconds": 151.964,
+  "segmentation": {
+    "engine": "Cellpose",
+    "version": "3.1.1.3",
+    "model": "nuclei",
+    "count": 13685,
+    "mask_sha256": "c75924fa0777a2cf2a44bc9169422aaa1848633d290b216210bbd309dde31ac0",
+    "weights_sha256": "89ca45e4a45048d5010d29621466b1274b91b3dcb9714dce9f9e90a9a8671303",
+    "diameter_px": 17,
+    "channels": [
+      "DNA_1"
+    ],
+    "device": "cpu",
+    "source": "Fresh run on registered DNA_1",
+    "new_seconds_outside_benchmark": 352.839
+  },
+  "upstream_over_prep": 2.3323,
+  "mcquant_over_reducer_same_tiff": 2.6295,
+  "positions_yx_per_cycle": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6
+  ],
+  "warnings": [],
+  "input": "MCMICRO Exemplar-001"
+}

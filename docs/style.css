@@ -157,3 +157,16 @@ dialog button{position:absolute;right:10px;top:9px;background:#141424;border:1px
 #estimate{background:var(--lavender);color:#1e1b32;border-color:transparent}
 #residual{margin-left:auto;font-size:13px;color:#97f4d8;font-variant-numeric:tabular-nums}
 @media(max-width:530px){#residual{margin:0;width:100%}.shiftTop{gap:10px}.shiftBody{padding:14px}}
+.timings{padding:clamp(14px,3vw,26px);border:1px solid var(--line);border-radius:15px;margin:22px 0;background:#fafafe;font-variant-numeric:tabular-nums}
+.timingLegend,.timingLegend span,.timingRow>div{display:flex;align-items:center}
+.timingLegend{gap:8px 20px;flex-wrap:wrap;color:#414157;font-size:13px}
+.timingLegend span:before{content:"";display:inline-block;flex:none;width:11px;height:11px;border-radius:3px;background:#6754c5;margin-right:7px}
+.timingLegend span+span:before,.timingRow b{background:#249a89}
+.timings h3{font-size:15px;margin:22px 0 8px}
+.timingRow{font-size:14px;display:grid;grid-template-columns:78px minmax(40px,1fr) 66px;gap:10px;align-items:center;padding:4px 0}
+.timingRow>div{background:#eaeaf3;overflow:hidden;border-radius:4px;height:16px}
+.timingRow i,.timingRow b{display:block;flex:none;height:100%}
+.timingRow i{background:#6754c5}
+.timingRow strong{text-align:right}
+.timings small{display:block;font-size:12px;color:var(--quiet);margin-top:16px}
+@media(max-width:510px){.timingRow{font-size:13px;grid-template-columns:65px minmax(24px,1fr) 53px;gap:7px}}

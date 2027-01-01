@@ -232,8 +232,22 @@ sample/markers.csv</code></pre>
           <p>To keep working in Prep, use <strong>Open project</strong> and select <code>project.json</code> or its folder. A virtual project still needs the files it references. Keep the original stitched image and the newly added fields in place.</p>
         </section>
         <section id="validation">
-          <p class="eyebrow">Worked example · CyCIF</p>
-          <h2>What changed in Exemplar-002?</h2>
+          <p class="eyebrow">CPU benchmark · 10 cycles × 4 channels</p>
+          <h2>From fields to a cell table</h2>
+          <p>We used the same nuclear masks, markers and supplied illumination profiles in both workflows. Prep measured the virtual slide. Upstream ASHLAR rendered a full OME-TIFF before MCQuant measured the cells.</p>
+          <div class="timings"><div class="timingLegend"><span>Registration and assembly</span><span>Quantification</span></div>
+<h3>Exemplar-001 · 13,685 nuclei</h3>
+<div class="timingRow"><span>Prep</span><div role="img" aria-label="32.6 seconds assembly, 32.6 seconds quantification"><i style="width:21.436%"></i><b style="width:21.441%"></b></div><strong>65.2 s</strong></div>
+<div class="timingRow"><span>Upstream</span><div role="img" aria-label="112.4 seconds assembly, 39.5 seconds quantification"><i style="width:73.981%"></i><b style="width:26.019%"></b></div><strong>152.0 s</strong></div>
+<h3>Exemplar-002 · 43,175 nuclei</h3>
+<div class="timingRow"><span>Prep</span><div role="img" aria-label="68.8 seconds assembly, 100.8 seconds quantification"><i style="width:11.203%"></i><b style="width:16.424%"></b></div><strong>169.6 s</strong></div>
+<div class="timingRow"><span>Upstream</span><div role="img" aria-label="469.5 seconds assembly, 144.5 seconds quantification"><i style="width:76.471%"></i><b style="width:23.529%"></b></div><strong>613.9 s</strong></div>
+<small>Seconds per run. Each pair is scaled to the corresponding upstream time.</small></div>
+          <p>On this shared Linux host, upstream processing took 2.33× and 3.62× as long. Most of the difference came from avoiding the intermediate TIFF. Prep used more peak memory in both runs. This was one CPU run per sample using MCMICRO components. The timings exclude segmentation, downstream analysis, Nextflow and GPU processing.</p>
+          <p>Tile positions matched in both comparisons. Across the 40 markers, median Pearson correlations for nuclear means were 0.99995 and 0.99996. When both quantifiers read exactly the same pixels, all 2,274,400 means agreed exactly.</p>
+          <a class="next" href="https://github.com/jrlin1001/mosaic-prep/tree/main/validation/v07">Methods, per-marker results and QC tables <svg aria-hidden="true"><use href="#right"/></svg></a>
+          <details><summary>Which fields should I inspect?</summary><p>In Exemplar-002, open <strong>Registration QC</strong> and compare DNA_1 to DNA_10. The scan flagged tiles 15, 23 and 28 for possible signal loss. Tile 28 was also flagged in every earlier comparison against DNA_1. Inspect these regions for coverage, contrast changes and tissue loss before deciding whether to reuse measurements.</p></details>
+          <h3>Earlier stitched-reference experiment</h3>
           <p>We rendered cycles 1–8 as an OME-TIFF, removed the original raw series from the test and added cycles 9 and 10. We reused a Cellpose nuclear mask and compared the results to a previous run using raw tiles for all ten cycles.</p>
           <table>
             <caption>Stitched-reference test · Mosaic Prep 0.5.0 on Linux</caption>

@@ -11,9 +11,9 @@ __pycache__/
 Run-*/
 Cells-*/
 Review-*/
-exemplar-002/
+/exemplar-002/
 build/
 dist/
-exemplar-001/
+/exemplar-001/
 Revision-*/
 .venv-cuda/
