@@ -28,6 +28,10 @@ jobs:
         env:
           APPEND_DEMO_REPORT: append-demo.json
         run: python -m unittest -v test_append_demo
+      - name: Verify the regression report format and metrics
+        run: |
+          version=$(python -c 'import batch; print(batch.VERSION)')
+          jq -e --arg version "$version" --arg platform Linux -f validation/append_demo/verify.jq append-demo.json
       - uses: actions/upload-artifact@v4
         with:
           name: AppendDemo-Linux

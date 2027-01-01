@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['windows/**', '.github/workflows/windows.yml','validation/v05/windows_exemplar.py']
+    paths: ['windows/**', '.github/workflows/windows.yml','validation/v05/windows_exemplar.py', 'validation/append_demo/**', 'test_append_demo.py']
 permissions:
   contents: read
 jobs:
@@ -33,6 +33,22 @@ jobs:
         run: |
           Set-Location 'D:\test\Mosaic Prep\app'
           ..\runtime\python.exe -I -X utf8 -c "import sys,os,unittest; sys.path.insert(0,os.getcwd()); unittest.main(module=None,argv=['tests','-v','test_registration_qc','test_orion','test_accelerate','test_local_registration','test_tissue_loss','test_adaptive','test_batch','test_v04'])"
+      - name: Test the published append demo with the extracted Windows runtime
+        env:
+          OPENBLAS_NUM_THREADS: '1'
+          OMP_NUM_THREADS: '1'
+          MKL_NUM_THREADS: '1'
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $file = 'Mosaic_Prep_Append_Demo.zip'
+          $checksum = ((Get-Content -Raw "validation/append_demo/$file.sha256") -split '\s+')[0]
+          curl.exe -fsSL --retry 3 -o "D:\$file" "https://github.com/jrlin1001/mosaic-prep/releases/download/v0.9.0/$file"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          if ((Get-FileHash "D:\$file" -Algorithm SHA256).Hash -ne $checksum) { throw 'Append demo digest mismatch' }
+          Expand-Archive -LiteralPath "D:\$file" -DestinationPath D:\DemoInput
+          Set-Location 'D:\test\Mosaic Prep'
+          .\runtime\python.exe -I -B -X utf8 -u app\validation\append_demo\run.py D:\DemoInput\AppendDemo D:\DemoResult --report D:\mp\append-demo.json
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - name: Exercise adaptive append of Exemplar-002 cycles 9 and 10 including a Cellpose crop
         run: |
           Set-Location 'D:\test\Mosaic Prep'
@@ -46,3 +62,4 @@ jobs:
             D:/mp/*.zip
             D:/mp/*.sha256
             D:/mp/exemplar.json
+            D:/mp/append-demo.json
