@@ -35,3 +35,9 @@ python "$V/demo.py"
 ```
 
 The validation run used the archived v0.4 renderer for fixture.py. The same raw rendering path is retained here. To reproduce that exact setup, temporarily point PYTHONPATH to the extracted v0.4 application folder just for fixture.py. compare.py writes validation.json and two CSVs. It checks source paths and compares exact pixel and mean values if Combined.ome.tif exists. The optional Playwright check requires the Python playwright package and installed Chromium. Run `python "$V/check_browser.py"` after demo.py. To test native output, create a native review from Extended in the app, then run the browser check again. The browser check opens the latest review of the active analysis.
+
+## Separate Windows standalone check
+
+[Windows build and test](https://github.com/jrlin1001/mosaic-prep/actions/runs/53080802396) · [Results](windows-results.json) · [Reproduction steps](../../BUILD.md)
+
+The extracted Start Mosaic Prep.exe passed the two-cycle control on Windows Server 2025 x64. After removal of the cycle 9 acquisition, all 30 cycle 10 fields registered to its exported TIFF. The four existing planes were unchanged. All 70,256 means (8,782 connected regions × 8 channels) matched an independent reduction on the combined TIFF. Cellpose predicted 461 nuclei on a separate 512 × 512 crop. The application also prepared a Mosaic Data 1.8.1 review with an editable CSV copy. This test exercised the packaged application through its local HTTP interface. Interactive browser testing used Chromium on Linux.

@@ -1,0 +1,47 @@
+name: Publish verified Windows preview
+on:
+  push:
+    branches: [main]
+    paths: ['release/v0.5.0.json']
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: write
+concurrency: windows-preview-v0.5.0
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Check build provenance and verify the tested ZIP
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          meta=release/v0.5.0.json
+          build=$(jq -er '.run_id | numbers' "$meta")
+          sha=$(jq -er .commit "$meta")
+          [[ "$sha" =~ ^[[:xdigit:]]{40}$ ]]
+          git merge-base --is-ancestor "$sha" HEAD
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$build" |
+            jq -e --arg sha "$sha" '.head_sha==$sha and .head_branch=="main" and .path==".github/workflows/windows.yml" and .conclusion=="success" and (.event=="push" or .event=="workflow_dispatch")'
+          gh run download "$build" -n Mosaic-Prep-Windows-x64 -D binaries
+          cd binaries
+          f=Mosaic-Prep-0.5.0-Windows-x64.zip
+          [[ "$(sha256sum "$f")" == "$(tr -d '\r' < "$f.sha256")" ]]
+          jq -e '.executable=="Start Mosaic Prep.exe" and .direct_matches==30 and .checked_input_hashes==7 and .unchanged_channels==4 and .means_checked==8*.control_regions and .control_regions>200 and .cellpose_preview.objects>0 and .review_api_version=="1.8.1"' exemplar.json
+          echo "build_sha=$sha" >> "$GITHUB_ENV"
+      - name: Publish the tested archive, SHA-256 checksum and Exemplar-002 report
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release create v0.5.0 --prerelease --target "$build_sha" \
+            --title 'Mosaic Prep 0.5.0 · Windows x64 research preview' \
+            --notes-file release/notes.md binaries/Mosaic-Prep-0.5.0-Windows-x64.zip \
+            binaries/Mosaic-Prep-0.5.0-Windows-x64.zip.sha256 binaries/exemplar.json

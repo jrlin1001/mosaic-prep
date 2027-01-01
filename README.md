@@ -1,17 +1,27 @@
 # Mosaic Prep 0.5.0
 
+[Interactive tutorial](https://jrlin1001.github.io/mosaic-prep/) · [Windows releases](https://github.com/jrlin1001/mosaic-prep/releases) · [Build and test logs](https://github.com/jrlin1001/mosaic-prep/actions/workflows/windows.yml) · [Mosaic suite](https://jrlin1001.github.io/mosaic/)
+
 Extend a stitched OME-TIFF with newly acquired cycles and open a review in Mosaic Data. The original acquisition tiles are unnecessary for this workflow. [Exemplar-002 validation and instructions](validation/v05/README.md).
 
 This local research preview combines Cellpose segmentation (v0.3), a new MCQuant-compatible measurement engine (v0.4) and cycle appending. It uses the v0.2 virtual assembly for both image analysis and Mosaic Viewer story generation. Routine analysis does not write a stitched slide or require Docker, Nextflow or a remote image server.
 
-## Start on Windows
+[![Exemplar-002 after appending two cycles](docs/assets/prep.png)](https://jrlin1001.github.io/mosaic-prep/#append)
+
+## Windows x64 standalone
+
+Get the **Windows x64 ZIP** from [Releases](https://github.com/jrlin1001/mosaic-prep/releases). Check its SHA-256 against the accompanying checksum. Extract the entire folder to a short writable path and double-click **Start Mosaic Prep.exe**. Keep the console open. The unsigned CPU preview includes Python, Java, both Cellpose models and the Mosaic Data review interface. The GitHub-generated source archives require the installation steps below.
+
+Try the built-in synthetic slide or follow the [interactive Exemplar-002 example](https://jrlin1001.github.io/mosaic-prep/#append). For a quick offline check, launch `".\Start Mosaic Prep.exe" --check` from Command Prompt. To build from source, see the [Windows build guide](BUILD.md).
+
+## Install from source on Windows
 
 1. Install 64-bit Python 3.12 with the Python launcher and Tcl/Tk. Extract the entire ZIP into a short, writable local folder.
 2. Double-click **Start Mosaic Prep.cmd**. The first start downloads PyTorch CPU, ASHLAR, a Java runtime, BaSiCPy and other dependencies into a local virtual environment. Allow several GB of free disk space for setup. An internet connection is required for setup and optional example download. The first use of each Cellpose model also needs internet access to download its weights.
 3. Leave the terminal open. The interface opens in your browser on this computer. If necessary, copy the printed local address into Chrome or Edge. Press Ctrl+C in the terminal after the job finishes to exit.
 4. Click **Try synthetic demo** and then **Build virtual assembly**. This small example includes a known shift between cycles. For your own data, choose **New assembly**, paste the sample folder or browse to a file, and select **Inspect**.
 
-**Linux** with Python 3.12 and venv installed can use `sh start.sh`. The application and CPU pipeline were exercised on Linux with Python 3.12 and Chromium. The Windows launcher and CUDA option have not been run on their target hardware. This is a source distribution. It does not include a standalone executable. The default install uses CPU PyTorch. CUDA requires a compatible PyTorch build and driver. If a native file picker is unavailable, paste an absolute path. On a failed install check the terminal, confirm Python 3.12, network access to PyPI and download.pytorch.org and an available Java runtime. The launcher retries setup on the next start.
+**Linux** with Python 3.12 and venv installed can use `sh start.sh`. The application and CPU pipeline were exercised on Linux with Python 3.12 and Chromium. The standalone tests use a Windows CPU runner. CUDA and other hardware configurations remain untested. The default install uses CPU PyTorch. CUDA requires a compatible PyTorch build and driver. If a native file picker is unavailable, paste an absolute path. On a failed install check the terminal, confirm Python 3.12, network access to PyPI and download.pytorch.org and an available Java runtime. The launcher retries setup on the next start.
 
 ## Start with a previously stitched slide
 

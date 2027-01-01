@@ -1,0 +1,39 @@
+{
+  "dataset": "MCMICRO Exemplar-002",
+  "cycles": [
+    9,
+    10
+  ],
+  "checked_input_hashes": 7,
+  "cellpose_preview": {
+    "rect_xywh": [
+      4388,
+      1300,
+      512,
+      512
+    ],
+    "objects": 461
+  },
+  "shape_yx": [
+    6227,
+    6192
+  ],
+  "channels": [
+    "DNA_9",
+    "CD4",
+    "KERATIN",
+    "CD14",
+    "DNA_10",
+    "IBA1",
+    "CD1B",
+    "CD8A"
+  ],
+  "direct_matches": 30,
+  "minimum_correlation": 0.7278696298599243,
+  "control_regions": 8782,
+  "means_checked": 70256,
+  "unchanged_channels": 4,
+  "review_api_version": "1.8.1",
+  "platform": "Windows-2025Server-10.0.26100-SP0",
+  "executable": "Start Mosaic Prep.exe"
+}
