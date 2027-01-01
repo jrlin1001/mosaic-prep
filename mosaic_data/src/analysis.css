@@ -1,0 +1,64 @@
+/* Use the existing data bar and plot rather than a second workspace. */
+#tabs>button{flex:none}
+:is(#umapTab,#compareTab){height:100%;border-radius:0;border-width:0 0 2px;padding:0 5px;font-size:13px}
+#tabs #joinData{flex:none;gap:5px;height:28px;font-size:12px;border:1px solid #47415c;color:#d4c7ff;background:#28263a;padding:0 8px}
+#joinData svg{width:15px}
+#tabs #joinData.attached{color:var(--green);background:#223333;border-color:#385450}
+#work.tall #plotPanel.embedding #plotTools{grid-template-columns:repeat(2,minmax(0,1fr))}
+#work.tall #plotPanel.embedding #plotTools small{grid-column:2}
+#umapInfo{font-size:11px;color:#c6cfdf;line-height:1.4}
+#work.tall #umapInfo{grid-column:1}
+#plotPanel.embedding #plotTools label{grid-template-columns:auto minmax(0,1fr)}
+#plotPanel.embedding #plotTools select{min-width:0}
+#plotPanel.embedding .plotFrame{background:#10131b}
+@container tabs (max-width:1310px){
+  #tabs button:is(#gridTab,#plotTab,#gateTab,:is(#umapTab,#compareTab)){padding-inline:3px;gap:4px}
+  #tabs #plotKey{margin-left:0}
+  #tabs #only{padding-inline:4px}
+  #tabs .query input{width:62px}
+  #tabs #export span{display:none}
+  #tabs #jetKey i{width:45px}
+  #tabs #joinData{padding:0 6px}
+}
+@container tabs (max-width:1170px){
+  #tabs .query input{width:54px}
+  #tabs #cellScope span{display:none}
+  #tabs #cellScope{width:27px;padding:0}
+}
+@container tabs (max-width:1100px){
+  #tabs #gateCount{display:none}
+}
+@container tabs (max-width:1060px){
+  #tabs #jetKey,#drawer.editing #jetKey[hidden]{display:none!important}
+}
+@container tabs (max-width:970px){
+  #tabs #joinData span{display:none}
+  #tabs #joinData svg{display:block}
+  #tabs #jetKey,#tabs #gateKeyTitle{display:none}
+}
+@container tabs (max-width:840px){
+  #tabs #plotKey{display:none}
+  #tabs :is(#umapTab,#compareTab){font-size:12px}
+  #tabs button:is(#gridTab,#plotTab,#gateTab,:is(#umapTab,#compareTab))>svg{display:none}
+  #tabs #count,#tabs #gateCount{display:none}
+}
+@container tabs (max-width:620px){
+  #tabs :is(#umapTab,#compareTab){font-size:11px;padding:0 3px}
+  #tabs button:is(#joinData,#export,#collapse){padding:0 3px}
+  #tabs #only{font-size:10px}
+}
+@container tabs (max-width:540px){
+  #tabs #only{max-width:58px;white-space:normal;line-height:1.1;padding-inline:2px}
+}
+@container tabs (max-width:450px){
+  #tabs .push{display:none}
+  #tabs #gateCountMode{display:none}
+}
+#tabs{overflow-x:auto;scrollbar-width:thin}
+#work #tabs button:is(#cellScope,#joinData)>svg{display:block}
+#selection .meta,#cellInspector .hoverNote{overflow-wrap:anywhere}
+@container scatter (max-width:360px){
+  .embedding #plotAxes{font-size:11px}
+  .embedding #swapPlot span{display:none}
+  .embedding #swapPlot{padding-inline:5px}
+}

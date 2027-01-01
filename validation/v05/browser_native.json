@@ -1,0 +1,83 @@
+{
+  "version": "1.8.1",
+  "ready": true,
+  "ids": [
+    1,
+    43175
+  ],
+  "colorBy": "CD8A",
+  "applied": 1,
+  "dataset": {
+    "width": 6192,
+    "height": 6225,
+    "rows": 43175,
+    "maskSize": [
+      6192,
+      6225
+    ],
+    "bounds": [
+      0,
+      0,
+      6192,
+      6225
+    ],
+    "scale": [
+      1,
+      1
+    ],
+    "idColumn": "CellID",
+    "columns": [
+      "CellID",
+      "DNA_1",
+      "AF488",
+      "AF555",
+      "AF647",
+      "DNA_2",
+      "A488_background",
+      "A555_background",
+      "A647_background",
+      "DNA_3",
+      "FDX1",
+      "CD357",
+      "CD1D",
+      "DNA_4",
+      "CD163",
+      "CD3D",
+      "CD31",
+      "DNA_5",
+      "LDH",
+      "CD66B",
+      "VDAC1",
+      "DNA_6",
+      "ELANE",
+      "CD57",
+      "CD45",
+      "DNA_7",
+      "CD11B",
+      "SMA",
+      "CD16",
+      "DNA_8",
+      "ECAD",
+      "FOXP3",
+      "NCAM",
+      "DNA_9",
+      "CD4",
+      "KERATIN",
+      "CD14",
+      "DNA_10",
+      "IBA1",
+      "CD1B",
+      "CD8A",
+      "X_centroid",
+      "Y_centroid",
+      "Area",
+      "MajorAxisLength",
+      "MinorAxisLength",
+      "Eccentricity",
+      "Solidity",
+      "Extent",
+      "Orientation"
+    ],
+    "unmatchedChannels": []
+  }
+}

@@ -1,0 +1,31 @@
+#joinDialog{width:550px;overflow-wrap:anywhere}
+#joinDialog .line{gap:8px;flex-wrap:wrap;justify-content:flex-start}
+#joinDialog .heading{justify-content:space-between}
+#joinClose{padding:0 9px;margin:0}
+#joinSource{color:#ced4e2}
+#joinHint{padding:10px 12px;background:#28263a;border-left:3px solid var(--violet);border-radius:4px;line-height:1.5}
+#joinHint p{margin:4px 0 0;color:#ced4e2}
+#joinHint b{white-space:nowrap;color:#e2daff}
+#joinMissing{display:block;margin-top:7px;color:var(--yellow)}
+#joinPicker select{width:100%}
+#joinExample{background:#213530;color:#8aebce;border:1px solid #35584e}
+#joinMap,#joinActions{margin-top:16px}
+#joinName{display:block;margin-bottom:10px}
+#joinInfo:not(:empty){margin-top:12px;padding:9px 11px;background:#222830;border:1px solid #37414b;border-radius:6px;color:#b7f5e4;font-size:12px}
+#joinFields{margin-top:13px}
+#joinFields button{height:25px;padding:0 8px;font-size:12px}
+#joinColumns{margin-top:7px;max-height:27vh;overflow:auto;border:1px solid #363c4a;background:#14171f;border-radius:6px;scrollbar-width:thin;scrollbar-color:#454a59 #151820}
+#joinColumns label{grid-template-columns:16px minmax(0,1fr) auto;gap:9px;cursor:pointer;padding:6px 10px;margin:0}
+#joinColumns label+label{border-top:1px solid var(--line)}
+#joinColumns label:hover{background:#202532}
+#joinColumns label:has(:disabled){color:var(--dim);cursor:default}
+#joinColumns input{margin:0;accent-color:var(--violet);width:15px;height:15px}
+#joinConflicts{display:block;margin-top:6px}
+#joinError:empty{display:none}
+#joinError{color:#ffb5a9}
+@media(max-width:500px),(max-height:680px){
+  #joinDialog{padding:15px}
+  #joinActions small{flex-basis:100%}
+  #joinColumns{max-height:21vh}
+  #joinDialog #joinMap label{grid-template-columns:95px minmax(0,1fr)}
+}

@@ -1,0 +1,25 @@
+#annotationDialog{width:540px;overflow-wrap:anywhere}
+#annotationDialog .line{gap:8px;flex-wrap:wrap}
+#annotationDialog .heading{justify-content:space-between}
+#annotationCancel{margin:0;padding:0 9px}
+#annotationNote{font-size:13px;color:#c9cfe1}
+#annotationReplace{font-size:12px;color:var(--yellow)}
+#annotationTools{margin:12px 0 8px}
+#annotationFilter{flex:1;min-width:150px;font-size:12px}
+#annotationList{max-height:39vh;overflow:auto;border:1px solid #363c4a;border-radius:7px;background:#151820;scrollbar-width:thin}
+#annotationList .annotationRow{display:grid;grid-template-columns:minmax(60px,1fr) 56px minmax(100px,1.5fr);align-items:center;gap:12px;margin:0;padding:5px 11px;font-size:12px}
+#annotationList .annotationHead{position:sticky;top:0;padding-block:8px;background:#252933;color:var(--dim)}
+#annotationRows .annotationRow{border-top:1px solid var(--line)}
+#annotationRows .annotationRow:hover{background:#202532}
+#annotationList .annotationRow span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#annotationList .annotationRow span:nth-child(2){text-align:right;font-variant-numeric:tabular-nums;color:var(--dim)}
+#annotationRows input{padding:6px 8px}
+#annotationInfo{line-height:1.45}
+#annotationActions{margin-top:14px}
+#annotationClear{color:#ffafbc}
+@media(max-width:500px),(max-height:680px){
+  #annotationDialog{padding:14px}
+  #annotationList .annotationRow{gap:6px;padding-inline:7px}
+  #annotationActions .push{display:none}
+  #annotationActions button{padding-inline:6px;font-size:12px}
+}

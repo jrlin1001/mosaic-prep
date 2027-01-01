@@ -1,0 +1,343 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mosaic Prep</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0c0e15;color:#f3f4fc;font:14px/1.45 "Segoe UI",Arial,sans-serif;--edge:#303240;--light:#a2a7bc;--mint:#6de5c9;--accent:#b9a3ff;color-scheme:dark}
+header,.row,.bar,footer,.brand{display:flex;align-items:center;gap:10px}.grow{flex:1;min-width:0}
+header{height:68px;padding:0 22px;border-bottom:1px solid var(--edge);background:#191a23}
+.brand{font-size:21px;font-weight:650;letter-spacing:-.6px;white-space:nowrap}b{font-weight:600}.brand span{color:var(--accent)}
+small,.muted,label,summary{color:var(--light);font-size:12px}.tag{font-size:11px;letter-spacing:.03em;background:#282a39;color:#bebed6;padding:3px 7px;border-radius:5px}
+button,input,select,textarea,.link{font:inherit;font-size:13px;color:inherit;padding:9px 13px;border-radius:7px;background:#222430;border:1px solid #3a3d4b}
+input,textarea,select{width:100%;background:#11131d;color:#f3f4fc;padding:9px 10px}input[type=checkbox]{width:auto;accent-color:var(--accent)}
+button,.link,summary{cursor:pointer;text-decoration:none;font-weight:520}button:hover,.link:hover{border-color:var(--accent);filter:brightness(1.12)}button:disabled{opacity:.45;pointer-events:none}
+.primary{background:var(--accent);color:#181526;border-color:transparent;font-weight:650}.ghost{background:transparent;border-color:transparent;color:#c6c9de}
+h1,h2,h3,p{margin:0}h1{font-size:30px;letter-spacing:-1px;font-weight:600}h2{font-size:18px;font-weight:620;letter-spacing:-.3px}h3{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--light);font-weight:600}
+main{height:calc(100dvh - 68px);display:grid;grid-template-columns:minmax(0,1fr) 293px}
+aside{display:flex;flex-direction:column;background:#191a23;border-left:1px solid var(--edge);min-height:0}
+section,.bar,footer{padding:17px 20px;border-bottom:1px solid var(--edge)}
+.bar,footer{font-size:12px;background:#14151e;padding:10px 18px;flex-wrap:wrap}.bar button{font-size:12px;padding:6px 11px}
+footer{color:var(--light);border-top:1px solid var(--edge);border-bottom:none;min-height:42px}
+#desk{display:flex;flex-direction:column;min-height:0}
+#stage{flex:1;min-height:0;position:relative;background:#08090e;overflow:hidden;display:grid;place-items:center}
+#frame{position:absolute;cursor:zoom-in}#frame>*{position:absolute;width:100%;height:100%;top:0;left:0}
+#wait{z-index:3;position:absolute;bottom:15px;background:#262839e8;padding:8px 18px;border-radius:20px;color:var(--mint);font-size:12px}
+#list{overflow:auto;flex:1;min-height:110px;padding:0 13px 14px}
+.item{display:flex;width:100%;align-items:center;gap:10px;padding:8px 10px;background:transparent;margin:2px 0;border:1px solid transparent;color:#b4b7ca;text-align:left}
+.item.active{background:#262837;color:#fff;border-color:#353948}
+.item i{width:12px;height:12px;flex:none;border:1px solid #565970;border-radius:50%}
+.clip{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#list h3{margin:15px 10px 6px}.activeBtn{background:#37304f;color:#d3c7ff;border-color:#685496}
+#quality{background:#2c241c;color:#ffd495;padding:10px 18px;font-size:12px;border-top:1px solid #594532}
+#landing{grid-column:1/-1;place-self:center;width:min(690px,92vw);padding:42px;border-radius:18px;border:1px solid #35374b;background:radial-gradient(ellipse at top right,#332a53,transparent 65%),#191b26}
+#landing p{max-width:420px;color:#bcc0d6;margin:12px 0 26px;font-size:15px}
+dialog{background:#1b1d29;border:1px solid #404355;color:inherit;width:min(530px,94vw);padding:24px;border-radius:14px;box-shadow:0 16px 96px #0008}
+dialog::backdrop{background:#04050bbf;backdrop-filter:blur(4px)}
+dialog label{display:block;margin:14px 0 5px}dialog .row label{margin:0}
+dialog .row{flex-wrap:wrap}dialog p{margin:12px 0;color:#b7bccf;font-size:13px}dialog .end{margin-top:20px;justify-content:flex-end}
+dialog .grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+details{margin-top:15px}summary{color:#d0c2ff}
+#err{position:fixed;bottom:25px;left:50%;transform:translateX(-50%);background:#592d41;color:#ffdee7;padding:14px;border-radius:8px;z-index:10;max-width:90%;overflow-wrap:anywhere}
+#msg{color:#ffbaca;margin-top:10px;font-size:13px;overflow-wrap:anywhere}
+#pathLabel,#savedPath,#location{overflow-wrap:anywhere;font-size:12px}
+#busyLine{height:3px;background:linear-gradient(90deg,#303144,#ab8dff,#60ddc3,#303144);background-size:200% 100%;animation:move 1.8s linear infinite;margin-top:16px}
+@keyframes move{to{background-position:-200% 0}}[hidden]{display:none!important}
+@media(max-width:1180px){.wide{display:none}header button{padding:7px 8px}}@media(max-width:850px){.wide{display:none}main{grid-template-columns:minmax(0,1fr) 220px}header{gap:5px;padding:0 9px}button{padding:8px}.bar{gap:4px}}
+@media(max-width:865px){header{height:auto;flex-wrap:wrap;padding:8px}.brand{font-size:17px}main{display:block;height:auto}#desk{height:66vh}#landing{margin:30px auto;padding:24px}#list{max-height:45vh}.row{flex-wrap:wrap}}
+</style>
+<header>
+<div class="brand"><svg width="33" height="34" viewBox="0 0 32 32" fill="none" stroke-width="2.5" stroke-linejoin="round"><path d="M2 21l14 8 14-8" stroke="#61e6c3"/><path d="M2 15l14 8 14-8" stroke="#ff6998"/><path d="M2 9l14 8 14-8-14-7z" stroke="#b9a3ff" fill="#3c3356"/></svg><div>Mosaic <span>Prep</span></div></div><span class="tag wide">v0.5.0</span>
+<div class="grow"></div><small class="wide" style="margin-right:15px"><span style="color:var(--mint)">●</span> &nbsp; Local session</small>
+<button class="ghost" id="open">Open project</button><button id="stitched">Open stitched TIFF</button><button id="new">+ New assembly</button><button id="append" disabled>Append cycles</button><button id="analyze" disabled>Cell analysis</button><button class="primary" id="export" disabled>Export</button></header>
+<main>
+<div id="landing" hidden>
+<svg width="150" height="126" viewBox="0 0 150 126" style="float:right" class="wide"><g transform="translate(72 15) scale(1 .56) rotate(45)" stroke-width="2"><rect width="88" height="88" rx="6" transform="translate(30 30)" fill="#193b41" stroke="#6de5c9"/><rect width="88" height="88" rx="6" transform="translate(15 15)" fill="#512b4c" stroke="#ff6998"/><g fill="#504477" stroke="#c3b1ff"><rect width="42" height="42" rx="4"/><rect x="46" width="42" height="42" rx="4"/><rect y="46" width="42" height="42" rx="4"/><rect x="46" y="46" width="42" height="42" rx="4"/></g></g></svg>
+<h3 style="color:var(--mint);margin-bottom:12px">Virtual assembly</h3><h1>From image to single cells</h1><p>Align cycles, segment cells and measure every marker directly from tiles or a stitched OME-TIFF. Add later cycles or share a portable Mosaic story.</p>
+<div class="row"><button id="choose" class="primary">Choose images</button><button id="demo">Try synthetic demo</button></div>
+<div style="margin-top:32px;border-top:1px solid #383949;padding-top:16px"><small>Local processing &nbsp; · &nbsp; ASHLAR registration &nbsp; · &nbsp; BaSiCPy correction &nbsp; · &nbsp; Cellpose</small></div></div>
+<div id="desk" hidden>
+<div class="bar"><button id="fit">Fit slide</button><button id="grid">Tile map</button><button id="raw">Raw</button><button id="mask" hidden>Mask</button><div class="grow"></div><label class="row">Brightness <input type="range" min="0.4" max="3" step=".05" value="1" id="gain" style="width:92px;padding:0;accent-color:#b9a3ff"></label></div>
+<div id="stage"><div id="frame" hidden><img id="photo" alt="Virtual fluorescence composite"><svg id="map"></svg></div><div id="wait" hidden>Rendering tiles…</div></div>
+<div id="quality" hidden></div>
+<footer><span id="coords"></span><span class="grow"></span><span id="hint"></span></footer></div>
+<aside id="side" hidden>
+<section><div class="row"><h3 class="grow">Assembly</h3><button id="info" class="ghost" style="padding:0">Details</button></div><h2 class="clip" id="name" style="margin:6px 0"></h2><small id="dim"></small><div id="method" style="color:#78e3c8;font-size:12px;margin-top:7px"></div></section>
+<section id="cellcard" hidden style="padding:12px 20px;background:#202535"><div class="row"><b id="objectCount" class="grow"></b><button id="results" style="padding:4px 9px">Results</button></div><small id="dataStatus"></small><button style="width:100%;margin-top:10px;color:#71ecd1;border-color:#367267" id="data">Open in Mosaic Data ↗</button></section>
+<section style="padding-bottom:12px"><div class="row"><h2 class="grow">Channels</h2><small id="count"></small><button class="ghost" style="padding:3px" id="reset">Reset</button></div><input id="search" type="search" placeholder="Filter markers" style="margin-top:12px" aria-label="Filter channels"></section>
+<div id="list"></div><section style="border-top:1px solid var(--edge);padding:12px 20px"><small>Up to four channels · Contrast adapts to the current view.</small></section>
+</aside></main>
+<dialog id="modal"><div class="row"><h2 id="heading" class="grow"></h2><button class="ghost" id="close">Close</button></div>
+<div id="pick">
+<p id="pickHint"></p><input id="path" placeholder="Paste a local path" aria-label="Image or project path">
+<div class="row" style="margin-top:9px"><button id="folder">Browse folder</button><button id="file">Browse file</button><span class="grow"></span><button id="inspect" class="primary">Inspect</button></div></div>
+<div id="setup">
+<p id="pathLabel"></p><div id="stat" class="tag"></div>
+<label for="mode">Illumination correction</label><select id="mode"><option value="supplied">Supplied flat and dark fields</option><option value="fit">Fit flat fields with BaSiCPy</option><option value="none">Off</option></select>
+<div class="grid" id="fitopts"><div><label for="samples">Sample tiles per channel</label><input id="samples" type="number" value="16"></div><div><label for="device">Fit device</label><select id="device"><option value="cpu">CPU</option><option value="cuda">CUDA GPU</option></select></div></div>
+<div class="grid"><div><label for="anchor">ASHLAR reference channel</label><select id="anchor"></select></div><div><label for="shift">Maximum shift (µm)</label><input id="shift" type="number" value="30"></div><div><label for="pixel">Pixel size (µm)</label><input id="pixel" type="number" step="any"></div><div><label for="overlap">Tile overlap (%)</label><input id="overlap" type="number" value="25"></div></div>
+<p id="stageNote"></p>
+<details><summary>Channel names, workers and output</summary><label for="names">One unique marker per line, in acquisition order</label><textarea rows="5" id="names"></textarea><label for="workers">Registration workers</label><input type="number" id="workers" value="4"><label for="output">Create project inside</label><input id="output"></details>
+<div class="row end"><button id="change">Change input</button><button id="run" class="primary">Build virtual assembly</button></div></div>
+<div id="extend">
+<p id="appendStats"></p>
+<label for="newNames">New markers in acquisition order · one per line</label>
+<textarea id="newNames" rows="6"></textarea>
+<p id="appendPolicy"></p><div id="extra"><label>Matching channel in each new cycle</label><select id="moving"></select><div class="row"><div class="grow"><label>New tile correction</label><select id="correction"><option value="auto">Use profiles if present</option><option value="fit">Fit BaSiCPy</option><option value="supplied">Require profiles</option><option value="none">None</option></select></div><div id="gridOption"><label>Grid overlap (%)</label><input id="pitch" type="number" value="10" min="1" max="45"></div></div></div>
+<label class="row"><input id="reuse" type="checkbox" checked>Reuse the latest mask and any existing measurements</label>
+<p>The new project uses the same reference and canvas. The original project is preserved. Inspect the new channels for tissue loss and misalignment.</p>
+<div class="row end"><button id="addCycles" class="primary">Create extended project</button></div>
+</div>
+<div id="trial"><p id="trialCount"></p><img id="trialImage" alt="Cellpose preview outlines" style="width:100%;border-radius:6px"><p>Preview uses contrast estimated within this crop. The full run estimates contrast across the slide. Your saved results are unchanged.</p><div class="row end"><button class="primary" id="returnCells">Back to settings</button></div></div><div id="cells">
+<label for="operation">Operation</label>
+<select id="operation"><option value="both">Segment and quantify all markers</option><option value="segment">Segment only</option><option value="quant">Quantify the current mask</option></select>
+<div id="segopts">
+<div class="grid">
+<div><label for="model">Cellpose model</label><select id="model"><option value="nuclei">Nuclei</option><option value="cyto3">Cyto3 · whole cells</option></select></div>
+<div><label for="marker">Input marker</label><select id="marker"></select></div>
+<div><label for="diameter">Object diameter (px)</label><input type="number" id="diameter" value="17" min="5" max="100"></div>
+<div><label for="cpdevice">Inference device</label><select id="cpdevice"><option value="cpu">CPU</option><option value="cuda">CUDA GPU</option></select></div>
+</div>
+<div id="cyto"><label for="secondary">Nuclear counterstain</label><select id="secondary"></select></div>
+<details><summary>Segmentation settings</summary><div class="grid">
+<div><label for="flow">Flow threshold</label><input type="number" id="flow" value="0.4" step="0.1"></div>
+<div><label for="prob">Cell probability threshold</label><input type="number" id="prob" value="0" step="0.1"></div>
+<div><label for="minSize">Minimum area (px²)</label><input type="number" id="minSize" value="15"></div>
+</div></details>
+<p>Test crop uses up to 512 × 512 pixels around your last click or the slide center. First use downloads the model. Full-slide CPU runs can take several minutes.</p></div>
+<div id="quantopts">
+<div class="grid">
+<div><label for="qworkers">Quantification workers</label><input type="number" id="qworkers" value="2" min="1" max="4"></div>
+<div><label for="precision">Mean intensity</label><select id="precision"><option value="">Full precision</option><option value="0">Round to integer</option><option value="2">Two decimals</option></select></div>
+</div>
+<label class="row"><input id="morph" type="checkbox" checked>Include full MCQuant morphology</label>
+<p>Mean intensities use corrected native pixels. Centroids and area are always included.</p>
+</div>
+<div class="row end"><button id="preview">Test crop</button><button id="startCells" class="primary">Run analysis</button></div>
+</div>
+<div id="cellResults"><p id="cellSummary"></p><h3>Local output folder</h3><p id="outFolder" style="overflow-wrap:anywhere"></p><p id="outputList"></p><p>Select Mask to show labels. Click tissue to inspect outlines in a native crop.</p><div class="row end"><a href="cells.csv" download class="link" id="dlCSV">Save CSV</a><a href="labels.tif" download class="link">Save mask</a><button class="primary" id="showMask">Review mask</button></div></div>
+<div id="base">
+<p>Start from a single stitched OME-TIFF. Choose the shared registration marker, usually DNA.</p>
+<label>Original image</label><div class="row"><input id="imagePath" placeholder="Slide.ome.tif"><button data-path="imagePath">Browse</button><button id="readBase">Inspect</button></div>
+<div id="baseOptions" hidden><p id="baseSize"></p>
+<div class="row"><div class="grow"><label>Reference marker</label><select id="fixed"></select></div><div class="grow"><label>Pixel size (µm)</label><input type="number" id="mpp" step="any"></div></div>
+<details><summary>Channel names · one per line</summary><textarea rows="4" id="baseNames"></textarea></details>
+<label>Existing labels · optional</label><div class="row"><select style="width:110px" id="kind"><option value="nuclei">Nuclei</option><option value="cells">Cells</option></select><input id="labelPath" placeholder="labels.tif"><button data-path="labelPath">Browse</button></div>
+<label>Original measurements · optional, requires labels</label><div class="row"><input id="csvPath" placeholder="cells.csv"><button data-path="csvPath">Browse</button></div>
+<label>Project directory</label><div class="row"><input id="baseOut" placeholder="Default · Mosaic Prep"><button data-path="baseOut">Browse</button></div>
+<p>The TIFF stays in place. A new project stores any imported mask and measurements.</p><div class="row end"><button class="primary" id="useBase">Create project</button></div></div></div>
+<div id="reviewReady"><p id="reviewPath"></p><p>Keep Prep running while you work. Save gates to the review CSV to retain your edits.</p><div class="row end"><a class="link primary" id="goData" target="_blank" rel="noreferrer">Launch Mosaic Data ↗</a></div></div>
+<div id="omeReady"><p>Native image saved. This TIFF can be used as a new reference for future cycles.</p><p id="omePath"></p></div>
+<div id="publish"><div id="resumeBox"><button id="resume">Resume last review</button><p id="previous"></p></div><p id="explainer"></p><label for="title">Story title</label><input id="title"><label for="set">Channels</label><select id="set"><option value="view">Visible channels</option><option value="all">All channels, visible first</option></select><label for="scale">Story resolution</label><select id="scale"></select><p id="estimate"></p><p>Exports the entire slide with project correction and automatic display limits. Raw preview, zoom and brightness are temporary.</p><div class="row end"><button id="native">All channels · OME-TIFF</button><button id="write" class="primary">Create offline HTML</button></div></div>
+<div id="progress"><div id="busyLine"></div><p id="activity"></p></div>
+<div id="saved"><p id="result"></p><p id="savedPath"></p><div class="row end"><a class="link primary" href="download" download>Download another copy</a></div></div>
+<div id="details"><p id="facts"></p><h3>Project location</h3><p id="location"></p><p>Keep source files in place. Use Open project to resume from project.json.</p></div>
+<div id="msg" role="alert"></div></dialog><button id="err" hidden></button>
+<script>
+const $=id=>document.getElementById(id),txt=(id,t)=>$(id).textContent=t,show=(id,value=true)=>$(id).hidden=!value
+let extending=false,outlines=false;let state,v,source,selected=[],point=null,raw=false,grid=false,opening=false,seq=0,rect,activePage,defaultCh
+function fail(e){if($('modal').open&&activePage!=='progress'){txt('msg',e.message);return}
+$('modal').close();txt('err',e.message+'   ×');show('err')}
+$('err').onclick=()=>show('err',false)
+window.onunhandledrejection=e=>fail(e.reason)
+async function api(task,d={}){
+ let r=await fetch(task,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)})
+ if(!r.ok)throw Error('Connection lost. Reopen the local app.')
+ let a=await r.json();if(a.failure)throw Error(a.failure);return a
+}
+function modal(page,title){
+ activePage=page;show('err',false);txt('msg','')
+ for(let k of ['base','reviewReady','omeReady','pick','setup','extend','cells','trial','cellResults','publish','progress','saved','details'])show(k,k===page)
+ show('close',page!=='progress');txt('heading',title);if(!$('modal').open)$('modal').showModal()
+}
+$('close').onclick=()=>$('modal').close()
+$('modal').oncancel=e=>{if(activePage==='progress')e.preventDefault()}
+function pick(open=false,extend=false){
+ extending=extend;
+ opening=open;modal('pick',open?'Open project':'Choose images')
+ txt('pickHint',open?'Choose a project folder or its project.json file.':'Choose an MCMICRO sample folder, a multi-field OME-TIFF or a folder of r01_c01 grid tiles.')
+ if(extending){txt('heading','Append cycles');txt('pickHint','Choose new cycles or the original sample folder with new cycles added at the end. Use the same calibration, layout and correction profiles.')}
+ if(extending&&v.stitched)txt('pickHint','Choose only the new cycles. Use the same pixel size, orientation and field of view as the reference.')
+ txt('inspect',open?'Open':'Inspect');$('path').value=''
+}
+$('choose').onclick=$('new').onclick=$('change').onclick=()=>pick()
+$('open').onclick=()=>pick(true)
+for(let k of ['folder','file'])$(k).onclick=async()=>{let a=await api('browse',{file:k==='file'});if(a.path)$('path').value=a.path}
+$('inspect').onclick=()=>{let path=$('path').value.trim().replace(/^"|"$/g,'');if(!path)throw Error('Enter a path.');return opening?job('open',{path}):inspect(false,path)}
+$('path').onkeydown=e=>{if(e.key==='Enter')$('inspect').click()}
+$('demo').onclick=()=>{extending=false;inspect(true)}
+async function inspect(demo,path){
+ modal('progress','Reading image metadata');txt('activity',demo?'Generating two synthetic cycles…':'Checking planes and sample metadata…')
+ try{source=await api(demo?'demo':'inspect',{path,extending})}catch(e){pick();return fail(e)}
+ if(extending){
+ modal('extend','Append cycles')
+ txt('appendStats',source.fields.length+' additional cycles · '+source.names.length+' new channels')
+ $('newNames').value=source.names.join('\n')
+ txt('appendPolicy','Reference channel '+(v.anchor+1)+' · Correction mode '+v.correction)
+ show('extra',v.stitched)
+ if(v.stitched){
+ txt('appendPolicy','Match incoming fields to '+v.names[v.anchor]+' in the original TIFF. Keep one common channel index across cycles.')
+ $('moving').replaceChildren(...source.names.slice(0,Math.min(...source.counts)).map((n,i)=>new Option((i+1)+' · '+n,i)))
+ show('gridOption',source.grid)}
+ $('reuse').checked=!!v.cells;$('reuse').disabled=!v.cells
+ return}
+ document.querySelector("details").open=false;let s=source;modal('setup','Assembly settings');txt('pathLabel',s.path)
+ txt('stat',s.fields.length+' cycles  ·  '+s.fields.reduce((a,b)=>a+b)+' fields  ·  '+s.names.length+' channels  ·  '+s.dtype)
+ $('names').value=s.names.join('\n');$('pixel').value=s.pixel?Number(s.pixel.toPrecision(6)):'';$('overlap').disabled=!s.grid
+ $('overlap').value=25;$('shift').value=30;$('device').value='cpu';$('samples').value=16
+ $('mode').options[0].disabled=!s.supplied
+ $('mode').options[1].disabled=Math.min(...s.fields)<4
+ $('mode').value=s.supplied?'supplied':Math.min(...s.fields)>=4?'fit':'none';$('mode').onchange()
+ $('anchor').replaceChildren(...s.names.slice(0,Math.min(...s.counts)).map((n,i)=>new Option((i+1)+' · '+n,i)))
+ $('anchor').disabled=$('shift').disabled=s.fields[0]===1
+ txt('stageNote',s.fields[0]===1?'Single field. Registration is skipped.':(s.grid?'Overlap applies to both axes.':'Using OME stage coordinates. ')+' Use the same reference channel index in every cycle.')
+ $('output').value=state.root
+}
+$('mode').onchange=()=>show('fitopts',$('mode').value==='fit')
+$('run').onclick=()=>{
+ const settings={correction:$('mode').value,device:$('device').value,names:$('names').value.trim().split('\n').map(n=>n.trim())}
+ for(let k of ['pixel','overlap','samples','shift','workers','anchor'])settings[k]=Number($(k).value)
+ if(source.pixel&&settings.pixel===Number(source.pixel.toPrecision(6)))settings.pixel=source.pixel
+ return job('build',{path:source.path,settings,output:$('output').value})
+}
+async function job(task,d){
+ modal('progress','Preparing project');txt('activity','Starting…')
+ if(task)await api(task,d)
+ do{state=await api('status');txt('heading',({segment:'Cellpose segmentation',quant:'Measuring markers',append:'Adding cycles',align:'Registering fields',correct:'Fitting flat fields',story:'Writing Mosaic story',export:'Preparing export',build:'Building assembly'})[state.stage]||state.stage);txt('activity',state.message)
+ if(state.running)await new Promise(r=>setTimeout(r,500))}while(state.running)
+ $('modal').close()
+ if(task&&state.error){if(task==='stitched')modal('base','Open stitched TIFF');if(task==='append')modal('extend','Append cycles');if(task==='analyze'||task==='preview')modal('cells','Cell analysis');if(task==='build')modal('setup','Assembly settings');if(task==='export'||task==='review')publish(task==='review');throw Error(state.error)}
+ if(!v||state.view?.folder!==v.folder||task==='analyze'||task==='open')loadView(state.view)
+ if(task==='review'){v=state.view;modal('reviewReady','Review in Mosaic Data');txt('reviewPath',state.review.path);$('goData').href=state.review.url}
+ if(task==='ome'){modal('omeReady','OME-TIFF exported');txt('omePath',state.ome)}
+ if(task==='analyze')cellResults()
+ if(task==='preview'){modal('trial','Test crop');let t=state.trial;txt('trialCount',t.objects+' objects · '+t.rect[2]+' × '+t.rect[3]+' px · x '+t.rect[0]+'  y '+t.rect[1]);$('trialImage').src='data:image/png;base64,'+t.data}
+ if(state.story&&task==='export'){
+ let a=state.story;modal('saved','Story saved');txt('result',a.channels.length+' channels · '+a.width+' × '+a.height+' px · '+(a.bytes/1e6).toFixed(1)+' MB');txt('savedPath',a.path)}
+}
+function loadView(obj){
+ v=obj;show('landing',!v);show('side',v);show('desk',v);$('export').disabled=!v
+ $('analyze').disabled=!v;$('append').disabled=!v||(!v.stitched&&v.positions.length<2)
+ if(!v)return
+ $('raw').title=v.stitched?'Toggle correction on newly added channels only':'Show uncorrected intensities'
+ show('grid',!v.stitched);show('data',!!v.cells?.table);outlines=false;show('cellcard',!!v.cells);show('mask',!!v.cells)
+ if(v.cells){txt('objectCount',v.cells.count.toLocaleString()+(v.cells.model.endsWith('nuclei')?' nuclei':' cells'));txt('dataStatus',v.cells.table?v.names.length+' markers quantified':'Mask ready')}
+ txt('name',v.title);txt('dim',v.w+' × '+v.h+' px  ·  '+Number(v.pixel.toPrecision(6))+' µm/px  ·  '+Math.max(...v.cycles)+(v.cycles.at(-1)===1?' cycle':' cycles'))
+ txt('method',({none:'Uncorrected',supplied:'Supplied profiles',fit:'BaSiCPy flat fields'})[v.correction]+'  ·  '+(v.edges?'ASHLAR':'Single field'))
+ if(v.stitched){txt('dim',v.w+' × '+v.h+' px · '+Number(v.pixel.toPrecision(6))+' µm/px');txt('method','Stitched reference · '+(v.cycles.at(-1)-1)+' appended cycles')}
+ txt('quality',v.warnings.join(' '));show('quality',!!v.warnings.length)
+ defaultCh=['DNA_1','KERATIN','CD45','SMA'].map(n=>v.names.indexOf(n)).filter(i=>i>=0)
+ if(defaultCh.length<3)defaultCh=v.names.map((n,i)=>i).filter(i=>i===0||!/^DNA/i.test(v.names[i])).slice(0,4)
+ point=null;raw=false;grid=false;$('gain').value=1;$('gain').oninput();$('reset').click()
+}
+$('info').onclick=()=>{modal('details','Assembly details');txt('facts',(v.edges?v.accepted+' of '+v.edges+' reference edges accepted · ':'')+v.positions.length+' reference fields · '+v.seconds+' s. '+v.warnings.join(' '));if(v.stitched){
+ $('facts').style.whiteSpace='pre-line'
+ txt('facts',['Fixed reference · '+v.names[v.anchor],...v.matches,...v.warnings].join('\n'))}
+ txt('location',v.folder)}
+$('reset').onclick=()=>{selected=defaultCh.slice();$('search').value='';redraw()}
+$('search').oninput=channels
+function channels(){
+ let list=$('list'),prev=0,scroll=list.scrollTop;list.replaceChildren();txt('count',selected.length+' / '+v.names.length)
+ v.names.forEach((n,i)=>{
+ if(!n.toLowerCase().includes($('search').value.toLowerCase()))return
+ if(v.cycles[i]!==prev){let h=document.createElement('h3');prev=v.cycles[i];h.textContent=v.stitched?(prev===1?'Stitched reference':'Added cycle '+(prev-1)):'Cycle '+String(prev).padStart(2,'0');list.append(h)}
+ let b=document.createElement('button'),on=selected.indexOf(i);b.className='item'+(on>=0?' active':'')
+ b.innerHTML='<i></i><span class="grow clip"></span><small></small>';b.children[1].textContent=n;b.title=n
+ if(on>=0){b.firstChild.style.background='#'+state.palette[on];b.lastChild.textContent='On'}
+ b.onclick=()=>{if(on>=0&&selected.length===1)return;if(on<0&&selected.length===4){fail(Error('Turn off a channel to add another.'));return}
+ if(on>=0)selected.splice(on,1);else selected.push(i);redraw()};list.append(b)
+ });list.scrollTop=scroll
+}
+function layout(){
+ if(!rect)return
+ let [, ,w,h]=rect,k=Math.min($('stage').clientWidth/w,$('stage').clientHeight/h)
+ $('frame').style.width=k*w+'px';$('frame').style.height=k*h+'px'
+}
+new ResizeObserver(layout).observe($('stage'))
+function drawMap(){
+ $('grid').classList.toggle('activeBtn',grid);$('map').style.display=grid?'block':'none'
+ if(!rect)return
+ let [x,y,w,h]=rect,[th,tw]=v.tile
+ $('map').setAttribute('viewBox',rect.join(' '))
+ $('map').innerHTML=v.positions.map(([a,b],i)=>'<rect x="'+Number(b)+'" y="'+Number(a)+'" width="'+tw+'" height="'+th+'" fill="none" stroke="#86e7ed" stroke-opacity=".7" vector-effect="non-scaling-stroke"/><text x="'+(Number(b)+tw/2)+'" y="'+(Number(a)+th/2)+'" fill="white" stroke="#000" paint-order="stroke" stroke-width="'+w/300+'" font-size="'+w/50+'">'+(i+1)+'</text>').join('')
+}
+async function redraw(){
+ $('mask').classList.toggle('activeBtn',outlines);let token=++seq;show('err',false);channels();show('wait');show('frame',false)
+ $('raw').classList.toggle('activeBtn',raw);$('raw').disabled=!v.can_raw;$('fit').classList.toggle('activeBtn',!point)
+ try{
+ let a=await api('render',{folder:v.folder,channels:selected,point,corrected:!raw,outlines});if(token!==seq)return
+ $('photo').src='data:image/jpeg;base64,'+a.data;await $('photo').decode();if(token!==seq)return
+ rect=a.rect;layout();drawMap();show('frame')
+ txt('coords',point?'Native crop  ·  x '+rect[0]+'  y '+rect[1]:'Overview  ·  1 : '+a.scale)
+ txt('hint',point?'Click to recenter · Fit slide to return':'Click tissue for a native crop')
+ }finally{if(token===seq)show('wait',false)}
+}
+$('grid').onclick=()=>{grid=!grid;drawMap()}
+$('raw').onclick=()=>{raw=!raw;redraw()}
+$('fit').onclick=()=>{point=null;redraw()}
+$('gain').oninput=()=>$('photo').style.filter='brightness('+$('gain').value+')'
+$('frame').onclick=e=>{let b=$('frame').getBoundingClientRect();point=[rect[0]+rect[2]*(e.clientX-b.left)/b.width,rect[1]+rect[3]*(e.clientY-b.top)/b.height];redraw()}
+let reviewing=false
+function publish(data=false){
+ reviewing=data===true
+ show('resumeBox',reviewing&&!!v.review)
+ txt('previous',v.review||'')
+ txt('explainer',reviewing?'Create a review with an editable CSV copy and the native mask. Choose a display story or a full-resolution TIFF for image QC.':'Create a portable display story or save all channels at full resolution in a tiled BigTIFF.')
+ txt('write',reviewing?'Review story':'Create offline HTML')
+ txt('native',reviewing?'Review native TIFF':'All channels · OME-TIFF')
+ $('set').value=reviewing?'all':'view'
+ modal('publish',reviewing?'Mosaic Data':'Export image');$('title').value=v.title
+ let o=$('scale');o.replaceChildren()
+ for(let s=1;s<=128;s*=2){
+ let w=Math.ceil(v.w/s),h=Math.ceil(v.h/s);if(w*h>18000000)continue
+ o.add(new Option((s===1?'Native':s+'× downsample')+' · '+w+' × '+h+' px',s))}
+ if(!o.length)throw Error('Slide exceeds the export limit.')
+ o.value=String(Math.max(+o.options[0].value,Math.max(v.w,v.h)>2400?4:1));estimate()
+}
+function sel(){return $('set').value==='all'?selected.concat(v.names.map((_,i)=>i).filter(i=>!selected.includes(i))):selected}
+function estimate(){txt('estimate',sel().length+' channels · '+v.names[sel()[0]]+' repeats across panels. Display values only.')}
+$('set').onchange=estimate;$('export').onclick=publish
+$('data').onclick=()=>publish(true)
+function reviewJob(task,native=false,resume=false){return job(task,{folder:v.folder,channels:sel(),scale:+$('scale').value,title:$('title').value,native,resume})}
+$('resume').onclick=()=>reviewJob('review',false,true)
+$('native').onclick=()=>reviewJob(reviewing?'review':'ome',true)
+$('write').onclick=()=>reviewJob(reviewing?'review':'export')
+$('append').onclick=()=>pick(false,true)
+$('addCycles').onclick=()=>job('append',{folder:v.folder,path:source.path,names:$('newNames').value.trim().split('\n').map(n=>n.trim()),reuse:$('reuse').checked,options:v.stitched?{moving_anchor:+$('moving').value,correction:$('correction').value,overlap:+$('pitch').value}:{}})
+const pathVal=k=>$(k).value.trim().replace(/^"|"$/g,'')
+$('stitched').onclick=()=>{modal('base','Open stitched TIFF');show('baseOptions',false);for(let k of ['imagePath','labelPath','csvPath'])$(k).value=''}
+$('imagePath').oninput=()=>show('baseOptions',false)
+for(let b of document.querySelectorAll('[data-path]'))b.onclick=async()=>{
+ const k=b.dataset.path,a=await api('browse',{file:k!=='baseOut'})
+ if(a.path){$(k).value=a.path;if(k==='imagePath')$('readBase').click()}}
+$('readBase').onclick=async()=>{
+ show('baseOptions',false);txt('msg','')
+ const b=await api('inspect_base',{path:pathVal('imagePath')})
+ txt('baseSize',b.size[1]+' × '+b.size[0]+' px · '+b.names.length+' channels')
+ $('mpp').value=b.pixel||'';$('mpp').disabled=!!b.pixel
+ $('fixed').replaceChildren(...b.names.map((n,i)=>new Option((i+1)+' · '+n,i)))
+ $('baseNames').value=b.names.join('\n');show('baseOptions')}
+$('useBase').onclick=()=>job('stitched',{path:pathVal('imagePath'),output:pathVal('baseOut'),options:{names:$('baseNames').value.trim().split('\n').map(n=>n.trim()),pixel:+$('mpp').value,anchor:+$('fixed').value,mask:pathVal('labelPath'),table:pathVal('csvPath'),kind:$('kind').value}})
+$('mask').onclick=()=>{outlines=!outlines;redraw()}
+$('showMask').onclick=()=>{$('modal').close();outlines=true;redraw()}
+function cellResults(){
+ let c=v.cells;show('dlCSV',c.table);modal('cellResults','Cell analysis results')
+ txt('cellSummary',c.count.toLocaleString()+(c.model==='nuclei'?' nuclei':' cells')+(c.table?' · '+v.names.length+' markers':''))
+ txt('outFolder',c.path);txt('outputList',c.table?'labels.tif · cells.csv · segmentation.json · measurements.json':'labels.tif · segmentation.json')
+}
+$('results').onclick=cellResults
+$('operation').onchange=()=>{show('preview',$('operation').value!=='quant');show('segopts',$('operation').value!=='quant');show('quantopts',$('operation').value!=='segment')}
+$('model').onchange=()=>{let whole=$('model').value==='cyto3';show('cyto',whole);$('diameter').value=whole?30:17}
+$('analyze').onclick=()=>{
+ modal('cells','Cell analysis')
+ $('operation').value='both';$('operation').options[2].disabled=!v.cells;$('operation').onchange()
+ $('model').value='nuclei';$('model').onchange()
+ $('marker').replaceChildren(...v.names.map((n,i)=>new Option(n,i)));$('marker').value=String(v.anchor)
+ $('secondary').replaceChildren(new Option('None',''),...v.names.map((n,i)=>new Option(n,i)))
+}
+$('preview').onclick=()=>runCells('preview')
+$('returnCells').onclick=()=>modal('cells','Cell analysis')
+$('startCells').onclick=()=>runCells('analyze')
+const runCells=task=>job(task,{point,folder:v.folder,mode:$('operation').value,
+segmentation:{model:$('model').value,channel:+$('marker').value,device:$('cpdevice').value,diameter:+$('diameter').value,
+secondary:$('model').value==='cyto3'&&$('secondary').value!==''?+$('secondary').value:null,
+flow:+$('flow').value,prob:+$('prob').value,min_size:+$('minSize').value},
+measurement:{workers:+$('qworkers').value,detail:$('morph').checked,rounding:$('precision').value===''?null:+$('precision').value}})
+window.onerror=m=>fail(Error(m));job()
+</script></html>

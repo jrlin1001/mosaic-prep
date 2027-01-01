@@ -1,0 +1,32 @@
+{
+  "sources": [
+    "base.ome.tif",
+    "exemplar-002-cycle-09-dfp.tif",
+    "exemplar-002-cycle-09-ffp.tif",
+    "exemplar-002-cycle-10-dfp.tif",
+    "exemplar-002-cycle-10-ffp.tif",
+    "exemplar-002-cycle-09.ome.tiff",
+    "exemplar-002-cycle-10.ome.tiff"
+  ],
+  "native_shape": [
+    6225,
+    6192
+  ],
+  "objects": 43175,
+  "old_channels_retained": 32,
+  "identical_original_columns": 42,
+  "same_label_pixels": true,
+  "estimated": 0,
+  "ncc_min": 0.7232760787010193,
+  "delta_px_median": 0.25140212935495293,
+  "delta_px_p95": 0.5067248947443107,
+  "delta_px_max": 0.6328915477859355,
+  "pearson_min": 0.9988893287020705,
+  "pearson_max": 0.9999004812178937,
+  "registration_and_setup_seconds": 11.491,
+  "quant_seconds": 15.458,
+  "export_original_channels_pixel_identical": 32,
+  "independent_means_exact": 1727000,
+  "base_sha256": "050cf34816e2a0201761e6e5a0e6100ec116d481d4fd7b2ea42165ae4024a3f5",
+  "combined_sha256": "93fc142c7f254c4d5dde9d2e2735baa0f85e1f61c4a53f87aba1e8d14aee3795"
+}

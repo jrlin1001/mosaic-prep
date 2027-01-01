@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mosaic Data 1.8.1</title>
+<link rel="icon" href="data:,"><link href="style.css" rel="stylesheet">
+<link href="workbench.css" rel="stylesheet"><link href="manager.css" rel="stylesheet">
+<link href="contrast.css" rel="stylesheet"><link href="hover.css" rel="stylesheet"><link href="plot-nav.css" rel="stylesheet">
+<link href="analysis.css" rel="stylesheet"><link href="join.css" rel="stylesheet"><link href="roi.css" rel="stylesheet">
+<link href="compare.css" rel="stylesheet"><link href="annotations.css" rel="stylesheet">
+<link href="qc.css" rel="stylesheet"><link href="gallery.css" rel="stylesheet">
+<link href="image-qc.css" rel="stylesheet">
+<style>#tryDemo,#demoLow,#demoSynthetic,#demoFull,#demoRois{display:none!important}</style></head><body>
+<header>
+ <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 20l14 8 14-8" stroke="#6bded2"/><path d="M2 14l14 8 14-8" stroke="#eb8fb4"/><path d="M2 9l14 8 14-8-14-8Z" fill="#6f5bb4" stroke="#bca8ff"/></svg>Mosaic <b>Data</b></div>
+ <i class="pipe"></i><div id="file"></div><span class="push"></span>
+ <button id="tryDemo" title="Explore channel groups and CD3 gates on a synthetic field">Synthetic demo</button>
+ <button id="alignment" title="Show resolution and alignment">Starting…</button>
+ <button id="splitView" data-icon="split" title="Toggle the overview (V)" aria-pressed="true" aria-controls="overviewPanel"><span>Split view</span></button>
+ <button id="resetView" aria-label="Reset view" data-icon="reset" title="Reset view and layout. Keep gates and selected cells." disabled><span>Reset view</span></button>
+ <button id="manageGates" title="Review gates, locks and thresholds" aria-label="Gate manager" data-icon="tune" disabled><span>Gate manager</span></button>
+ <button id="imageQcButton" data-icon="contour" title="Image QC" disabled><span>Image QC</span></button>
+ <button id="openFiles" data-icon="layers">Files</button>
+ <button id="api" data-icon="terminal">API</button>
+ <button id="about" data-icon="info" title="Help and session controls"></button>
+ <button id="toggleSidebar" data-icon="sidebar" title="Hide sidebar (B)" aria-expanded="true" aria-controls="sidebar"><span>Sidebar</span></button>
+</header>
+<main>
+ <div id="work">
+  <div id="views">
+  <div id="overviewPanel">
+   <div id="overviewFrame">
+    <canvas id="overview" tabindex="0" aria-label="Full image. Click or drag to move the detail view. Scroll to zoom or use the arrow keys to pan." aria-busy="false"></canvas>
+    <div class="overviewTitle"><h2 data-icon="fit">Overview</h2><span id="overviewGroup"></span></div>
+    <div class="overviewHint"><i data-icon="pointer"></i>Drag to pan<span> · Scroll to zoom</span></div>
+    <span id="overviewStatus" role="status" hidden></span>
+   </div>
+   <div id="heightDivider"></div>
+  </div>
+  <div id="divider"></div>
+  <div class="detail"><div class="stage">
+   <canvas id="field" aria-label="Tissue image. Click a cell, drag to pan or scroll to zoom."></canvas>
+   <div class="zoom float"><button id="minus" title="Zoom out" data-icon="minus"></button><button id="fit" title="Fit sample to view">100%</button><button id="plus" title="Zoom in" data-icon="plus"></button><i class="pipe"></i><button id="home" title="Restore starting view" data-icon="fit"></button></div>
+   <div class="float tools">
+    <button id="toggleInspector" type="button" aria-label="Floating cell inspector" aria-pressed="false" aria-controls="cellInspector">
+     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-8l-5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM7 9h10M7 13h6"/></svg><span>Inspector</span>
+    </button>
+    <button id="raw" data-icon="layers" aria-pressed="false" title="Toggle image without annotations (M)"><span>Image only</span></button>
+    <button id="expand" title="Toggle full image (F)" data-icon="full"></button>
+   </div>
+   <div id="gateViews" class="float" hidden>
+    <button id="gateFocus" data-icon="cross" aria-pressed="false" title="Show the active marker in grayscale (G)"><span id="focusButton">Focus</span></button><i class="pipe"></i>
+    <button data-view="gates" aria-pressed="true">Gates</button>
+    <button data-view="intensity" aria-pressed="false" title="Color labels by the active marker measurement">Intensity</button>
+    <button data-view="density" aria-pressed="false" title="Show spatial density contours for positive cells">Density</button>
+   </div>
+   <div id="gateLegend" hidden></div>
+   <div id="scale"><span></span><i></i></div>
+   <div id="toast" role="status" hidden></div><div id="busy">Opening dataset…</div><div id="bubble" hidden></div><div id="cursor" hidden></div>
+  </div></div>
+  </div>
+  <div id="drawerDivider"></div>
+  <div id="drawer">
+   <div id="tabs">
+    <button id="gridTab" class="active" data-icon="table" aria-pressed="true">Cells <span id="count"></span></button>
+    <button id="plotTab" data-icon="plot" aria-pressed="false">Scatter</button>
+    <button id="umapTab" data-icon="embedding" aria-pressed="false" title="UMAP / t-SNE" disabled>UMAP / t-SNE</button>
+    <button id="gateTab" data-icon="gate" aria-pressed="false">Gates <span id="gateCount" hidden></span></button>
+    <button id="compareTab" aria-pressed="false" aria-controls="comparePanel" title="Compare clusters, gates or regions" disabled>Compare</button>
+    <button id="qcTab" type="button" aria-pressed="false" aria-controls="qcPanel" title="Quality control" disabled>QC</button>
+    <select id="qcFilter" hidden aria-label="QC analysis filter" title="Filter the current analysis by QC status">
+     <option value="all">All QC</option><option value="pass">Pass</option><option value="flagged">Flagged</option><option value="fail">Fail</option><option value="review">Review</option>
+    </select>
+    <button id="galleryButton" type="button" title="Open cell gallery" aria-haspopup="dialog" disabled>Gallery</button>
+    <button id="gateCountMode" type="button" aria-label="Show counts first" aria-pressed="false" aria-controls="gates" title="Show counts first">
+     <span>%</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18l-4-4M21 16H3l4 4"/></svg><span>#</span>
+    </button>
+    <div id="plotKey">
+     <select id="plotInk" aria-label="Scatter point color" title="Color points by nearby cells or the active table color">
+      <option value="density">Density</option><option value="table">Table color</option>
+     </select>
+     <span id="gateKeyTitle">Plot density</span>
+     <span id="jetKey" title="Relative point density in this plot. Blue is sparse and red is dense.">Low<i></i>High</span>
+    </div>
+    <span class="push"></span>
+    <button id="joinData" data-icon="plus" title="Add data by cell ID" disabled><span>Add data</span></button>
+    <button id="cellScope" data-icon="fit" type="button" aria-label="Limit analysis to visible cells" aria-pressed="false" aria-controls="sheet plotPanel gates comparePanel" disabled><span>All cells</span></button>
+    <label class="query"><i data-icon="search"></i><input id="search" type="search" size="9" placeholder="Cell ID" aria-label="Search by cell ID"></label>
+    <button id="only" aria-pressed="false" title="Toggle selected rows only"></button>
+    <button id="export" title="Download selected rows as CSV" data-icon="download"><span>CSV</span></button>
+    <button id="collapse" title="Collapse or expand data" data-icon="down" aria-expanded="true"></button>
+   </div>
+   <div id="sheet"><table><thead><tr id="head"></tr></thead><tbody id="body"></tbody></table><p id="noResults" hidden>No matching cells in this field.</p></div>
+   <div id="qcPanel" hidden></div>
+   <div id="comparePanel" hidden></div>
+   <div id="gates" hidden></div>
+   <div id="plotPanel" hidden>
+    <div id="plotTools"><label>X<select id="xCol"></select></label><label>Y<select id="yCol"></select></label>
+     <label>Scale<select id="plotScale" title="Natural log. ln(1+x) retains zeros and reflects negative values. ln(x) plots positive values only."><option value="ln">ln(x) · x &gt; 0</option><option value="log1p">ln(1+x)</option><option value="raw">Linear</option></select></label>
+     <label id="mapPicker" hidden>Map<select id="mapKind" aria-label="Map coordinates"></select></label>
+     <label id="umapPaint" hidden>Color<select id="umapColor" aria-label="Map and tissue color"></select></label>
+     <div id="umapInfo" hidden></div>
+     <div id="plotOptions"><label title="Show original measurements on log axes in Scatter and Gates"><input id="plotRawTicks" type="checkbox">Raw ticks</label><button id="plotFit" hidden aria-pressed="true"></button></div>
+     <small>Drag to select. Shift adds cells.</small>
+    </div>
+    <div class="plotCanvas">
+     <div id="plotAxes">
+      <strong id="plotXLabel"></strong><strong id="plotYLabel"></strong>
+      <button id="swapPlot" class="axisSwap" aria-label="Swap X and Y axes" title="Swap X and Y axes">
+       <span>X</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18l-4-4M21 16H3l4 4"/></svg><span>Y</span>
+      </button>
+      <div id="plotNav" role="group" aria-label="Scatter navigation">
+       <button id="plotPan" aria-pressed="false" title="Pan by dragging. Right-drag also pans. Click again to select." disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20m-4-16 4-4 4 4m-8 12 4 4 4-4M2 12h20M6 8l-4 4 4 4m12-8 4 4-4 4"/></svg><span>Pan</span>
+       </button>
+       <button id="plotMinus" data-icon="minus" title="Zoom out · Shift for X, Alt for Y" disabled></button>
+       <button id="plotReset" aria-label="Restore plot range" disabled><span id="plotMag">1×</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a8 8 0 1 1 1 6M4 5v6h6"/></svg>
+       </button>
+       <button id="plotPlus" data-icon="plus" title="Zoom in · Shift for X, Alt for Y"></button>
+      </div>
+     </div>
+     <div class="plotFrame"><canvas id="plot" aria-label="Scatter plot of cells. Drag to select, scroll to zoom, right-drag to pan and double-click to reset."></canvas></div>
+    </div>
+   </div>
+  </div>
+ </div>
+ <div id="sidebarDivider"></div>
+ <aside id="sidebar">
+  <section id="storyPanel"><label class="line">Waypoint<select id="waypoint"></select></label><p id="desc"></p></section>
+  <section id="maskPanel">
+    <div class="line heading"><h2 data-icon="layers">Segmentation</h2><button class="switch" id="visible" aria-label="Show segmentation" aria-pressed="true"></button></div>
+    <div class="seg"><button id="cell" aria-pressed="true">Cell</button><button id="nucleus" aria-pressed="false">Nucleus</button></div>
+    <label class="line">Display<select id="mode"><option value="outline">Outline</option><option value="fill">Fill</option><option value="both">Fill + outline</option><option value="center">Centroid</option></select></label>
+    <label class="line" id="filterRow" hidden>Show<select id="gateFilter" aria-label="Gate populations in tissue" title="Filter only the gate overlay. Counts and saved calls stay unchanged."></select></label>
+    <label class="line"><span id="colorLabel">Color by</span><select id="color"><option value="">Single color</option><option value="CellID">Cell ID</option></select></label>
+    <div id="previewKey" hidden></div><div id="gradient" hidden><span id="lo"></span><i></i><span id="hi"></span></div>
+    <div id="categories" hidden></div><label class="line opacity">Opacity <input type="range" id="alpha" min="0" max="100" value="42"><output id="opacity"></output></label>
+  </section>
+  <section id="focusPanel" hidden>
+    <div class="line heading"><h2 data-icon="cross">Grayscale focus</h2><button id="endFocus" title="Return to the channel group (G)">Exit</button></div>
+    <div id="focusMarker"></div>
+    <label class="line opacity">Gain <input type="range" id="focusGain" min="0" max="200" value="100"><output id="focusLevel"></output></label>
+    <p id="focusReference"></p>
+  </section>
+  <section id="mixPanel">
+    <div class="line heading"><h2 data-icon="tune">Channels</h2><span class="push"></span><button id="linkGroup" aria-pressed="true" data-icon="chain" title="Follow visible channels in Cells and Selection. Gates and Scatter always show all eligible measurements.">Link data</button><button id="reset" data-icon="reset" title="Restore channel settings">Reset</button></div>
+    <div class="line" id="channelPicker">
+      <select id="group" aria-label="Channel group"></select>
+      <button id="gateRGB" aria-pressed="false" hidden>Gate RGB</button>
+    </div>
+    <div id="gateRGBHint" hidden></div>
+    <div id="linkHint" hidden></div>
+    <div id="channels"></div>
+    <details id="extra"><summary>Other channels</summary><div id="other"></div></details>
+  </section>
+  <section id="inspect">
+    <div class="line heading"><h2 data-icon="cross">Selection</h2><button id="clear">Clear</button></div>
+    <div id="selection"></div>
+  </section>
+  <div class="spacer"></div>
+  <div id="hint"><i data-icon="pointer"></i>Click a cell to inspect it. Shift-click to add or remove cells. Drag to pan.</div>
+ </aside>
+</main>
+<dialog aria-labelledby="dlgTitle" id="notes"><div class="line heading"><h2 id="dlgTitle"></h2><button id="close" data-icon="close" title="Close"></button></div>
+ <div id="choose" hidden>
+ <p>Open a local image with optional masks and a single-cell table. Choose files from the same acquisition.</p>
+ <label>Story or image<input id="storyFile" type="file" accept=".html,.htm,.zip,.tif,.tiff,.png,.jpg,.jpeg"></label>
+ <label>Cell labels<input id="maskFile" type="file" accept=".tif,.tiff,.png"></label>
+ <label>Nuclear labels<input id="nucleiFile" type="file" accept=".tif,.tiff,.png"></label>
+ <label>Measurements<input id="tableFile" type="file" accept=".csv,.tsv,.txt"></label>
+ <label>ID column<input id="keyField" placeholder="Auto · CellID"></label>
+ <label>Mask bounds<input id="bounds" placeholder="Auto or x, y, width, height"></label>
+ <small>For cropped stories, enter the rectangle in the original mask using zero-based coordinates. Leave blank for the same full field at different resolutions.</small>
+ <p class="error" id="loadError" role="alert"></p>
+ <div class="line"><button id="demoSynthetic">Synthetic gates</button><button id="demoFull">Exemplar-001</button><button id="demoLow" title="Exemplar-001 with full-resolution labels and an editable CD45p example">4× preview</button><button id="demoRois" title="Open four practice regions on Exemplar-001">ROI demo</button><button id="openNow" class="primary">Open files</button></div>
+ </div>
+ <div id="info" hidden>
+ <p id="dimensions"></p><p id="geometry"></p><p id="warnings"></p>
+ <p>Verify the mask over cell boundaries at several locations. Matching dimensions alone cannot establish registration.</p>
+ <label>Mask bounds<input id="reframe" placeholder="Auto or x, y, width, height"></label>
+ <small>Use full-mask pixels, starting at zero. Leave blank to restore automatic alignment. The viewer does not estimate registration.</small>
+ <p class="error" id="alignError"></p><button id="applyBounds" class="primary">Apply alignment</button>
+ </div>
+ <div id="clients" hidden>
+ <p>Connect another client to this session. Anyone with the local URL on this computer can access the session. Keep it private.</p>
+ <button id="copyURL" class="primary">Copy session URL</button>
+ <pre id="examples"></pre><p id="selPreview"></p>
+ <small>Replace URL with the copied address. See the included examples to launch directly from a script.</small>
+ </div>
+ <div id="help" hidden>
+ <p>Open a local Mosaic story, a Mosaic or Minerva ZIP, OME-TIFF, TIFF, PNG or JPEG in Files. Use integer labels and a table keyed by CellID.</p>
+ <p><strong>Add data</strong> matches CSV or TSV columns by cell ID. Choose a slide for multi-slide files. Check the match counts, then add the columns. Try <strong>Exemplar-001 UMAP</strong> with the bundled demo. Use <strong>Data → Export merged CSV</strong> to keep a copy. Remove the attachment to enable direct CSV updates again.</p>
+ <p><strong>UMAP / t-SNE</strong> opens precomputed coordinates in your table or prompts you to add them by cell ID. Use numeric UMAP1 and UMAP2 or tSNE1 and tSNE2 columns. If both pairs are present, switch between them with <strong>Map</strong>. Click or drag over points to select cells. Change <strong>Color</strong> to see the same groups or measurements on the tissue.</p>
+ <p>Click <strong>ROI</strong> and place at least three corners on the tissue. Press Enter to finish, Backspace to undo a corner or Esc to cancel. The outline selects cells by centroid. Click its count to reselect the region or × to remove the outline. Open the arrow beside <strong>ROI</strong> to import or export Mosaic CSV or GeoJSON. The viewer reads embedded areas, points and lines from Mosaic Viewer and Slideport stories. <strong>Analyze checked</strong> uses the union of the checked areas in Gates, UMAP and the table. Click the ROIs scope button to return to all cells. Gate updates still classify every row.</p>
+ <p><strong>Files → ROI demo</strong> opens four regions on Exemplar-001. Export checked shapes to keep geometry or <strong>Membership CSV</strong> for cell IDs. Changes stay in this session until exported.</p>
+ <p>Open <strong>QC</strong> to check cell size, DNA signal, changes between cycles or assigned ROI roles. Select a rule and turn it on. Drag its histogram lines or edit the limits. The QC filter beside the tab limits analysis. Gates and CSV updates still apply to every row.</p>
+ <p><strong>Gallery</strong> shows cell images from your selection, analysis or QC results. Click a tile to find that cell in the tissue.</p>
+ <p><strong>Image QC</strong> in the toolbar measures pixels, with or without a cell table. Choose a whole slide, checked regions or both. A Mosaic story provides display values. Use the original grayscale TIFF for acquisition intensities.</p>
+ <p><strong>Compare</strong> groups cells by cluster, gate, selection or checked ROIs. Click a heatmap value to select those cells and inspect its marker. Pick a reference for the overlaid histograms. Marker rank shows the largest differences in distributions first. <strong>Annotate</strong> lets you label clusters and export a separate CSV.</p>
+ <p>Click a cell to select it. Shift-click to add or remove IDs. Choose a row to navigate by centroid. In Scatter, drag a rectangle to select a group. Switch to Gates to see and adjust cutoff lines. Click the selected count to filter rows.</p>
+ <p>Hover over a cell or a point in Scatter or 2D Gates. Cyan rings mark the same cell across views. The floating card starts off. Click Inspector beside Image only to show or hide it. This tab remembers your choice across reloads. The inspector shows raw measurements, ln(x) and gate calls. A dot means no gate, a question mark means a missing call and a dash indicates an unavailable value.</p>
+ <p>In Scatter, scroll over the plot to zoom or over one axis to zoom just that axis. Shift limits zoom to X and Alt to Y. Right-drag or switch on Pan to move. Double-click the plot to restore its range.</p>
+ <p>Click All cells to limit the table, plots, Auto and gate percentages to cells whose centroids are in the detail image. Click Visible cells to return to all cells. Applying and saving gates always covers the entire table.</p>
+ <p>Click the half-circle by a channel or Focus to adjust black, white and gamma. Auto samples the channel’s 1st and 99th display percentiles. These settings affect the images only.</p>
+ <p>Gates and Scatter let you choose measurements from any channel group. Link data follows visible channels in Cells and Selection. Turn it off for all table columns. Select Group intensity or Group gates to mix values in the active channel colors.</p>
+ <p>Use Sidebar (B) to give the image and plots more room. On wide screens, Gates and Scatter place the plot on the left. The overview opens above the plot by default. Press V to hide or restore it. Drag a divider to resize, or double-click to reset. Arrow keys adjust a focused divider and Enter resets it. Click or drag the overview to move the detail view, or scroll to zoom.</p>
+ <p>In 2D Gates, set the X reference and click Auto to preview Y. Detect compares Y+ rates in X+ and X− cells. Choose Co-expression for a higher rate in X+ cells, Mutual exclusion for a lower rate or Independent peaks to estimate each editable axis separately. Review the tissue before applying.</p>
+ <p>Choose Compare to see cutoff estimates, positive fractions and stability. Preview a method before applying it. Gaussian mixture fits two components. Negative reference uses the X group and percentile or MAD chosen in gate settings. Conditional peak estimates Y among X+ cells and reports the child fraction. OR is the odds ratio (++ × −−) / (+− × −+).</p>
+ <p>Gates and Scatter start on ln(x). Enter natural logs in the cutoff fields. A cutoff of 7.31322 corresponds to an intensity of 1,500. The ln(x) plot shows only positive values, while counts include all finite measurements. Select ln(1+x) for signed log cutoffs and plots that include zeros. Raw ticks changes axis labels only.</p>
+ <p>In 2D Gates, <strong>Gate RGB</strong> automatically previews DNA in blue, X in green and Y in red in both panes. Swap axes to swap colors. Choose a story group or switch Gate RGB off to return to your own mix. The temporary group leaves story settings and linked columns intact.</p>
+ <p>Use Focus (G) for a single grayscale channel in both panes. In 2D, X is the reference and Y is the visible marker. Masks, gate previews, filters, opacity and selections stay synchronized. Use M to hide the overlays, and G again to restore the channel group.</p>
+ <p>Reset view in the header returns all dividers to their starting sizes, restores the opening waypoint and shows the sidebar and overview. It keeps selected cells, gate drafts and applied gates. Channels → Reset affects the current channel mix only.</p>
+ <p>Use X ⇄ Y above Scatter or 2D Gates to swap axes. Clear Lock X first in Gates. Each marker keeps its cutoff, comparison and scale. Use % ⇄ # beside Gates to switch between percentages and counts as the larger number on each card.</p>
+ <p>Scatter and 2D Gates color points by density. Blue means sparse and red means dense within the current plot. In Scatter, choose Table color to follow the sidebar colors. On the tissue image, Density draws contour lines around concentrations of positive cells in 1D or double-positive cells in 2D. Under Segmentation, choose 5, 10, 15 or 20 contour levels. Opacity controls the lines in both views.</p>
+ <p>In Gates, drag a line or enter a cutoff, then apply the rule. In 2D, choose a marker on each axis and use the four quadrants to select cells. New marker columns go at the end of the table. Existing outputs update in place. Select Save ++ only if you want a separate double-positive column. The CycIF mode takes a natural-log cutoff and uses a strict comparison. Missing calls stay blank.</p>
+ <p>In <strong>Gate manager → Record only</strong>, load a CSV or Excel gate table and select the slide and markers. Choose a fixed X reference for 2D or None for 1D. Check X to review it first. Enter records the current cutoff and advances. Skip keeps the previous value. Save the gate table before closing. To create calls later, switch to <strong>Apply gates → Apply selected</strong>.</p>
+ <p>The gate manager reviews all markers and pairs, loads and saves thresholds, and protects imported calls until you enable replacement. Use Save CSV to update a local table with an automatic backup. Only applied rules are written. The bundled examples support Save As.</p>
+ <p>Drag to pan. Scroll to zoom. Press 0 to fit, M for the image alone and F for full view. The scale button in the header shows alignment details.</p>
+ <p>Switching masks changes label geometry. Measurements always come from the active table. The 4× Exemplar-001 preview uses full-resolution labels and whole-cell means. Its editable ln(CD45) ≥ 7.31322 cutoff is an example only.</p>
+ <small>Closing the browser leaves the server running until you stop it here, close the launcher, or call close from the owning script.</small>
+ <p><button id="shutdown">End local session</button></p>
+ </div>
+</dialog>
+<script src="codecs.js"></script><script src="mask-reader.js"></script><script src="data.js"></script>
+<script src="roi-exchange.js"></script><script src="roi-story.js"></script><script src="sources.js"></script>
+<script src="gate-math.js"></script><script src="gates.js"></script><script src="density.js"></script>
+<script src="gate-mixture.js"></script><script src="gate-analysis.js"></script><script src="gate-compare.js"></script><script src="workbench.js"></script>
+<script src="gate-ledger.js"></script><script src="gate-book.js"></script><script src="gate-records.js"></script>
+<script src="embedding.js"></script><script src="join.js"></script><script src="roi-geometry.js"></script><script src="roi.js"></script>
+<script src="manager.js"></script><script src="csv.js"></script><script src="overlay.js"></script><script src="overview.js"></script><script src="contrast.js"></script><script src="hover.js"></script><script src="compare-stats.js"></script><script src="annotations.js"></script><script src="compare.js"></script>
+<script src="qc-math.js"></script><script src="qc.js"></script><script src="gallery.js"></script>
+<script src="image-stats.js"></script><script src="image-survey.js"></script>
+<script src="image-report.js"></script><script src="pdf-writer.js"></script>
+<script src="image-pdf.js"></script><script src="image-qc.js"></script>
+<script src="app.js"></script>
+</body></html>

@@ -1,0 +1,95 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mosaic Prep | Exemplar-002 validation</title>
+<style>
+*{box-sizing:border-box}body{font:15px/1.55 'Segoe UI',Arial,sans-serif;margin:0;background:#f5f6f9;color:#182338;--teal:#00685c;--purple:#5a40ab}
+main{margin:auto;max-width:1080px;padding:32px 26px 62px}header{background:#171a2c;color:white}
+header>div{max-width:1080px;padding:36px 26px 44px;margin:auto}
+.brand{display:flex;align-items:center;gap:9px;font-size:18px;font-weight:600}.brand span{color:#bfaafe}
+header p{color:#c3cbe0}h1{font-size:clamp(28px,4.5vw,46px);letter-spacing:-1.4px;line-height:1.13;margin:30px 0 15px}h2{font-size:24px;letter-spacing:-.5px;line-height:1.3;margin:6px 0 10px}
+p{margin:7px 0 12px;max-width:880px}.flag{font-size:11px;letter-spacing:.15em;font-weight:bold;text-transform:uppercase;color:var(--teal)}.metric{display:grid;gap:12px;grid-template-columns:repeat(4,1fr);margin-top:-56px}
+.metric>div,section{background:white;border:1px solid #dfe2ea;border-radius:14px;padding:20px;box-shadow:0 2px 4px #10274704}
+.metric b{display:block;font-size:28px;letter-spacing:-.6px}.metric small,small{color:#596477}section{margin-top:24px;padding:26px}
+#caution{color:#674215;background:#fff4dd;padding:14px;border-radius:9px;font-size:14px;margin-top:20px}
+table{font-size:14px;width:100%;border-collapse:collapse;margin:13px 0;font-variant-numeric:tabular-nums}
+th{font-size:12px;color:#5d657c;background:#f5f6fa;font-weight:600}td,th{padding:10px;border-bottom:1px solid #e7ebf4;text-align:right;white-space:nowrap}td:first-child,th:first-child{text-align:left}
+.container{overflow:auto}a{color:var(--purple)}.controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:20px 0}
+select,button{font:inherit;font-size:14px;background:white;border:1px solid #bec5d7;color:#243653;border-radius:7px;padding:7px 11px;cursor:pointer}
+label{font-size:13px;display:flex;align-items:center;gap:4px}input{accent-color:var(--purple)}
+.crops{display:grid;grid-template-columns:1fr 1fr;gap:10px;background:#0a0d1b;color:white;padding:12px;border-radius:12px}
+.crops b{display:block;padding:0 4px 9px;font-size:13px;font-weight:500;color:#dbe2fe}
+canvas{width:100%;display:block;background:#000;image-rendering:pixelated}
+#match{font-weight:600;color:var(--teal);margin-top:13px}
+#markers{max-height:468px}#markers th{position:sticky;top:0}.stripe{background:linear-gradient(to right,#e3f3ee var(--width),transparent var(--width))}
+@media(max-width:630px){main{padding:25px 12px}.metric{grid-template-columns:1fr 1fr}section{padding:17px}.crops{grid-template-columns:1fr}.metric b{font-size:23px}}
+</style>
+<header><div><div class="brand"><svg width="29" height="31" viewBox="0 0 32 32" fill="none" stroke-width="2.5" stroke-linejoin="round"><path d="M2 21l14 8 14-8" stroke="#61e6c3"/><path d="M2 15l14 8 14-8" stroke="#ff6998"/><path d="M2 9l14 8 14-8-14-7z" stroke="#b9a3ff" fill="#3c3356"/></svg>Mosaic <span>Prep</span> &nbsp; · &nbsp; 0.4.0</div>
+<h1>Exemplar-002 validation</h1><p>Virtual assembly, Cellpose nuclei and marker extraction across ten CyCIF cycles. A local CPU comparison with the ASHLAR and MCQuant components of MCMICRO.</p></div></header>
+<main><div class="metric"><div><small>Nuclei detected</small><b id="n"></b></div><div><small>Marker measurements</small><b id="m"></b></div><div><small>Channels added</small><b>32 + 8</b></div><div><small>Slide TIFF avoided</small><b id="gb"></b></div></div>
+<section>
+<div class="flag">01 &nbsp; Registration and append</div><h2>What changed after cycle eight?</h2>
+<p id="addition"></p><p id="registration"></p>
+<div id="caution"><b>Inspect the two reference groups.</b> ASHLAR accepted 41 of 49 candidate links, leaving two groups of 15 fields with no measured link between them. The positional model places the groups relative to one another. Check this gap before interpreting distances across the slide.</div></section>
+<section><div class="flag">02 &nbsp; Native-resolution review</div><h2>Do the same nuclei appear in both renders?</h2>
+<p>Each 512 × 512 crop is centered where four analysis windows meet. Both images use DNA_1, identical display limits and the same Cellpose nuclei model. Yellow lines mark object boundaries. Select a field to inspect corresponding pixels.</p>
+<div class="controls"><select id="field" aria-label="Field"><option value="0">Upper left</option><option value="1">Upper right</option><option value="2">Lower left</option><option value="3">Lower right</option></select>
+<select id="test" aria-label="Comparison"><option value="0">Compare renderers</option><option value="1">Check window stitching</option></select>
+<label><input id="mask" type="checkbox" checked>Outlines</label><label><input id="seam" type="checkbox">Window edges</label></div>
+<div class="crops"><div><b>Virtual pixels · independent crop</b><canvas id="left" width="512" height="512"></canvas></div><div><b id="rightText"></b><canvas id="right" width="512" height="512"></canvas></div></div>
+<p id="match"></p><small id="note"></small>
+<div class="container"><table><thead><tr><th>Field</th><th>Objects, left</th><th>Objects, right</th><th>Matched</th><th>Object F1</th><th>Foreground Dice</th></tr></thead><tbody id="roiTable"></tbody></table></div>
+<small>Object pairs require intersection over union above 0.5. F1 counts paired instances. Dice measures foreground overlap regardless of object identity. Edge objects are included. The two tests measure agreement and sensitivity to context. Neither provides ground-truth accuracy.</small></section>
+<section><div class="flag">03 &nbsp; Marker intensity</div><h2>Separate the renderer from the measurement code</h2>
+<p id="identity"></p><p id="corr"></p><div class="controls"><select id="order" aria-label="Sort markers"><option value="pearson">Lowest correlation first</option><option value="normalized_mae">Largest relative difference first</option><option value="original">Acquisition order</option></select></div>
+<div class="container" id="markers"><table><thead><tr><th>Marker</th><th>Pearson r</th><th>Mean, virtual</th><th>Mean, ASHLAR</th><th>MAE</th><th>Relative MAE</th></tr></thead><tbody id="rows"></tbody></table></div>
+<small>Each measurement is the mean intensity within a nucleus. Relative MAE divides mean absolute error by the corresponding mean of the reference measurements. Values are in native intensity units. A high correlation can coexist with systematic bias.</small></section>
+<section><div class="flag">04 &nbsp; Performance</div><h2>Time and storage by operation</h2>
+<div class="container"><table><thead><tr><th>Operation</th><th>Wall time</th><th>Peak process memory</th></tr></thead><tbody id="times"></tbody></table></div>
+<p id="speed"></p><small>Single CPU observations on a shared Linux host. Initial registration, ASHLAR export and Cellpose overlapped with other work. The five quantification and append comparisons ran sequentially in fresh processes. Sampled RSS includes resident memory-mapped pages. Cached reads, application imports and CSV writing affect timings. Do not add the overlapping times or extrapolate an overall speedup.</small></section>
+<section><div class="flag">Scope</div><h2>What this test establishes</h2>
+<p>The same acquisition, supplied illumination profiles and reference channel were used throughout. ASHLAR 1.20.0 generated the materialized reference using the same TIFF reader. Both extractors used the same Cellpose 3.1.1.3 nuclear labels. Cellpose used a 17 px diameter, 64 px context, 25 windows and no GPU.</p>
+<p>The comparison covers individual MCMICRO components. It excludes Nextflow scheduling, TMA dearraying, UnMICST and S3segmenter. Whole-slide labels have no manual ground truth. The mask and CSV describe nuclei, so membrane or cytoplasmic markers can be underestimated.</p>
+<small><a href="https://mcmicro.org/">MCMICRO</a> &nbsp; · &nbsp; <a href="https://github.com/labsyspharm/ashlar">ASHLAR</a> &nbsp; · &nbsp; <a href="https://github.com/labsyspharm/quantification">MCQuant</a> &nbsp; · &nbsp; <a href="https://github.com/MouseLand/cellpose">Cellpose</a></small></section></main>
+<script id="data" type="application/json">__EXPERIMENT__</script>
+<script>
+const {s,crops,markers}=JSON.parse(document.getElementById('data').textContent), $=id=>document.getElementById(id),set=(id,t)=>$(id).textContent=t, num=v=>v.toLocaleString('en-US'), f=(v,n=2)=>Number(v).toFixed(n)
+set('n',num(s.count));set('m',num(s.intensities));set('gb',f(s.stock.bytes/1e9)+' GB')
+set('addition','Adding cycles 9 and 10 preserved all '+num(s.count)+' object IDs, the original mask and the first 32 measurements per nucleus. The eight new measurements per nucleus matched a fresh ten-cycle extraction using the same mask.')
+set('registration','The largest coordinate difference between upstream ASHLAR and Mosaic Prep was '+s.max_ashlar_position_error_px+' px across 300 placements. The registration-only append took '+f(s.registration_s.appended)+' s. The full append with marker extraction took '+f(s.incremental.elapsed_seconds)+' s.')
+let labels=['Upper left','Upper right','Lower left','Lower right']
+function decode(data){const raw=atob(data),a=new Uint8Array(raw.length);for(let i=0;i<a.length;i++)a[i]=raw.charCodeAt(i);return new Uint16Array(a.buffer)}
+function draw(id,c,k,label){
+ const a=decode(c[k]),m=decode(c[label]),[lo,hi]=c.limits,ctx=$(id).getContext('2d'),im=ctx.createImageData(512,512)
+ for(let i=0;i<a.length;i++){
+   let x=i%512,y=i>>9,t=Math.min(255,Math.max(0,(a[i]-lo)/(hi-lo)*255)),rgb=[t*.69,t*.83,t]
+   if($('mask').checked&&m[i]&&((x&&m[i-1]!=m[i])||(x<511&&m[i+1]!=m[i])||(y&&m[i-512]!=m[i])||(y<511&&m[i+512]!=m[i])))rgb=[255,215,64]
+   if($('seam').checked&&(x===256||y===256))rgb=[55,240,220]
+   im.data.set([...rgb,255],4*i)
+ }ctx.putImageData(im,0,0)
+}
+function row(body,values){
+ let tr=document.createElement('tr');for(let value of values){let td=document.createElement('td');td.textContent=value;tr.append(td)}$(body).append(tr);return tr
+}
+function refresh(){
+ let i=+$('field').value,c=crops[i],mode=+$('test').value,metric=mode?'compare_tiling':'compare_renderers',r=c[metric]
+ set('rightText',mode?'Virtual pixels · full-slide mask':'ASHLAR pixels · independent crop')
+ draw('left',c,'virtual','virtual_mask');draw('right',c,mode?'virtual':'original',mode?'full':'original_mask')
+ set('match',labels[i]+' · '+r.pairs_iou_gt_05+' matched objects · F1 '+f(r.object_f1,3)+' · Dice '+f(r.dice,3))
+ set('note','Center (x, y) = ('+c.center_xy.join(', ')+'). '+(mode?'Both sides use the same pixels. The right mask includes neighboring context and cross-window matching.':'Only the renderer changes. Both masks were inferred independently on this crop.'))
+ $('roiTable').replaceChildren()
+ crops.forEach((c,j)=>{let q=c[metric],tr=row('roiTable',[labels[j],q.objects_a,q.objects_b,q.pairs_iou_gt_05,f(q.object_f1,3),f(q.dice,3)]);if(i===j)tr.style.background='#e6f5f1'})
+}
+for(let id of ['field','test','mask','seam'])$(id).onchange=refresh
+refresh()
+set('identity','With the same materialized ASHLAR pixels and labels, the maximum absolute difference between the original MCQuant and the new reducer was '+s.max_same_pixels_abs_error+' across the complete numeric tables.')
+set('corr','Switching from ASHLAR blending to virtual rendering changed measured intensities. The median per-marker correlation was '+f(s.pearson_median,5)+'. The lowest was '+s.least_correlated+' at '+f(s.pearson_min,5)+'.')
+function sort(){
+ let k=$('order').value,a=markers.slice()
+ if(k!=='original')a.sort((p,q)=>(+p[k]-q[k])*(k==='pearson'?1:-1))
+ $('rows').replaceChildren()
+ for(let v of a){let tr=row('rows',[v.marker,f(v.pearson,5),f(v.mean_virtual),f(v.mean_ashlar),f(v.mean_absolute_error),f(v.normalized_mae*100)+'%']);tr.lastChild.className='stripe';tr.lastChild.style.setProperty('--width',Math.min(100,v.normalized_mae*1000)+'%')}
+}
+$('order').onchange=sort;sort()
+for(let [k,t] of [['Virtual registration, ten cycles',s.registration_s.ten],['ASHLAR registration and full TIFF',s.stock.seconds],['Cellpose, virtual DNA channel',s.segmentation.seconds]])row('times',[k,f(t)+' s','Unmeasured'])
+for(let [k,title] of Object.entries({initial:'Prep, initial 32 channels',incremental:'Append two cycles and measure 8 channels',fresh:'Prep, fresh 40 channels from virtual image',original:'MCQuant, 40 channels from reference TIFF',same:'New reducer, 40 channels from reference TIFF'}))row('times',[title,f(s[k].elapsed_seconds)+' s',s[k].peak_rss_MiB+' MiB'])
+set('speed','On the same reference TIFF and mask, the original MCQuant time divided by the new reducer time was '+f(s.original.elapsed_seconds/s.same.elapsed_seconds)+'×. The virtual path also performs illumination correction, resampling and overlap blending during extraction.')
+</script></html>

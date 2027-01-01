@@ -1,0 +1,22 @@
+/* Keep the scatter tools with the axes when either pane moves. */
+#work .plotCanvas{container:scatter / inline-size}
+#work #plotAxes{gap:7px}
+#plotNav{
+  display:flex;align-items:center;gap:1px;margin-left:auto;flex:none;
+  border:1px solid #383c4a;border-radius:6px;background:#1c1f28
+}
+#plotNav button{gap:3px;height:23px;padding:0 4px;color:#d6dbea;font-size:11px}
+#plotNav svg{width:14px;height:14px;stroke-width:1.8}
+#plotNav button[aria-pressed=true]{color:#e7dfff;background:#474069}
+#plotNav button:hover:not(:disabled){background:#39364e}
+#plotMag{font-variant-numeric:tabular-nums;white-space:pre}
+#plotNav #plotReset{padding-inline:2px;gap:6px}
+#plotReset:disabled{opacity:.78}
+@container scatter (max-width:395px){
+  #plotPan span,#plotMag{display:none}
+  #plotNav #plotReset{padding-inline:4px}
+}
+@container scatter (max-width:286px){
+  #plotMinus,#plotPlus{display:none}
+  #work #plotAxes{gap:4px;font-size:11px}
+}

@@ -1,0 +1,16 @@
+__pycache__/
+.venv/
+*.py[cod]
+*.partial
+*.part
+.ruff_cache/
+.DS_Store
+*.zip
+*.tif
+*.tiff
+Run-*/
+Cells-*/
+Review-*/
+exemplar-002/
+build/
+dist/

@@ -1,0 +1,33 @@
+/* Hover is cyan, separate from the gold persistent selection. */
+#toggleInspector[aria-pressed=true]{color:#98f3ff;background:#1d3b47}
+@container(max-width:440px){#toggleInspector span{display:none}}
+@container(min-width:761px) and (max-width:830px){
+  .stage:has(#gateViews:not([hidden])) #toggleInspector span{display:none}
+}
+@container(max-width:265px){
+  .stage .zoom{left:4px}.stage .tools{right:4px}
+  .stage .float:is(.tools,.zoom){padding:1px}
+  .stage .float:is(.tools,.zoom) button{min-width:23px;padding-inline:3px;font-size:11px}
+}
+.hoverRing{
+  position:absolute;pointer-events:none;transform:translate(-50%,-50%);border-radius:50%;
+  border:2px solid #8bfcff;box-shadow:inset 0 0 0 1.25px #07131a,0 0 0 1.5px #07131a,0 0 9px #33efffc7;
+}
+#cellInspector{
+  position:fixed;z-index:12;pointer-events:none;
+  display:grid;grid-template-columns:minmax(0,1fr) auto auto 26px;
+  gap:4px 10px;align-items:center;text-align:right;
+  width:min(244px,calc(100vw - 12px));padding:9px 11px;
+  border:1px solid #50596c;border-radius:9px;
+  background:#151a24fa;color:#e2e8f4;box-shadow:0 5px 16px #02040c66;
+  font-size:11px;line-height:1.35;font-variant-numeric:tabular-nums;
+}
+#cellInspector strong{grid-column:1/4;text-align:left;font-size:12px;color:#9afaff}
+#cellInspector .hoverPreview{grid-column:4;justify-self:end;color:var(--violet);font-size:10px}
+#cellInspector small{color:#aebacf;font-size:10px}
+#cellInspector small:first-of-type,#cellInspector .hoverMarker{text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#cellInspector small:first-of-type{grid-column:1}
+#cellInspector b{text-align:center;justify-self:center;color:#aebacf;line-height:15px;width:16px;border-radius:4px;font-size:12px}
+#cellInspector b[data-call="1"]{background:#1c443d;color:#8bf6d9}
+#cellInspector b[data-call="0"]{background:#383b51;color:#d6d8ed}
+#cellInspector .hoverNote{grid-column:1/-1;text-align:left;color:#c6cce1;padding-top:3px;font-size:10px}

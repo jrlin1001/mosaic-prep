@@ -1,0 +1,93 @@
+/* Compare reuses the live map, including its selection and zoom handlers. */
+#work.comparing #plotPanel{flex-direction:column-reverse;gap:5px;padding:7px;overflow:hidden}
+#work.comparing #plotTools{display:flex;flex-flow:row wrap;width:auto;gap:5px;align-items:center}
+#work.comparing #plotTools label{flex:1;max-width:200px;gap:4px;min-width:80px;font-size:11px}
+#work.comparing #plotTools select{height:24px;padding:0 4px;font-size:11px}
+#work.comparing #plotTools :is(small,#umapInfo),#work.comparing #plotDivider{display:none}
+#work.comparing .plotCanvas{min-height:0}
+#work.comparing #plotAxes{font-size:11px;gap:4px}
+#drawer.shut #comparePanel,#work.comparing #plotKey{display:none}
+#comparePanel{
+  --a:#ffde79;--b:#99b7ff;
+  flex:1;min-height:0;overflow:auto;container:compare / inline-size;
+  display:flex;flex-flow:column;color:#b9c2d4;font-size:11px;background:#11131b
+}
+#comparePanel :is(button,select){height:25px;font-size:11px;padding:0 7px}
+#comparePanel select{width:auto}
+#comparePanel select,#cmpTools button,.cmp-heading button{background:#222633;border:1px solid #383f50;color:#e5e7f6;border-radius:5px}
+#comparePanel label,#cmpTools,.cmp-heading,#cmpLegend{display:flex;align-items:center;gap:6px;min-width:0;white-space:nowrap}
+#cmpTools{padding:6px 12px;gap:8px;flex-wrap:wrap;background:#191c26;border-bottom:1px solid #303644}
+#cmpTools select{max-width:152px}
+#cmpTools #cmpAnnotate{background:#332c4c;color:#d9cfff;border-color:#51486d}
+#cmpTools #cmpSummaryCsv{color:#8fe7cd;margin-left:auto}
+#comparePanel button:hover:not(:disabled){box-shadow:inset 0 0 0 1px var(--violet)}
+#cmpBody{display:grid;flex:1;min-height:207px;grid-template-columns:minmax(0,1.17fr) minmax(405px,1fr)}
+.cmp-block{display:flex;flex-direction:column;padding:6px 12px 8px;min-width:0;min-height:0;gap:5px}
+.cmp-block+.cmp-block{border-left:1px solid #353947}
+.cmp-heading{color:#b3bcd1;min-height:25px}
+.cmp-heading strong{color:#f1f3fa;font-size:12px}
+.cmp-scale{width:49px;height:6px;background:linear-gradient(to right,#1f2939,#74ebcb);border-radius:4px}
+#cmpSize{color:var(--green)}
+#cmpMatrix,#cmpRank{overflow:auto;flex:1;min-height:0;scrollbar-width:thin;overscroll-behavior:contain}
+#cmpMatrix{--name:144px;border-radius:6px;background:#0b0e15;padding:2px}
+.cmp-head,.cmp-row{display:grid;min-width:calc(var(--name) + var(--columns) * 53px);grid-template-columns:var(--name) repeat(var(--columns),minmax(51px,1fr));gap:2px;margin-bottom:2px}
+.cmp-head{position:sticky;top:0;z-index:2}
+#cmpMatrix button{border-radius:3px;height:23px;padding:0 4px;color:#d4deee;display:block;text-overflow:ellipsis;overflow:hidden;background:#1a1e2b}
+#cmpMatrix .cmp-head button{background:#262c3c;font-weight:bold;font-size:10.5px}
+#cmpMatrix button:first-child{position:sticky;left:0;z-index:1;text-align:left;padding:0 6px}
+#cmpMatrix .cmp-head button:first-child{opacity:1}
+#cmpMatrix .cmp-row button:first-child,#cmpRank button{display:flex;justify-content:space-between;gap:4px}
+#cmpMatrix :is(.a,.b) button:first-child,#cmpMatrix .cmp-head .current{color:var(--a);background:#3c3428}
+#cmpMatrix .b button:first-child{color:var(--b);background:#23324b}
+#cmpMatrix .cmp-cell{background:color-mix(in srgb,#73e7c5 var(--heat),#1d293d);color:white}
+#cmpMatrix .cmp-cell.light{color:#04161a}
+#cmpMatrix .a .current{box-shadow:inset 0 0 0 2px var(--a),inset 0 0 0 3px #15121a;font-weight:bold}
+#cmpMatrix .b .current{box-shadow:inset 0 0 0 2px var(--b),inset 0 0 0 3px #0e1221}
+#cmpMatrix span,#cmpRank span,#cmpLegend button,#cmpMarker,#cmpValues{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#cmpHint{color:#a7b2c8;font-size:10.5px}
+#cmpReference{max-width:148px}
+#cmpFit{min-width:39px}
+#cmpLegend{gap:8px}
+#cmpLegend button{font-weight:bold;padding:0 5px;text-align:left;height:21px;display:block}
+#cmpA{color:var(--a);background:#322c22}
+#cmpB{color:var(--b);background:#202941}
+#cmpShared{color:#cad3e6}
+#cmpCharts{display:grid;grid-template-columns:minmax(0,2fr) minmax(134px,1fr);flex:1;min-height:0;gap:11px}
+#cmpDistribution,#cmpRankBlock{display:flex;flex-direction:column;min-height:0;gap:3px}
+#cmpCharts .cmp-heading{justify-content:space-between;min-height:20px}
+#cmpPlot{position:relative;flex:1;background:#0c1019;min-height:73px;border-radius:5px}
+#cmpValues{font-size:10.5px}
+#cmpRank button{position:relative;width:100%;height:22px;padding:0 3px 3px;border-radius:3px;gap:6px;color:#cfd6e6}
+#cmpRank button:after{content:'';position:absolute;left:3px;bottom:1px;background:#66ccb9;width:var(--d);height:2px;border-radius:4px}
+#cmpRank button.current{background:#35304b;color:#f1e9ff}
+@container compare (min-width:980px) and (max-width:1160px){
+  #cmpMatrix{--name:107px}
+  .cmp-head,.cmp-row{min-width:calc(var(--name) + var(--columns) * 47px);grid-template-columns:var(--name) repeat(var(--columns),minmax(45px,1fr))}
+  #cmpMatrix button:not(:first-child){padding:0 2px;font-size:10px}
+  #cmpBody{grid-template-columns:minmax(0,1.23fr) minmax(400px,1fr)}
+}
+@container compare (max-width:1020px){
+  .cmp-block{padding-inline:7px}
+  #cmpMatrix{--name:110px}
+  #cmpTools{padding-inline:7px;gap:5px}
+  #cmpTools select{max-width:118px}
+  #cmpCharts{gap:6px}
+}
+@container compare (max-width:795px){
+  #cmpBody{grid-template-columns:minmax(0,1fr);min-height:495px;grid-template-rows:235px 260px}
+  .cmp-block+.cmp-block{border-left:0;border-top:1px solid #353947}
+}
+@container compare (max-width:450px){
+  #cmpSize,#cmpUnits{display:none}
+  #cmpReference{max-width:95px}
+  #cmpCharts{grid-template-columns:minmax(0,1fr) 106px}
+}
+@container tabs (max-width:1160px){
+  #tabs{gap:5px;padding-inline:6px}
+  #tabs #gateKeyTitle{display:none}
+  #tabs #plotKey #jetKey i{width:36px}
+}
+@container tabs (max-width:950px){
+  #tabs .query{display:none}
+  #tabs #compareTab{font-size:12px}
+}

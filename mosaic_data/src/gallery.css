@@ -1,0 +1,38 @@
+#gallery{width:min(778px,max(450px,calc(96dvh - 120px)));max-width:96vw;max-height:96dvh;padding:14px 16px 12px;line-height:1.4}
+#gallery .heading{margin:0 0 12px;gap:16px}
+#galleryTitle{font-size:17px;white-space:nowrap}
+#galleryChannels{display:flex;gap:12px;overflow:hidden;white-space:nowrap;font-size:11px;color:#ccd0dd;flex:1}
+#galleryChannels span{display:flex;align-items:center;gap:5px}
+#galleryChannels span:before{content:"";background:var(--ink);height:9px;width:9px;border-radius:3px}
+#gallery .galleryTools{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+#gallery .galleryTools label{display:flex;margin:0;gap:6px;white-space:nowrap}
+#gallery select{width:auto;height:30px;padding:3px 6px}
+#gallerySource{flex:1;max-width:244px}
+#gallery .galleryTools input{margin:0;accent-color:var(--violet)}
+#gallery .galleryTools label:has(:disabled){opacity:.48}
+#galleryShuffle{margin-left:auto;color:#d4c9ff;background:#37324c;font-size:12px;height:30px}
+#galleryShuffle svg{height:15px;width:15px}
+#galleryGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+#galleryGrid.few{display:flex;justify-content:center;flex-wrap:wrap}
+#galleryGrid.few button{width:min(260px,48%,32dvh)}
+#galleryGrid button{position:relative;padding:0;background:#080a10;border:1px solid #414553;overflow:hidden;height:auto;aspect-ratio:1}
+#galleryGrid button:hover,#galleryGrid button:focus-visible{border-color:var(--green)}
+#galleryGrid canvas{width:100%;height:100%;inset:0;touch-action:auto}
+#galleryGrid span{position:absolute;bottom:3px;left:3px;font-size:11px;line-height:16px;padding:0 5px;border-radius:4px;background:#080a10ce;color:white;display:flex;align-items:center;gap:4px}
+#galleryGrid [data-qc] span:before{content:"";width:7px;height:7px;background:var(--green);border-radius:50%}
+#galleryGrid [data-qc=fail] span:before{background:#ff8291}
+#galleryGrid [data-qc=review] span:before{background:var(--yellow)}
+#galleryGrid [data-error]:after{content:"!";position:absolute;top:4px;right:4px;color:#1b1e27;background:var(--yellow);border-radius:50%;font:bold 12px/16px Interface;width:16px}
+#gallery .galleryFooter{margin-top:10px;gap:8px;font-size:12px}
+#gallery .galleryFooter button{height:26px;width:28px;padding:0}
+#galleryInfo{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-height:700px){
+  #gallery .galleryTools{gap:8px}
+  #gallery #galleryShuffle{padding:0 6px}
+  #galleryShuffle svg{display:none}
+}
+@media(max-width:550px){
+  #gallery .galleryTools{gap:6px}
+  #galleryGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #galleryInfo{white-space:normal}
+}

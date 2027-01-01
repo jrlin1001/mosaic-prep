@@ -1,0 +1,100 @@
+/* Keep a single ROI tool next to the inspector. Its summary is contextual. */
+.stage #roiButton[aria-pressed=true]{background:#443d2b;color:var(--yellow)}
+.stage #roiPanel{top:60px;left:15px;max-width:min(245px,95%);border-color:color-mix(in srgb,var(--roi,var(--yellow)) 45%,transparent);padding:5px 7px}
+#roiPanel>div{min-width:0}
+#roiPanel>div>div{display:flex;justify-content:space-between;gap:3px;align-items:center}
+#roiPanel button{height:23px;font-size:11px;padding:0 5px;min-width:22px}
+#roiSummary{max-width:100%}
+#roiSummary #roiSelect{color:var(--roi,var(--yellow));font-size:12px;font-weight:700;padding-left:3px;display:block;overflow:hidden;text-overflow:ellipsis;text-align:left}
+#roiSummary #roiClear{font-size:17px}
+#roiSummary .roiTools{margin-top:4px;gap:6px}
+#roiSummary .roiTools button{flex:1;background:#252b39;color:#d8dcef;border:1px solid #3a4052}
+#roiSummary .roiTools #roiCompare{color:#d3c5ff;background:#332d4e}
+#roiSummary .roiTools button:hover:not(:disabled){border-color:#b9a6ff}
+#roiPanel small{display:block;padding:0 3px;color:#d1d6e5;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#roiArea{margin:2px 0}
+#roiHint{margin:2px 0 5px}
+#roiPanel #roiFinish{background:#443d2b;color:var(--yellow)}
+.stage:has(#raw[aria-pressed=true]) #roiPanel{display:none}
+@container(max-width:935px){
+  .stage:has(#gateViews:not([hidden])) #toggleInspector span{display:none}
+}
+@container(max-width:830px){
+  .stage #gateViews{top:55px}
+  .stage:has(#gateViews:not([hidden])) #roiPanel{top:98px}
+}
+@container(max-width:410px){
+  .stage :is(#roiButton,#toggleInspector) span{display:none}
+  .stage #roiPanel{left:9px}
+}
+@container(max-width:337px){
+  .stage :is(.zoom,.tools) button{padding-inline:3px;min-width:23px}
+}
+@container(max-width:284px){
+  .stage .zoom :is(.pipe,#home){display:none}
+}
+#roiManager{width:min(900px,95vw);max-width:95vw;padding:18px}
+#roiManager p,#roiManager label{font-size:12px;color:#cbd1df}
+#roiManager label{display:flex;align-items:center;gap:6px}
+#roiList{max-height:39vh;overflow:auto;scrollbar-width:thin}
+.roiItem{align-items:center}
+#roiManager input[type=checkbox]{accent-color:var(--roi,var(--violet));margin:0}
+.roiItem input[type=text]{width:100%;height:28px;border-left:4px solid var(--roi)}
+.roiItem button{font-size:12px;height:28px;padding:0 5px;color:var(--roi);background:#292d3a}
+.roiItem button:last-child{color:var(--dim);font-size:18px}
+#roiManager .roiActions{flex-wrap:wrap;gap:6px;justify-content:flex-end}
+#roiManager .roiActions button{font-size:12px}
+#roiManager #roiMembership{margin-right:auto}
+@media(max-width:450px){#roiManager{padding:12px}#roiManager .roiActions button{font-size:11px;padding:0 6px}}
+/* Keep the drawing gesture separate from file exchange. */
+.stage .tools #roiMenu{padding:0;width:19px;min-width:19px;margin-left:-5px}
+.stage #roiMenu svg{width:14px}
+#roiManager .roiBar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0}
+#roiManager .roiBar label{margin:0}
+#roiManager .roiBar :is(button,select){height:29px;font-size:12px;width:auto;padding:0 8px}
+#roiManager .roiBar button{color:#d9d0ff;border-color:#4a4563;background:#302c45}
+#roiManager .roiBar #roiSave{background:#1e3a38;color:#94efd9;border-color:#315853}
+#roiManager #roiStatus{color:var(--green);margin:5px 0}
+#roiManager #roiStatus.error{color:#ff9caa}
+#roiManager .roiColumns,#roiManager .roiItem{display:grid;grid-template-columns:18px 20px minmax(147px,1.4fr) 106px repeat(2,minmax(95px,1fr)) 85px 28px 25px;gap:6px}
+#roiManager .roiColumns{position:sticky;top:0;z-index:1;padding:3px 0;background:#252935;color:#c6cede;font-size:11px}
+.roiColumns span:first-child{grid-column:3}
+.roiColumns span:last-child{text-align:center}
+#roiManager .roiItem input:not([type=checkbox]){min-width:0;width:100%;height:27px;font-size:12px;padding:0 6px}
+#roiManager .roiItem input[type=color]{padding:0;cursor:pointer;border:none;background:none}
+#roiManager .roiItem input[type=search]{background:#222633}
+#roiManager .roiRole{width:100%;height:27px;padding:0 4px;font-size:12px}
+#roiManager [data-role=include] .roiRole{background:#193933;color:#83efcd;border-color:#407364}
+#roiManager [data-role=exclude] .roiRole{background:#422331;color:#ffa8b3;border-color:#794259}
+#roiManager .roiRole:disabled{appearance:none;background:transparent;color:var(--dim);border-color:transparent;cursor:default}
+#roiRoleHint{display:block;color:#d6daea;font-size:11.5px}
+#roiRoleHint b:first-child,#roiPanel #roiQc[data-role=include]{color:#83efcd}
+#roiRoleHint b:last-child,#roiPanel #roiQc[data-role=exclude]{color:#ffa8b3}
+#roiManager .roiItem small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;color:#aab3c8}
+#roiManager .roiItem>div{min-width:0}
+#roiManager .roiItem{border-bottom:1px solid #323644;padding:5px 0}
+#roiManager .roiItem button:nth-last-child(2){font-size:18px;color:#e5e8fa}
+#roiManager #roiPrivacy{display:block;font-size:11px;margin:7px 0 12px}
+#roiManager #roiAnalyze{color:#94eee0;background:#233c3d}
+#roiManager :is(input,button):focus-visible{outline:2px solid var(--violet)}
+@media(max-width:770px){
+  #roiManager .roiColumns,#roiManager .roiItem{grid-template-columns:18px 20px minmax(120px,1fr) 106px 85px 28px 25px}
+  #roiManager .roiColumns span:is(:nth-child(3),:nth-child(4)){display:none}
+  .roiItem input[type=search]{grid-row:2;grid-column:3}
+  .roiItem input[type=search]+input[type=search]{grid-column:4/6}
+}
+@media(max-width:510px){
+  #roiManager .roiColumns{display:none}
+  #roiManager .roiItem{grid-template-columns:18px 20px 1fr .6fr 28px 25px;gap:4px}
+  #roiManager .roiItem>div{grid-column:3/5}
+  #roiManager .roiRole{grid-row:2;grid-column:1/4}
+  #roiManager .roiItem button:nth-last-child(3){grid-row:2;grid-column:4/7}
+  #roiManager .roiItem input[type=search]{grid-row:3;grid-column:1/4}
+  #roiManager .roiItem input[type=search]+input[type=search]{grid-column:4/7}
+}
+@container (max-width:650px){
+  .stage .tools #roiMenu{margin-left:0}
+  .stage #roiButton span{display:none}
+}
+#tabs #cellScope.roi-scope{width:auto;padding-inline:5px}
+#tabs #cellScope.roi-scope span{display:inline;font-size:11px}

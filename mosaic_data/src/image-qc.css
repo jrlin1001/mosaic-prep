@@ -1,0 +1,110 @@
+#imageQcButton{flex-shrink:0}
+#imageQcButton svg{color:#85e3d1;display:block}
+@media(max-width:1260px){#imageQcButton span{display:none}#imageQcButton{width:30px;padding:0}}
+@media(max-width:460px){header #alignment{display:none}}
+#imageQc,#iqDetail{padding:0;width:min(1480px,97vw);max-width:97vw;max-height:95dvh;background:#141720;line-height:1.45}
+#imageQc[open]{display:flex;flex-direction:column;height:min(970px,94dvh);overflow:auto}
+.iqBar,.iqBetween{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.iqBetween{justify-content:space-between;gap:4px}
+.iqBar{padding:10px 18px;border-bottom:1px solid #303748;background:#1b1e29}
+.iqHead h2,#iqStart h2{margin:0;font-size:19px;letter-spacing:-.5px}
+#imageQc label,#iqDetail label{display:inline-flex;align-items:center;gap:6px;margin:0;font-size:12px}
+#imageQc input[type=checkbox],#iqDetail input{margin:0;accent-color:#bfa8fc}
+#imageQc button,#iqDetail button{font-size:12px}
+#imageQc select{max-width:min(38vw,320px);font-size:12px;height:32px}
+#iqInputs{min-width:0;margin:0;padding:0;border:0;background:#191c26}
+#iqInputs>.iqBar{border:0;padding-bottom:6px;background:transparent}
+#iqFilename,#iqInfo{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#iqFilename{max-width:28vw;color:#c6b8fd}
+#iqFiles{width:225px;padding:2px 5px}
+#iqSettings{border-bottom:1px solid #313643;padding:4px 18px 9px}
+#iqSettings summary{gap:12px;font-size:12px;cursor:pointer;color:#8edfcf;font-weight:600;list-style:none;margin:0}
+#iqSettings summary:before{content:"+"}#iqSettings[open] summary:before{content:"−"}
+#iqInfo{color:#b3bace;font-weight:400}
+#iqSettings .iqBar{padding:10px 0;gap:15px;background:transparent}
+#iqSettings p{margin:7px 0 0}
+#iqStart{margin:auto;padding:32px;width:min(950px,100%);color:#b9c4d7;font-size:14px;line-height:1.65}
+#iqStart h2{color:#f1f1fb;font-size:clamp(20px,2.1vw,32px)}
+.iqKicker{color:#74d9bf;font-size:11px;letter-spacing:2px;font-weight:700}
+.iqSteps{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:22px 0}
+.iqSteps div{border-top:2px solid #9886d5;padding:16px 14px;background:#1c202c;font-size:13px;border-radius:5px}
+.iqSteps strong{display:block;color:#d5c5ff;margin-bottom:5px}
+#iqProgress{color:#ffe4a3;justify-content:space-between;overflow-wrap:anywhere}
+#iqTabs{display:flex;background:#10131b;border-radius:7px;padding:3px;gap:2px;max-width:100%;overflow:auto}
+#iqTabs button{background:transparent;height:28px;color:#b9c0d2}
+#iqTabs button[aria-pressed=true]{background:#494163;color:#f1eaff;font-weight:700}
+#iqScroll{min-height:180px;flex:1;overflow:auto;scrollbar-width:thin;scrollbar-color:#545973 #11141d;padding:14px 18px 20px}
+#iqExports{border:0;border-top:1px solid #313747}
+#iqExports strong{font-size:12px;color:#b6bfd2;padding-right:6px}
+#iqScroll:not([data-tab=overview]) .iqSummary,#iqScroll:not([data-tab=channels]) .iqCards:not(#iqCompare .iqCards),
+#iqScroll:not([data-tab=correlation]) .iqCorrelations,#iqScroll .iqSection:not(.iqActive),
+#iqScroll:is([data-tab=overview],[data-tab=compare]) .iqSection{display:none}
+.iqOffline{background:#121620;color:#e6eaf3;margin:0;padding:2vw 3vw;color-scheme:dark;font:14px/1.5 system-ui,sans-serif}
+.iqOffline .iqPage{max-width:1550px;margin:auto}
+.iqOffline h1 small{font-size:16px;color:#a3abbe}
+.iqOffline nav{display:flex;flex-wrap:wrap;gap:8px;margin:15px 0}
+.iqOffline nav a{background:#232939;border-radius:5px;padding:4px 10px;color:#95ecda;text-decoration:none}
+.iqPage{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.iqPage *{box-sizing:border-box}
+.iqPage h3{font-size:16px;margin:15px 0 5px;color:#f1edf9;letter-spacing:-.25px}
+.iqMethods summary{cursor:pointer;font-size:12px;color:#9bdccf;display:list-item}
+.iqPage p{margin:6px 0 13px}
+.iqSub{font-size:12px;color:#abb5c9}
+.iqWarn{color:#ffca8b;font-size:12px}
+.iqStats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.iqStats div{background:#202534;padding:11px 15px;border:1px solid #303747;border-radius:8px;font-size:12px;color:#cbd3e0}
+.iqStats strong{font-size:22px;color:#91ead7;padding-right:6px}
+.iqStats div:last-child strong{color:#ffc488}
+.iqTable{overflow:auto;border-radius:7px;border:1px solid #363c4b;margin-bottom:14px}
+.iqTable table{width:100%;white-space:nowrap;border-spacing:0;font-size:12px}
+.iqTable :is(th,td){height:35px;padding:4px 7px;text-align:center;white-space:nowrap;color:#e9ecf6;border:1px solid #1c202d;cursor:default}
+.iqTable :is(th,td):first-child{text-align:left;padding:6px 12px;position:sticky;left:0;background:#242939;max-width:300px;white-space:normal;min-width:119px}
+.iqTable th{background:#292e3d;color:#c7cfe1;font-weight:600}
+.iqTable td{background:#1a1f2a}
+.iqTable td:has(button){padding:0}
+#imageQc .iqTable button{color:white;font-size:12px;background:none;padding:3px 7px;width:100%;border-radius:0;min-width:42px;height:35px}
+#imageQc .iqTable button:hover{outline:2px solid #a4e9dc;outline-offset:-2px}
+.iqCards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(263px,100%),1fr));gap:13px}
+.iqCard,.iqMatch{background:#1b202c;border:1px solid #353b4b;border-radius:10px;padding:13px;min-width:0;break-inside:avoid}
+.iqCard strong,.iqMatch strong{font-size:15px;color:#f4f6ff}
+#imageQc .iqExpand,.iqOffline .iqExpand{display:block;height:189px;background:#07080d;width:100%;margin:9px 0;padding:0;border-radius:5px;overflow:hidden}
+#imageQc .iqExpand:hover{outline:2px solid #a7e6dc}
+.iqExpand img{width:100%;height:100%;object-fit:contain;display:block}
+.iqCard .iqSub,.iqMatch .iqSub{font-size:11px}
+.iqCard .iqWarn:not(:empty){margin-top:5px}
+.iqPage .iqHist{display:block;margin-top:8px;width:100%;height:auto;background:#121620;stroke:none;fill:none;stroke-linejoin:miter}
+.iqCard dl{font-size:12px;display:grid;grid-template-columns:auto 1fr;margin:10px 0}
+.iqCard dt,.iqCard dd{margin:0;padding:3px 0;border-top:1px solid #2f3441}
+.iqCard dt{color:#aebacf}.iqCard dd{text-align:right}
+.iqMap{display:grid;gap:1px;height:64px;margin:4px 0}
+.iqMap span{min-width:0}
+#iqCompare>.iqHist{max-height:235px;margin:16px auto 3px}
+#iqCompare>.iqBetween{max-width:990px;margin:0 auto 17px}
+#iqDetail{width:min(1050px,91vw);text-align:center}
+#iqInspection{padding:6px 22px 18px}
+.iqPairs{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px}
+.iqPairs img{width:100%;object-fit:contain;height:28vh;background:#080a0f}
+.iqPairs p{font-size:12px}
+.iqDetailImage{position:relative;margin:8px auto 40px;background:#07090d}
+.iqDetailImage img{display:block;width:100%;height:100%}
+.iqDetailImage .iqMap{position:absolute;inset:0;height:100%;margin:0;opacity:.45}
+.iqDetailImage .iqBetween{position:absolute;width:100%;top:101%}
+#iqDetail .iqMap button{width:100%;height:100%;padding:0;border-radius:0;min-height:0}
+#iqDetail .iqMap button:hover{outline:2px solid white;outline-offset:-2px}
+#iqDetail.iqNoTiles .iqMap,#iqDetail.iqNoTiles .iqBetween{visibility:hidden}
+@media(max-width:790px){
+ .iqStats{grid-template-columns:repeat(2,1fr);gap:5px}
+ .iqBar,#iqScroll{padding:7px 9px;gap:5px}
+ #imageQc select{max-width:62vw}#iqFiles{width:180px}
+ #imageQc{font-size:12px}#iqStart{padding:15px}
+ #iqExports strong{display:none}#iqExports button{font-size:11px;padding:0 6px}
+}
+@media print{
+ .iqOffline{print-color-adjust:exact;-webkit-print-color-adjust:exact;padding:0}
+ .iqOffline nav{display:none}.iqSection{break-before:page}
+ .iqOffline .iqCards{grid-template-columns:repeat(3,1fr);gap:6px}
+ .iqOffline .iqExpand{height:112px}.iqOffline .iqCard{padding:6px}
+ .iqOffline .iqTable{overflow:visible}
+ .iqOffline .iqTable :is(th,td){font-size:7pt;min-width:0;height:auto;white-space:normal;position:static;padding:2px}
+ .iqOffline .iqTable table{table-layout:fixed}
+}

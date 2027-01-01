@@ -1,2 +1,134 @@
-# mosaic-prep
-Local multiplex tissue imaging from raw tiles or stitched OME-TIFFs. Register new cycles, segment and quantify cells, and review results in Mosaic Data.
+# Mosaic Prep 0.5.0
+
+Extend a stitched OME-TIFF with newly acquired cycles and open a review in Mosaic Data. The original acquisition tiles are unnecessary for this workflow. [Exemplar-002 validation and instructions](validation/v05/README.md).
+
+This local research preview combines Cellpose segmentation (v0.3), a new MCQuant-compatible measurement engine (v0.4) and cycle appending. It uses the v0.2 virtual assembly for both image analysis and Mosaic Viewer story generation. Routine analysis does not write a stitched slide or require Docker, Nextflow or a remote image server.
+
+## Start on Windows
+
+1. Install 64-bit Python 3.12 with the Python launcher and Tcl/Tk. Extract the entire ZIP into a short, writable local folder.
+2. Double-click **Start Mosaic Prep.cmd**. The first start downloads PyTorch CPU, ASHLAR, a Java runtime, BaSiCPy and other dependencies into a local virtual environment. Allow several GB of free disk space for setup. An internet connection is required for setup and optional example download. The first use of each Cellpose model also needs internet access to download its weights.
+3. Leave the terminal open. The interface opens in your browser on this computer. If necessary, copy the printed local address into Chrome or Edge. Press Ctrl+C in the terminal after the job finishes to exit.
+4. Click **Try synthetic demo** and then **Build virtual assembly**. This small example includes a known shift between cycles. For your own data, choose **New assembly**, paste the sample folder or browse to a file, and select **Inspect**.
+
+**Linux** with Python 3.12 and venv installed can use `sh start.sh`. The application and CPU pipeline were exercised on Linux with Python 3.12 and Chromium. The Windows launcher and CUDA option have not been run on their target hardware. This is a source distribution. It does not include a standalone executable. The default install uses CPU PyTorch. CUDA requires a compatible PyTorch build and driver. If a native file picker is unavailable, paste an absolute path. On a failed install check the terminal, confirm Python 3.12, network access to PyPI and download.pytorch.org and an available Java runtime. The launcher retries setup on the next start.
+
+## Start with a previously stitched slide
+
+1. Select **Open stitched TIFF**, choose the file and click **Inspect**. Use one self-contained OME-TIFF with one 2D image (YX or CYX), unsigned 8- or 16-bit channels and square pixels. A pyramid is read at level zero. Provide the pixel size in µm if missing. Check marker names and select a reference channel such as DNA.
+2. Optionally supply an integer TIFF label plane matching the native dimensions. Choose nuclei or cells. Labels must run from 1 through N with 0 as background. With a mask you can supply its original unannotated CSV, sorted by CellID and containing the TIFF marker names, X_centroid, Y_centroid and Area, optionally with Prep morphology columns. Prep checks IDs, pixel areas and centroids (0.001 px tolerance). Confirm that the old intensities correspond to this TIFF yourself. If uncertain, import only the mask and quantify again. Without a mask you can append first and run Cellpose afterwards.
+3. Select **Create project** and then **Append cycles**. Choose only new cycles, either an MCMICRO folder with raw/ and markers.csv, one multi-series OME-TIFF, or regular rXX_cYY grid fields. Use matching calibration, orientation and field of view. Select the corresponding channel in the incoming cycles, which may have a different index from the reference. For grids, enter the actual overlap. The default uses supplied flat/dark profiles if both are available and otherwise warns and skips correction. You can request BaSiCPy fitting, require both profiles or turn correction off. These settings apply only to the incoming channels.
+4. Keep reuse on to retain the original mask and table and measure only new markers. Inspect alignment in native crops and check **Details** for per-cycle match statistics. Uncovered pixels are zero and any overhang is clipped to the reference. Review tissue loss, especially when carrying previous labels forward. The old TIFF stays untouched.
+5. Keep the stitched reference and newly added tiles in place for virtual reads. To retire the new tiles, choose **Export → All channels · OME-TIFF** and verify the new file. Reimport it with the latest labels and table as a new base for the next round. This creates a tiled, single-resolution, lossless BigTIFF with channel names and physical pixel size. Scanner-specific metadata, ancillary images and pyramids are not copied. The project folder contains the registration audit.
+
+**Registration.** The stitched path uses local translation matching. It centers the stage layout on the reference, compares a high-pass-filtered interior of each incoming field to the shared reference marker and refines correlation peaks at native resolution. The nominal search margin is 20% of the larger field dimension, at least 24 pixels. Direct matches require correlation ≥0.20. A stage-based affine fit screens inconsistent positions and can estimate unmatched fields with a warning. Too few usable matches stop the append. See project.json for positions in y,x order, scores and zero-based estimated field indices. Only the fixed base channel is used to place successive cycles. Major rotations, flips, large offsets, partial acquisitions, anisotropic scaling or elastic deformation require preprocessing. Review each cycle before relying on inherited measurements.
+
+## Open in Mosaic Data
+
+After quantification, choose **Open in Mosaic Data**. **Review story** produces a local display story from the virtual image. All markers are selected by default. **Review native TIFF** writes a full-resolution image of all markers and takes additional time and disk space. Use this option for native image QC. Select **Launch Mosaic Data** when ready. The local app must stay running.
+
+Each Review folder holds a self-contained image, a native label copy, a writable cells.csv, session.json and source checksums. The local bridge opens Mosaic Data 1.8.1 in a second tab with CellID, label type and native bounds set. Gating edits saved to the review table stay separate from the Prep analysis. **Resume last review** returns to the latest review of that analysis. Use the CLI to reopen older folders. Reappending uses the unedited Prep measurements. Carry custom annotations forward separately by CellID after verifying the mask identity. Allow space for the copied mask and table. The Data CSV limit is 256 MiB.
+
+### Example commands
+
+Use Python 3.12 in the activated application environment. The two anchor indices below are zero-based. Omit both mask and table arguments for image-only import. If a mask has no measurements, run `python workflow.py quant extended` before opening Data.
+
+```sh
+python stitched.py import old.ome.tif base --anchor 0 --mask labels.tif --table cells.csv --kind nuclei
+python workflow.py append base --new-cycles later --destination extended --moving-anchor 0 --correction auto
+python review.py extended --scale 4
+python review.py extended --native
+python review.py extended/Review-YYYYMMDD-HHMMSS-id --resume
+python stitched.py export extended combined.ome.tif
+```
+
+## Prepare and review a slide from raw tiles
+
+- For an MCMICRO sample, select its top-level folder. Each cycle is one multi-series OME-TIFF in `raw/`. Each series is a field with stage coordinates. Matching profiles in `illumination/` use the cycle basename followed by `-ffp.tif` and `-dfp.tif`. If present, `markers.csv` needs one `marker_name` row per channel in acquisition order.
+- Other inputs include one multi-field OME-TIFF, a small single field, or one folder per cycle named `cycle01`, `cycle02` and so on, containing TIFFs such as `r00_c00.ome.tif`. Grid overlap applies to both axes. Each field must have matching dimensions, square pixels and unsigned 8- or 16-bit YX or CYX planes. Use single time point and focal plane data. OME stage Y is inverted. Verify the orientation and pixel size for your instrument. Grid coordinates increase right and down.
+- Confirm channel names and the matching reference channel index across cycles, typically DNA at position 1. The maximum shift is in micrometers and must be chosen for the acquisition. Review registration even when there is no warning. The 30 µm default was selected using Exemplar-002.
+- Use supplied flat and dark fields when available. Alternatively, estimate a flat field per cycle and channel with BaSiCPy using at least four fields. The default uses up to 16 evenly spaced fields. Fresh fitting uses a zero dark field. Inspect results on sparse, nonuniform or saturated tissue. A single field bypasses fitting and registration.
+- Choose **Build virtual assembly**. The output goes into a unique run folder under **Mosaic Prep** in your home directory unless you change the output path. See **Details** for the path. **Open project** loads the folder or its project.json. Projects reference absolute source paths. Keep the inputs and fitted profiles in place. Rebuild after a change. Source file size and modification time are checked.
+- Toggle up to four channels. Select **Tile map** for the reference fields, click tissue for a native crop, click again to recenter, and choose **Fit slide** to return. **Raw** bypasses correction while keeping the registered positions. Each view rescales contrast independently. For a numerical comparison use the Python reader with fixed bounds.
+- **Export → Create offline HTML** writes a standalone HTML and display-limit JSON to the run folder. Export visible channels or all channels. The first selected marker repeats across panels. Open the HTML in a browser without running Prep. The story always uses the full slide at the chosen scale and the project's correction settings. It contains 8-bit display pixels with percentile contrast, even at native scale. Use the original images and virtual reader for measurements.
+
+The interface is a local single-user service bound to 127.0.0.1. Use trusted local projects only. Keep the session address private. Processing does not upload your samples. The HTML contains actual tissue images, channel labels and the title. Review these before sharing. The project JSON contains local paths and is not needed by collaborators.
+
+## Segment and quantify
+
+1. Inspect the DNA channel, check registration and click a representative region to center the native crop. Open **Cell analysis**. Pick **Nuclei** with the DNA marker for nuclear masks, or **Cyto3** with an appropriate cytoplasmic or membrane marker and optional DNA counterstain for whole cells. Cyto3 suitability depends on the tissue and stains.
+2. Choose an approximate diameter in native pixels. Select **Test crop** to check a disposable region of up to 512 × 512 pixels. Yellow outlines show the predictions. Test several locations, including sparse and crowded tissue. A crop estimates contrast locally, so it can differ from the final result.
+3. Choose **Segment and quantify all markers**, **Segment only** or **Quantify the current mask**. Full quantification includes MCQuant geometry by default. Uncheck morphology for a shorter table with area and centroids. Keep full precision unless you specifically need rounded intensities.
+4. Click **Run analysis**. Wait for **Cell analysis results**. Click **Review mask**. Overview pixels are tinted at sampled label locations. Native pixels show object outlines. Use **Results** to save a copy of the CSV or mask. The analysis is already stored in the indicated local folder.
+5. The output folder contains a uint32 label TIFF with zero background and one integer per object. The CSV contains CellID, channel means, zero-based X and Y centroids in full-resolution pixels, area in pixels squared and optional major and minor axes, eccentricity, solidity, extent and orientation in radians. CellID matches the TIFF label. The mask is at full resolution even for a downsampled HTML story. A nuclear mask measures nuclear signal. It does not substitute for whole-cell or membrane segmentation.
+
+**Implementation.** Cellpose 3.1.1.3 operates on balanced windows up to 1,280 pixels per side with 64 pixels of neighboring context. The engine uses fixed per-channel 1st and 99.8th percentile limits from a regular native-pixel sample. Each core writes its own pixels. Instances are joined when the intersection covers a strict majority of both labels in the already processed part of the overlap. After joining, a final minimum-area pass removes small fragments and compacts IDs. The match rule can split or merge ambiguous nuclei at block boundaries. Check these areas.
+
+The reducer uses NumPy grouped sums and a global count per label. Each spatial block reads registered, corrected, original-bit-depth pixels for one channel. Uncovered image pixels have value zero. The program counts all pixels in each mask, including zero intensity. It computes morphology once and parallelizes across markers. There are no whole-slide multichannel arrays. The label plane is disk backed. Extra per-marker features beyond the mean and arbitrary third-party masks are outside this release.
+
+## Add cycles to a raw-tile project
+
+Open the parent project, then choose **Append cycles**. Select either a folder of new cycles or the same sample folder with the original files first and new cycles at the end. If the parent was built using supplied profiles, include matching new flat and dark fields. Keep the old markers.csv intact when working in a separate new folder. To extend the original sample folder directly, add the corresponding marker rows to its CSV. Check the names and ensure the same DNA index, pixel calibration, field dimensions, stage convention and correction policy are appropriate.
+
+**Create extended project** creates a sibling run and leaves the original untouched. The reference canvas and all original positions stay fixed. New cycles use the saved reference geometry and ASHLAR's layer alignment. With reuse enabled, the new project gets a copy of the latest mask. If the parent has a table, the program checks the mask, prior marker order and CSV integrity, then computes only the new columns. If the parent only has a mask, select **Quantify the current mask** afterwards. To rerun segmentation on a new stain, disable reuse. IDs are stable only when the original mask is reused.
+
+Raw-tile projects need their original source files. To start instead from a previously stitched slide, use Open stitched TIFF. A portable story cannot serve as a quantitative reference. A v0.2 tiled project lacking the saved affine model must reproduce its original reference positions before append can continue. The reference frame clips new tissue outside its bounds. Inspect each added cycle for image shifts, missing tissue and deformation before using inherited masks. No automatic tissue-loss exclusion is applied.
+
+## Command line
+
+After starting the app once, activate its environment (see below). From the application directory run the following commands with paths of your choice.
+
+```sh
+python project.py sample run1 supplied
+python workflow.py both run1 --channel 0 --diameter 17 --workers 2
+python workflow.py append run1 --new-cycles additional --destination run2
+python workflow.py quant run2 --basic --round 2
+```
+
+The CLI uses zero-based channel indices. Use `--model cyto3 --channel 1 --secondary 0` for two input channels or `--device cuda` in a compatible environment. `analysis.json` points to the latest completed Cells folder. Prior snapshots are preserved. Only open projects from trusted sources. A failed analysis can leave an unreferenced partial Cells folder.
+
+## Reproduce the Exemplar-002 test
+
+From the extracted application directory, after first setup, activate the environment using `.venv\Scripts\activate.bat` in Windows Command Prompt or `. .venv/bin/activate` on Linux. Pick a fresh project location for each run. The optional download is about 3.6 GiB. The script checks all 31 files against the SHA-256 values measured in the test.
+
+```sh
+python smoke_test.py
+python test_v04.py
+python test_v05.py
+python get_example.py exemplar-002
+python project.py exemplar-002 supplied-run supplied
+python project.py exemplar-002 fitted-run fit
+python story.py supplied-run example.html --scale 4 --title "Exemplar-002 · CyCIF" --channels DNA_1 KERATIN CD45 SMA CD3D CD4 CD8A ECAD CD31 CD163 --remaining
+python validate.py supplied-run checks.json example.html
+python validate.py fitted-run fit-checks.json
+```
+
+To use the GUI, select the downloaded **exemplar-002** directory. The first ten named markers in the command give the distributed story its initial panel ordering. Validation uses the specific dimensions and channel layout of this sample. Run without Python's optimization flag so assertions remain enabled. The full regression check re-runs standard ASHLAR independently with the same input adapter. The story validator loads the HTML into memory.
+
+## Virtual reader
+
+```python
+from virtual import VirtualImage
+slide = VirtualImage("supplied-run")
+dna = slide.read(slide.names.index("DNA_1"), x=500, y=1200, w=1024, h=1024)
+cd45 = slide.read(slide.names.index("CD45"), x=500, y=1200, w=1024, h=1024)
+overview = slide.read(0, scale=8)
+```
+
+Coordinates are zero-based full-resolution pixels from the upper left. Width and height describe the requested source rectangle. Arrays are indexed by row then column. Scale is a power of two from 1 to 128. The reader blends only fields intersecting a requested block, clips negative or saturated corrected values and returns the source integer dtype. Uncovered pixels are zero. It uses the reference canvas and clips later-cycle overhang. ASHLAR estimates positions from the uncorrected reference channel. Illumination correction is applied to native tiles before bilinear placement and normalized edge feathering. Downsampling uses a box mean with edge padding. A bounded tile cache supports repeated reads.
+
+Each raw acquisition field, requested region and rendered story plane is limited to 18 million pixels. Increase the story downsampling factor for larger assemblies. The story writer uses temporary storage and stops above 500 MB of compressed PNG data before base64 encoding. It holds one output channel at a time. Very large slide performance and scanner-specific file formats remain untested. Stitched input and output can exceed 18 MP because they are processed blockwise.
+
+For the new measurements, cycle-append test and upstream comparisons follow [validation/v04/README.md](validation/v04/README.md).
+
+## Components and credits
+
+- [Mosaic Data](https://github.com/jrlin1001/mosaic-data) 1.8.1 is bundled for local review. See mosaic_data/NOTICE.md.
+
+- [Cellpose](https://github.com/MouseLand/cellpose) supplies the nuclei and cyto3 models, downloaded on first use. Project metadata records the model weights checksum.
+- [MCQuant](https://github.com/labsyspharm/quantification) defines the default feature names and comparison implementation. The new reducer is independent of the upstream executable. For reproducing the comparison, upstream sources are fetched separately by Git blob ID.
+
+- [ASHLAR](https://github.com/labsyspharm/ashlar) 1.20.0 supplies reference registration and cycle alignment. Prep adds spatial indexing, threaded pair registration, a bounded reader and an independent virtual renderer. The adapters depend on version-specific methods.
+- [BaSiCPy](https://github.com/peng-lab/BaSiCPy) 2.0.0 supplies illumination fitting. Prep uses deterministic field sampling and batched resizing.
+- [Mosaic Viewer](https://github.com/jrlin1001/mosaic-viewer) 2.7.0 provides the offline viewer shell in viewer.html. The example payload in index.html (Git blob 06606d9caf8609fb2513b8ebd6add535691039a4) was replaced by a placeholder. Keep viewer.html beside story.py.
+- [MCMICRO](https://mcmicro.org/) provides [Exemplar-002](https://mcmicro.s3.amazonaws.com/exemplars/002/exemplar-002/markers.csv). Source images are downloaded separately. See validation/v02/REPORT.md and validation/v04/README.md for acquisition details, checks and limits.

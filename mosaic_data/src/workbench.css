@@ -1,0 +1,338 @@
+.ge-entry{position:relative;min-width:0}
+.ge-unit{position:absolute;left:5px;top:50%;transform:translateY(-50%);color:#bfb3f7;font-size:10px;font-weight:700;pointer-events:none}
+.ge-entry:focus-within .ge-unit{visibility:hidden}
+.ge-entry input:not(:focus){padding:3px 5px 3px 19px;font-variant-numeric:tabular-nums}
+.ge-entry:has(input:placeholder-shown) .ge-unit{visibility:hidden}
+.ge-entry input:placeholder-shown{padding-left:3px}
+/* Long pasted log values retain every digit for actual edits and comparisons. */
+.ge-entry[data-short] input:not(:focus){-webkit-text-fill-color:transparent}
+.ge-entry[data-short]:not(:focus-within)::after{
+  content:attr(data-short);position:absolute;right:5px;top:50%;transform:translateY(-50%);
+  pointer-events:none;font-variant-numeric:tabular-nums;font-size:11px
+}
+/* Keep both the tissue and cutoff controls visible at laptop resolutions. */
+#gates{
+  display:grid;grid-template-columns:var(--controlDivider,240px) minmax(0,1fr) var(--countDivider,188px);
+  --gutter:18px;gap:var(--gutter);padding:10px 18px;font-size:12px;
+}
+#gates[data-dim="1"] :is(#axisY,.ge-scales label:last-child,.ge-pair-options,.ge-quads,#gateScatter),
+#gates[data-dim="2"] :is(.ge-singles,#hist){display:none}
+.ge-left,.ge-center,.ge-right{min-width:0;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:9px}
+.ge-left,.ge-right{gap:4px;font-size:11px}
+.ge-left{container:controls / inline-size}
+.ge-right{container:totals / inline-size}
+.ge-top,.ge-switch,.ge-scales,.ge-pair-options,.ge-actions,.ge-heading,.ge-hints,.ge-files{display:flex;align-items:center;gap:6px}
+.ge-gap{flex:1}
+.ge-top{gap:3px}
+.ge-top button{padding:0 5px;color:var(--dim);height:24px}
+.ge-top .ge-switch{padding:2px}
+.ge-left button svg,.ge-right button svg{width:15px;height:15px}
+.ge-switch{padding:3px;background:#0b0e15;border-radius:7px;gap:2px;margin-right:3px}
+.ge-switch button{height:20px;padding:0 10px;font-weight:700}
+.ge-switch button[aria-pressed="true"]{color:#e9e0ff;background:#443861}
+#gateAuto{color:var(--green);border-color:#35675c;background:#18312f;padding:0 11px}
+#gateAuto:hover:not(:disabled){background:#214841}
+#gateOptions{border-color:var(--line);margin-left:1px}
+.ge-axis{display:grid;grid-template-columns:12px minmax(0,1fr) 42px max(88px,32%);align-items:center;gap:6px}
+.ge-axis label{font-weight:700;color:#39d9a0}
+#gates[data-dim="1"] .ge-axis label{color:var(--pos)}
+#axisY label{color:#ff6985}
+.ge-left select,.ge-axis input{
+  color:#f1f2fb;height:24px;width:100%;font-size:11px;background:#101219;
+  border:1px solid #393d49;border-radius:5px;padding:3px 5px;overflow:hidden;text-overflow:ellipsis;
+}
+.ge-left :is(input,select):disabled{color:var(--dim)}
+.ge-axis input::-webkit-inner-spin-button{appearance:none}
+.ge-axis input{appearance:textfield;text-align:right;padding:3px 7px}
+.ge-scales,.ge-pair-options{gap:12px;color:#b7bccc;font-size:11px}
+.ge-scales label,.ge-pair-options label{display:flex;align-items:center;gap:6px;white-space:nowrap;min-width:0}
+.ge-scales label{flex:1}
+.ge-scales select{height:22px;padding:2px 4px;font-size:11px}
+.ge-pair-options label:first-child{flex-shrink:0}
+.ge-pair-options label:has(#gateLock:checked){color:#66e8b5;font-weight:700}
+.ge-pair-options #gateLock{accent-color:#39d9a0}
+#axisX:has(#marker:disabled) :is(#cut,#marker){color:#8de9c6;border-color:#31574e;background:#132722}
+.ge-pair-options input,.ge-check input{margin:0;accent-color:var(--violet);flex:none}
+.ge-actions button{height:25px}
+#saveGate{flex:1;display:block}
+#gateRevert{border-color:#393d49;color:#d5d9e5;padding:0 7px}
+#removeGate{border-color:#49343c;color:#f0a3b1;padding:0 7px}
+.ge-center{gap:6px}
+.ge-heading,.ge-hints{justify-content:space-between}
+#saveGate,#formula,#gateHint,#gateUnits,#pairName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#formula{font-size:13px}
+#gates[data-dim="2"] #formula{display:flex;gap:16px;min-width:0}
+#formula :is(.ge-X,.ge-Y){overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+#formula .ge-X{color:#65e4bb}
+#formula .ge-Y{color:#ff93a6}
+#formula small{margin-left:5px;color:#b7bece;font-weight:400}
+#frequency{color:var(--pos);white-space:nowrap}
+#gates[data-dim="2"] #frequency{color:#ffdc69}
+.ge-chart{flex:1;position:relative;overflow:hidden;background:#0e1118;border:1px solid #2b2f3b;border-radius:7px;min-height:0}
+.ge-center{container-type:inline-size}
+@container(max-width:420px){
+  #formula small{display:none}
+  #gates[data-dim="2"] #formula{gap:9px}
+}
+@container(max-width:330px){#frequency{font-size:10px}}
+#hist{cursor:ew-resize}
+#gateScatter{cursor:crosshair}
+.ge-hints{font-size:11px;color:var(--dim)}
+#gateHint{text-align:right;min-width:0}
+#gateUnits{color:#c3cada;max-width:65%;margin-right:auto;flex-shrink:0}
+#gateRange:not([hidden]){display:flex;align-items:center;gap:5px;flex:none}
+#gateRange .ge-switch{padding:2px}
+#gateRange button{height:18px;font-size:11px;padding:0 7px;border-radius:4px}
+#gateEdges{color:#f6ce84;white-space:nowrap}
+@container(max-width:385px){
+  #gateRange:not([hidden])~#gateHint{display:none}
+  #gateRange:not([hidden])~#gateUnits{margin-right:0}
+}
+.ge-singles,.ge-quads{display:grid;gap:4px}
+.ge-quads{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ge-right button{padding:0 8px;border-color:#343843;color:#d5d9e5;background:#20242e;height:24px}
+.ge-right button:hover:not(:disabled){background:#2d3342;color:white}
+.ge-right i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--quad)}
+#positive{--quad:var(--pos)}
+#negative{--quad:#8295b4}
+.ge-right :is(.ge-singles,.ge-quads) button{
+  display:grid;gap:0 6px;line-height:1.15;padding:3px 8px;background:#181c25;
+  text-align:right;grid-template-areas:"label secondary primary";grid-template-columns:1fr auto auto;height:28px
+}
+.ge-right :is(.ge-singles,.ge-quads) button:disabled{opacity:.78;border-style:dashed}
+.ge-right .ge-quads button{
+  grid-template-areas:"label secondary" "primary primary";grid-template-columns:auto 1fr;
+  grid-template-rows:1fr 1fr;gap:0 3px;height:40px
+}
+.ge-right button span{grid-area:label;display:flex;gap:5px;align-items:center}
+.ge-quads button span{color:var(--quad);font-weight:700}
+.ge-right :is(b,small){
+  grid-area:secondary;font-size:11px;font-weight:400;color:#c9cdd8
+}
+#gates:not([data-primary="counts"]) .ge-right small,#gates[data-primary="counts"] .ge-right b{
+  grid-area:primary;font-size:14px;font-weight:700;color:#f2f3f8
+}
+.ge-quads :is(b,small){text-align:right}
+#gates:not([data-primary="counts"]) .ge-quads small,#gates[data-primary="counts"] .ge-quads b{text-align:left}
+@container totals (max-width:200px){
+  .ge-right :is(.ge-singles,.ge-quads) button{padding-inline:4px;column-gap:3px}
+  .ge-right .ge-singles button{
+    grid-template-areas:"label primary" "secondary primary";grid-template-columns:1fr auto;
+    line-height:1;padding-block:1px;text-align:left
+  }
+  .ge-right button span{gap:3px}
+  .ge-right :is(b,small){font-size:10px}
+}
+@container totals (max-width:165px){
+  .ge-right i,.ge-files svg{display:none}
+  .ge-right .ge-singles button{font-size:10px}
+  #gates:not([data-primary="counts"]) .ge-right small,#gates[data-primary="counts"] .ge-right b{font-size:12px}
+}
+#gateManage{color:#dcd1ff}
+.ge-files button{flex:1;gap:4px;padding:0 5px}
+.ge-files svg{width:15px}
+#gateWrite{color:var(--green);border-color:#35675c}
+#gateEditorOptions .line{justify-content:space-between}
+#gateEditorOptions h2{font-size:17px}
+#gateEditorOptions .ge-check{display:flex}
+#gateEditorOptions #gateBound{width:88px}
+@media(max-width:1000px){
+  #gates{padding:10px 12px;--gutter:11px}
+  .ge-scales,.ge-pair-options{gap:8px}
+  .ge-switch button{padding:0 8px}
+  .ge-right button,.ge-actions button,.ge-axis input,.ge-axis select{font-size:11px}
+  .ge-heading{font-size:11px}
+}
+@media(max-width:735px){
+  #work:has(#drawer.editing:not(.shut)){min-height:615px}
+}
+.stacked #gates{
+  grid-template-columns:var(--controlDivider,1.3fr) minmax(156px,1fr);
+  grid-template-rows:minmax(0,1fr) var(--chartDivider,156px);--gutter:10px
+}
+.stacked .ge-center{grid-row:1;grid-column:1/3;gap:2px}
+.stacked :is(.ge-left,.ge-right){gap:3px}
+@media(max-width:405px){
+  .stacked #gates{grid-template-columns:var(--controlDivider,198px) minmax(136px,1fr);padding:6px;overflow:auto}
+  .ge-top{gap:1px}
+  .ge-scales label{gap:3px}
+}
+@container controls (max-width:260px){
+  .ge-axis{grid-template-columns:10px minmax(0,1fr) 34px 88px;gap:4px}
+  .ge-axis select{font-size:11px;padding-inline:2px}
+  .ge-scales label span{display:none}
+}
+@container controls (max-width:220px){
+  .ge-axis{grid-template-columns:9px minmax(0,1fr) 33px 81px;gap:3px}
+}
+@container(max-width:350px){
+  .ge-hints{flex-wrap:wrap;row-gap:2px}
+  #gateUnits{max-width:100%}
+}
+@container(max-width:235px){.ge-heading{flex-wrap:wrap;row-gap:1px}}
+@media(max-width:1080px){
+  .ge-scales label{gap:3px}
+  .ge-scales label span{display:none}
+}
+
+/* A single grid keeps the two native canvases and their input handlers in
+   place. The overview and chart share the left track independently of the
+   controls under the image. Compact windows retain the bottom drawer. */
+#heightDivider,#gates[data-dim="1"] #swapGate{display:none}
+.plotCanvas{display:flex;flex-direction:column;gap:4px}
+.plotFrame{position:relative;flex:1;min-height:0}
+#plotAxes{display:flex;align-items:center;gap:10px}
+.axisSwap{
+  flex:none;gap:4px;height:25px;padding:0 7px;border:1px solid #534c71;
+  background:#2e2943;color:#d5c8ff;font-size:11px;font-weight:700
+}
+.axisSwap svg{width:16px;height:16px;stroke-width:2}
+.axisSwap:hover:not(:disabled){background:#484064;border-color:var(--violet)}
+#swapGate{margin-right:auto}
+#swapGate:disabled{cursor:not-allowed}
+#gates[data-dim="2"] .ge-heading{flex-wrap:wrap;row-gap:3px}
+#formula{min-width:0}
+#gates[data-dim="2"] #formula{max-width:calc(100% - 65px)}
+@media(max-width:735px){
+  #plotAxes{font-size:11px;gap:6px}
+  #plotAxes .axisSwap{padding-inline:4px;height:23px}
+}
+#work.tall{
+  container:tabs / inline-size;
+  display:grid;grid-template-columns:var(--divider,38%) 9px var(--controlDivider,1.25fr) minmax(0,1fr);
+  grid-template-rows:auto minmax(0,1fr) 8px var(--drawerDivider,166px);
+  background:#14161d;min-height:0;
+}
+.tall #drawerDivider{grid-area:3 / 3 / 4 / -1}
+#work.tall :is(#views,#drawer,#gates,#plotPanel){display:contents}
+#work.tall #tabs{container-type:normal;grid-area:1 / 1 / 2 / -1}
+#work.tall #divider{display:grid;grid-area:2 / 2 / -1 / 3}
+.tall .detail{grid-area:2 / 3 / 3 / -1}
+.tall .ge-left,.tall .ge-right,.tall #plotTools{
+  padding:8px clamp(8px,1vw,18px);min-width:0
+}
+.tall .ge-left,.tall .ge-right{padding-block:5px}
+.tall .ge-left{grid-area:4 / 3;padding-right:clamp(12px,1vw,18px);gap:clamp(3px,calc((var(--drawerDivider) - 145px)/5),8px)}
+.tall .ge-right{grid-area:4 / 4;padding-left:9px}
+.tall #plotTools{
+  grid-area:4 / 3 / 5 / -1;width:auto;display:grid;align-content:center;
+  grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;
+}
+.tall #plotTools label{grid-template-columns:auto minmax(0,1fr)}
+.tall #plotTools #plotOptions{grid-column:1 / 3;justify-content:flex-start;gap:14px}
+#work.tall #plotTools small{grid-column:3;text-align:right;display:block}
+.tall .ge-center,.tall .plotCanvas{
+  grid-area:2 / 1 / -1 / 2;align-self:end;
+  display:flex;flex-direction:column;padding:12px 12px 9px;gap:8px;
+  min-width:0;min-height:0;height:100%;container-type:normal;overflow:hidden
+}
+.tall:has(#overviewPanel:not([hidden])) :is(.ge-center,.plotCanvas){height:calc(100% - var(--heightDivider,36%))}
+.tall .ge-heading,.tall .ge-hints{flex-wrap:wrap;row-gap:4px}
+.tall #formula small{display:none}
+.tall #gateHint{margin-left:auto}
+.tall #gateUnits{max-width:100%}
+.tall .plotFrame{border:1px solid #2b2f3b;border-radius:7px;background:#0e1118}
+.tall #plotAxes{gap:14px}
+#plotAxes strong{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#plotXLabel{color:#65e4bb}
+#plotYLabel{color:#ff93a6}
+.tall #overviewPanel{
+  grid-area:2 / 1 / -1 / 2;align-self:start;height:var(--heightDivider,36%);container-type:normal
+}
+.tall #heightDivider{display:grid}
+
+/* Internal splitters sit in the gutters, outside the controls and plots. */
+.ge-left,.ge-center,.ge-right,#plotTools{position:relative}
+:is(#gates,#plotPanel) .splitter{position:absolute;z-index:1}
+#controlDivider,#countDivider,#plotDivider{inset-block:0}
+#controlDivider,#plotDivider{right:calc(var(--gutter) / -2);transform:translateX(50%)}
+#countDivider{left:calc(var(--gutter) / -2);transform:translateX(-50%)}
+#chartDivider{display:none;bottom:calc(var(--gutter) / -2);inset-inline:0;transform:translateY(50%)}
+.stacked #chartDivider{display:grid}
+#plotPanel{--gutter:18px;gap:var(--gutter)}
+#work:not(.tall) #plotTools{width:var(--plotDivider,178px);flex:none}
+.tall #controlDivider{right:0;transform:none}
+.tall :is(#countDivider,#plotDivider),.stacked #countDivider{display:none}
+@media(max-width:735px){#plotPanel{--gutter:10px}}
+
+/* A native selector keeps keyboard support and the compact gate toolbar. */
+#gates[data-dim="1"] .ge-two,#gates[data-dim="2"] .ge-one{display:none}
+.ge-method{
+  position:relative;display:inline-flex;align-items:center;gap:4px;height:24px;
+  border:1px solid #3a4650;border-radius:5px;padding:0 6px;background:#1c242e;
+  color:#c9d8e2;font-size:11px;white-space:nowrap;cursor:pointer
+}
+.ge-method:focus-within{outline:2px solid var(--violet)}
+.ge-method:hover{border-color:#668782}
+.ge-method svg{width:12px;height:12px}
+.ge-method select{position:absolute;inset:0;opacity:0;cursor:pointer}
+#gateAdvice{
+  flex:none;font-size:11px;padding:3px 6px;color:#9be9d2;
+  background:#182d2d;border-radius:4px;line-height:1.35;text-align:center
+}
+#gateAdvice.warning{background:#332b20;color:#ffda8b}
+@container controls (max-width:330px){
+  .ge-top{gap:2px}
+  .ge-top #gateAuto{padding-inline:6px}
+  .ge-top .ge-switch button{padding-inline:7px}
+  .ge-top :is(#gateNext,#gatePrev){padding-inline:3px}
+}
+@container controls (max-width:290px){
+  .ge-top .ge-switch button{padding-inline:5px}
+  .ge-top :is(#gateNext,#gatePrev,#gateOptions){padding-inline:2px}
+  .ge-method{padding-inline:3px;gap:1px}
+}
+@container controls (max-width:265px){
+  .ge-top{gap:1px}
+  .ge-top .ge-switch{margin-right:0}
+  .ge-top :is(#gateNext,#gatePrev){padding-inline:0}
+  .ge-top #gateAuto{padding-inline:4px}
+  .ge-method{font-size:10px}
+}
+@container controls (max-width:235px){
+  .ge-method #methodLabel{display:none}
+  .ge-method svg{width:14px}
+}
+
+.ge-stat{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;row-gap:1px}
+#gateOdds{color:#a5dbff;white-space:nowrap;font-weight:600;font-size:11px;cursor:help}
+#gateCompare{color:#87e5da;background:#182e32;border-color:#30545a}
+#gateEditorOptions :is(input[type=number],select){width:100%;max-width:230px}
+.ge-review button{padding-inline:2px;gap:4px}
+.ge-review #gateManage{flex:1.15}
+@container totals (max-width:215px){
+  .ge-review button svg{display:none}
+  .ge-review button{font-size:10px}
+  .ge-review #gateManage{flex:1.35}
+}
+@container totals (max-width:149px){
+  .ge-review #gateManage span{display:none}
+  .ge-review #gateManage::after{content:'Manager'}
+  .ge-review #gateManage{flex:1}
+}
+#gateComparison{width:878px;max-width:96vw;padding:21px;background:#171b24}
+#gateComparison h2{font-size:18px}
+#gateComparison .line button{height:28px}
+#compareContext{margin:3px 0 16px;color:#bbc7db;font-size:12px;overflow-wrap:anywhere}
+.gc-list{border:1px solid #333b4c;border-radius:8px;overflow:auto;background:#11151c}
+#gateComparison table{width:100%;line-height:1.3;font-size:12px}
+#gateComparison :is(td,th){padding:8px 10px;height:36px;border-color:#29303d;cursor:default}
+#gateComparison td:first-child{color:#eceff6}
+#gateComparison th{font-size:11px;font-weight:600}
+#gateComparison tr:last-child td{border-bottom:none}
+#gateComparison td small{display:block;color:#abb8cf;font-weight:400;font-size:11px;margin-top:3px}
+#gateComparison tbody tr:hover td{background:#212935}
+#gateComparison .gc-skip{color:#afbacd;text-align:left;white-space:normal;font-size:11px}
+#gateComparison .gc-cut{color:#b6b0ff;font-weight:600}
+#gateComparison tr[data-method=current] td{background:#272435;color:#d7caff}
+#gateComparison[data-axes="1"] th:is(:nth-child(4),:nth-child(5),:nth-child(6)){display:none}
+#gateComparison td button{height:26px;border-color:#335b56;color:#8de5d1;background:#16302e;font-size:11px}
+#gateComparison td button:hover{background:#24534e;color:#f5fffe}
+.gc-score>div{height:3px;margin:4px 0 1px auto;width:54px;background:#434d5f;border-radius:3px}
+.gc-score>div>div{height:100%;background:#78d6bc;border-radius:3px}
+#compareStatus{margin-top:14px;color:#b9aff8;font-size:12px}
+#gateComparison>small{display:block;line-height:1.5}
+@media(max-width:760px){
+  #gateComparison{padding:13px}
+  #gateComparison :is(td,th){padding-inline:6px;font-size:11px}
+}

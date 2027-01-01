@@ -1,0 +1,368 @@
+{
+  "sample": "MCMICRO Exemplar-002",
+  "input_files": "exemplar-002-sha256.json",
+  "packages": {
+    "ashlar": "1.20.0",
+    "basicpy": "2.0.0",
+    "torch": "2.7.1+cpu",
+    "tifffile": "2024.9.20",
+    "numpy": "1.26.4",
+    "scikit-image": "0.24.0"
+  },
+  "settings": {
+    "overlap": 25.0,
+    "pixel": 0.6499999761581421,
+    "shift": 30.0,
+    "anchor": 0,
+    "workers": 4,
+    "correction": "supplied",
+    "samples": 16,
+    "device": "cpu",
+    "names": [
+      "DNA_1",
+      "AF488",
+      "AF555",
+      "AF647",
+      "DNA_2",
+      "A488_background",
+      "A555_background",
+      "A647_background",
+      "DNA_3",
+      "FDX1",
+      "CD357",
+      "CD1D",
+      "DNA_4",
+      "CD163",
+      "CD3D",
+      "CD31",
+      "DNA_5",
+      "LDH",
+      "CD66B",
+      "VDAC1",
+      "DNA_6",
+      "ELANE",
+      "CD57",
+      "CD45",
+      "DNA_7",
+      "CD11B",
+      "SMA",
+      "CD16",
+      "DNA_8",
+      "ECAD",
+      "FOXP3",
+      "NCAM",
+      "DNA_9",
+      "CD4",
+      "KERATIN",
+      "CD14",
+      "DNA_10",
+      "IBA1",
+      "CD1B",
+      "CD8A"
+    ]
+  },
+  "shape_yx": [
+    6225,
+    6192
+  ],
+  "registration": {
+    "edges": 49,
+    "accepted": 41,
+    "components": 2,
+    "warnings": [
+      "2 separate tile groups. Inspect seams and the reference channel."
+    ],
+    "predicted_per_later_cycle": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "max_abs_coordinate_difference_px": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "reference_components_zero_based": [
+      [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14
+      ],
+      [
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29
+      ]
+    ]
+  },
+  "supplied": {
+    "seconds": 42.34,
+    "profile_application": "matched independent (raw - dark) / flat before interpolation on first DNA tile",
+    "split_ROIs_and_4x_box_means": 12
+  },
+  "fitted": {
+    "seconds": 74.443,
+    "same_positions_as_supplied": true,
+    "profiles": 40,
+    "converged": 40,
+    "profile_application": "matched independent (raw - dark) / flat before interpolation on first DNA tile",
+    "split_ROIs_and_4x_box_means": 12
+  },
+  "story": {
+    "file": "Mosaic-Exemplar-002.html",
+    "channels": [
+      "DNA_1",
+      "KERATIN",
+      "CD45",
+      "SMA",
+      "CD3D",
+      "CD4",
+      "CD8A",
+      "ECAD",
+      "CD31",
+      "CD163",
+      "AF488",
+      "AF555",
+      "AF647",
+      "DNA_2",
+      "A488_background",
+      "A555_background",
+      "A647_background",
+      "DNA_3",
+      "FDX1",
+      "CD357",
+      "CD1D",
+      "DNA_4",
+      "DNA_5",
+      "LDH",
+      "CD66B",
+      "VDAC1",
+      "DNA_6",
+      "ELANE",
+      "CD57",
+      "DNA_7",
+      "CD11B",
+      "CD16",
+      "DNA_8",
+      "FOXP3",
+      "NCAM",
+      "DNA_9",
+      "CD14",
+      "DNA_10",
+      "IBA1",
+      "CD1B"
+    ],
+    "limits": {
+      "DNA_1": [
+        179.0,
+        62012.294999999925
+      ],
+      "KERATIN": [
+        17.0,
+        13666.0
+      ],
+      "CD45": [
+        0.0,
+        2334.0
+      ],
+      "SMA": [
+        128.0,
+        15025.647499999963
+      ],
+      "CD3D": [
+        134.0,
+        6792.647499999963
+      ],
+      "CD4": [
+        196.0,
+        3996.0
+      ],
+      "CD8A": [
+        192.0,
+        7412.647499999963
+      ],
+      "ECAD": [
+        488.0,
+        6783.0
+      ],
+      "CD31": [
+        349.0,
+        25391.647499999963
+      ],
+      "CD163": [
+        416.0,
+        11414.0
+      ],
+      "AF488": [
+        197.0,
+        2460.0
+      ],
+      "AF555": [
+        71.0,
+        7478.532499999739
+      ],
+      "AF647": [
+        182.0,
+        6552.0
+      ],
+      "DNA_2": [
+        178.0,
+        62431.64749999996
+      ],
+      "A488_background": [
+        171.0,
+        1130.0
+      ],
+      "A555_background": [
+        69.0,
+        943.0
+      ],
+      "A647_background": [
+        242.0,
+        380.0
+      ],
+      "DNA_3": [
+        109.0,
+        40230.64749999996
+      ],
+      "FDX1": [
+        324.0,
+        8278.0
+      ],
+      "CD357": [
+        177.0,
+        2908.6474999999627
+      ],
+      "CD1D": [
+        512.0,
+        3074.0
+      ],
+      "DNA_4": [
+        76.0,
+        36433.64749999996
+      ],
+      "DNA_5": [
+        79.0,
+        37626.0
+      ],
+      "LDH": [
+        197.0,
+        15179.0
+      ],
+      "CD66B": [
+        141.0,
+        689.0
+      ],
+      "VDAC1": [
+        518.0,
+        15999.647499999963
+      ],
+      "DNA_6": [
+        0.0,
+        34937.0
+      ],
+      "ELANE": [
+        0.0,
+        1741.0
+      ],
+      "CD57": [
+        0.0,
+        1826.0
+      ],
+      "DNA_7": [
+        58.0,
+        21812.294999999925
+      ],
+      "CD11B": [
+        225.35000000000218,
+        3782.0
+      ],
+      "CD16": [
+        273.0,
+        2338.6474999999627
+      ],
+      "DNA_8": [
+        56.0,
+        26505.0
+      ],
+      "FOXP3": [
+        123.0,
+        1308.0
+      ],
+      "NCAM": [
+        779.0,
+        4857.647499999963
+      ],
+      "DNA_9": [
+        56.0,
+        27531.0
+      ],
+      "CD14": [
+        116.0,
+        25755.294999999925
+      ],
+      "DNA_10": [
+        49.0,
+        22256.0
+      ],
+      "IBA1": [
+        204.0,
+        14737.0
+      ],
+      "CD1B": [
+        127.0,
+        501.0
+      ]
+    },
+    "scale": 4,
+    "width": 1548,
+    "height": 1557,
+    "tiles": 840,
+    "levels": 3,
+    "bytes": 86407745,
+    "seconds": 100.63,
+    "viewer_png_tiles": 840,
+    "matching_level_zero_pixels": 96409440
+  },
+  "ten_channel_test": {
+    "matching_level_zero_pixels": 24102360,
+    "viewer_png_tiles": 210
+  }
+}

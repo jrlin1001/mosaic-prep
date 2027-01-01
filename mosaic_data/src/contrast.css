@@ -1,0 +1,16 @@
+.ch{gap:6px}
+.ch span{width:clamp(62px,30%,110px)}
+.contrastButton{color:#aeb6ce;height:24px;width:24px;flex:none;margin-right:-3px;padding:2px}
+.contrastButton svg{width:15px;height:15px}
+.contrastButton.adjusted{color:var(--green)}
+.contrastButton[aria-expanded=true]{background:#393254;color:#dfd5ff}
+#focusMarker{padding-right:24px}
+#focusContrast{float:right;margin-top:-23px}
+#contrastEditor{margin:3px 0 8px;padding:8px 10px;background:#12151d;border:1px solid #373b4a;border-radius:8px;color:#ccd1e2;font-size:11px}
+#contrastEditor .line{gap:5px;margin-bottom:5px}
+#contrastEditor b{margin-right:auto}
+#contrastEditor button{font-size:11px;line-height:1.1;height:24px;padding:0 6px}
+#contrastAuto{color:#8aedd6;background:#173530;border-color:#315d54}
+#contrastEditor .levelControl{display:grid;align-items:center;gap:9px;grid-template-columns:46px minmax(28px,1fr) 49px;min-height:27px}
+#contrastEditor input[type=number]{width:100%;padding:2px 4px;background:#1c202b;border:1px solid #3a3f51;border-radius:4px;text-align:right;appearance:textfield}
+#contrastEditor input::-webkit-inner-spin-button{appearance:none}

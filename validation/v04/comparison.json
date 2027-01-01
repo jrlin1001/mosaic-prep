@@ -1,0 +1,97 @@
+{
+  "max_ashlar_position_error_px": 0.0,
+  "max_same_pixels_abs_error": 0.0,
+  "count": 43175,
+  "intensities": 1727000,
+  "old_markers_preserved": 32,
+  "added": 8,
+  "all_appended_equal_fresh": true,
+  "mask_unchanged": true,
+  "earlier_columns_preserved": true,
+  "pearson_median": 0.9999589747426973,
+  "pearson_min": 0.9999019164670366,
+  "pearson_max": 0.9999906225437707,
+  "least_correlated": "A647_background",
+  "normalized_mae_median": 0.0027497827421387433,
+  "initial": {
+    "elapsed_seconds": 77.61,
+    "peak_rss_MiB": 897.0
+  },
+  "incremental": {
+    "elapsed_seconds": 31.404,
+    "peak_rss_MiB": 1184.2
+  },
+  "fresh": {
+    "elapsed_seconds": 83.813,
+    "peak_rss_MiB": 962.9
+  },
+  "original": {
+    "elapsed_seconds": 133.486,
+    "peak_rss_MiB": 507.2
+  },
+  "same": {
+    "elapsed_seconds": 57.051,
+    "peak_rss_MiB": 3354.9
+  },
+  "registration_s": {
+    "eight": 52.543,
+    "appended": 9.936,
+    "extended": 13.055,
+    "ten": 53.961
+  },
+  "stock": {
+    "seconds": 480.040629254,
+    "registration": 98.54573774100027,
+    "render": 380.94507557999987,
+    "bytes": 3083630182
+  },
+  "segmentation": {
+    "engine": "Cellpose",
+    "version": "3.1.1.3",
+    "model": "nuclei",
+    "weights_sha256": "89ca45e4a45048d5010d29621466b1274b91b3dcb9714dce9f9e90a9a8671303",
+    "channels": [
+      "DNA_1"
+    ],
+    "diameter_px": 17,
+    "flow": 0.4,
+    "cell_probability": 0.0,
+    "min_size": 15,
+    "device": "cpu",
+    "shape_yx": [
+      6225,
+      6192
+    ],
+    "normalization": [
+      [
+        167.0,
+        64041.109999999986
+      ]
+    ],
+    "window": 1280,
+    "halo": 64,
+    "edges_yx": [
+      [
+        0,
+        1245,
+        2490,
+        3735,
+        4980,
+        6225
+      ],
+      [
+        0,
+        1238,
+        2476,
+        3715,
+        4953,
+        6192
+      ]
+    ],
+    "matched_across_windows": 4800,
+    "count": 43175,
+    "mask_sha256": "0d03d8b09818af73c6dbaf43f154747cfe664d728709aa3a58b49bc5dc07458e",
+    "seconds": 795.01,
+    "removed_after_merge": 26
+  }
+}

@@ -1,0 +1,238 @@
+"""Match incoming raw anchor fields directly against the stitched reference."""
+
+import shutil, time
+import numpy as np
+import cv2
+import tifffile as tf
+from pixels import plane, profile
+from source import discover, stamp, save
+from stitched import check_names
+
+
+def highpass(a):
+    f = a.astype(np.float32)
+    return cv2.GaussianBlur(f, (0, 0), 1) - cv2.GaussianBlur(f, (0, 0), 5)
+
+
+def peak(a, b):
+    scores = cv2.matchTemplate(a, b, cv2.TM_CCOEFF_NORMED)
+    _, s, _, (x, y) = cv2.minMaxLoc(scores)
+    p = np.array([y, x], float)
+    if y == 0 or x == 0 or y == len(scores) - 1 or x == scores.shape[1] - 1:
+        return p, 0.0
+    for k, row in enumerate((scores[:, x], scores[y])):
+        i = int(p[k])
+        lo, mid, hi = map(float, row[i - 1 : i + 2])
+        den = 2 * mid - lo - hi
+        if den > 0:
+            p[k] += 0.5 * (hi - lo) / den
+    return p, s
+
+
+def match(v, g, i, center, anchor):
+    # Discard the outer margin to avoid seams and uncovered border pixels.
+    raw = plane(g, i, anchor)
+    h, w = raw.shape
+    margin = max(4, min(h, w) // 12)
+    if min(h, w) < 48:
+        raise ValueError(
+            "Registration requires fields at least 48 pixels wide and high."
+        )
+    r = max(24, round(max(h, w) * 0.20))
+    y, x = np.rint(center).astype(int) - r
+    l, t = max(x, 0), max(y, 0)
+    right, bottom = min(v.w, x + w + 2 * r), min(v.h, y + h + 2 * r)
+    if right <= l or bottom <= t:
+        return center, 0.0
+    patch = np.zeros((h + 2 * r, w + 2 * r), raw.dtype)
+    for py in range(t, bottom, 2048):
+        for px in range(l, right, 2048):
+            block = v.read(
+                v.settings["anchor"],
+                px,
+                py,
+                min(2048, right - px),
+                min(2048, bottom - py),
+            )
+            patch[py - y : py - y + len(block), px - x : px - x + block.shape[1]] = (
+                block
+            )
+    a = highpass(patch)
+    b = highpass(raw)[margin:-margin, margin:-margin]
+    if b.std() < 0.01:
+        return center, 0.0
+    step = 4 if min(h, w) >= 512 else 1
+    if step > 1:
+
+        def small(z):
+            return cv2.blur(z, (step, step))[::step, ::step]
+
+        coarse, _ = peak(small(a), small(b))
+        iy, ix = np.maximum(0, np.rint(coarse * step).astype(int) - 8)
+        a = a[iy : iy + len(b) + 16, ix : ix + b.shape[1] + 16]
+        y += iy
+        x += ix
+    if np.any(np.array(a.shape) < np.array(b.shape)):
+        return center, 0.0
+    p, score = peak(a, b)
+    return p + [y, x] - margin, score
+
+
+def register(v, g, anchor, overlap, log):
+    nominal = (
+        np.array(g["stage"]) / v.settings["pixel"]
+        if g["stage"]
+        else np.array(g["rc"]) * np.rint(np.array(g["size"]) * (1 - overlap / 100))
+    )
+    nominal -= nominal.min(axis=0)
+    center = nominal + (np.array([v.h, v.w]) - nominal.max(axis=0) - g["size"]) / 2
+    positions = []
+    scores = []
+    for i, p in enumerate(center):
+        log("align", f"{g['names'][anchor]} · field {i + 1}/{len(center)}")
+        q, s = match(v, g, i, p, anchor)
+        positions.append(q)
+        scores.append(s)
+    pos = np.array(positions)
+    good = np.array(scores) >= 0.20
+    if good.sum() < max(1, np.ceil(0.5 * len(good))):
+        raise ValueError(
+            f"Only {good.sum()}/{len(good)} fields matched. Check the common marker, stage orientation, coverage and calibration."
+        )
+    X = np.c_[nominal, np.ones(len(center))]
+    for _ in range(3):
+        pred = X @ np.linalg.lstsq(X[good], pos[good], rcond=None)[0]
+        residual = np.linalg.norm(pred - pos, axis=1)
+        ok = good & (residual <= max(12, 4 * np.median(residual[good])))
+        if np.array_equal(ok, good):
+            break
+        good = ok
+    if not good.all():
+        if good.sum() < max(3, np.ceil(0.5 * len(good))) or np.linalg.matrix_rank(
+            X[good]
+        ) != np.linalg.matrix_rank(X):
+            raise ValueError("Too few reliable matches to estimate missing positions.")
+        pred = X @ np.linalg.lstsq(X[good], pos[good], rcond=None)[0]
+        pos[~good] = pred[~good]
+        log(
+            "warning",
+            f"{g['names'][anchor]} · {(~good).sum()} field(s) estimated from stage geometry. Inspect before analysis.",
+        )
+    if (np.abs(pos - center) > np.maximum(np.array(g["size"]) * 0.28, 32)).any():
+        raise ValueError("Large stage discrepancy. Check coverage and calibration.")
+    return dict(
+        positions_yx=pos.tolist(),
+        anchor=anchor,
+        ncc=scores,
+        estimated=np.flatnonzero(~good).tolist(),
+        method="stitched-ncc",
+    )
+
+
+def extend(v, src, folder, names, log, moving_anchor=0, correction="auto", overlap=10):
+    from project import overview
+
+    v.verify()
+    t = time.perf_counter()
+    added = discover(src)
+    if names is None:
+        names = overview(src, v)["names"]
+    check_names(v.names + names, len(v.names) + sum(len(g["names"]) for g in added))
+    if correction not in ("auto", "supplied", "fit", "none") or not 1 <= overlap <= 45:
+        raise ValueError("Invalid correction or overlap.")
+    allgroups = v.groups + added
+    files = stamp(allgroups)
+    used = set()
+    from pathlib import Path
+
+    for g in allgroups:
+        for f in set(g["files"]):
+            stat = Path(f).stat()
+            index = stat.st_dev, stat.st_ino
+            if index in used:
+                raise ValueError("Cycle already included.")
+            used.add(index)
+    warnings = list(v.meta["warnings"])
+
+    def emit(step, message):
+        if step == "warning":
+            warnings.append(message)
+        log(step, message)
+
+    folder.mkdir(parents=True)
+    audit = list(v.meta["alignment"])
+    for source in v.folder.glob("flat_*.tif"):
+        shutil.copy2(source, folder / source.name)
+    offset = 0
+    for j, g in enumerate(added, len(v.groups)):
+        if not g["stage"] and "rc" not in g:
+            raise ValueError(
+                "Supply new raw multi-field OME cycles or rXX_cYY grid tiles."
+            )
+        if (
+            g["dtype"] != v.dtype.name
+            or g["size"] != allgroups[1]["size"]
+            or (g["pixel"] and abs(g["pixel"] - v.settings["pixel"]) > 0.0001)
+        ):
+            raise ValueError(
+                "Match reference bit depth and calibration. Use a common raw field size."
+            )
+        if not g["pixel"]:
+            emit(
+                "warning",
+                "Missing tile spacing metadata. Assuming the reference pixel size.",
+            )
+        if not 0 <= moving_anchor < len(g["names"]):
+            raise ValueError("Check the alignment channel for incoming cycles.")
+        n = len(g["names"])
+        g["names"] = names[offset : offset + n]
+        offset += n
+        supplied = "ffp" in g and "dfp" in g
+        mode = (
+            ("supplied" if supplied else "none") if correction == "auto" else correction
+        )
+        if mode == "none" and correction == "auto":
+            emit(
+                "warning",
+                g["names"][0]
+                + ": no paired illumination profiles. Added without correction.",
+            )
+        g.update(correction=mode, overlap=overlap)
+        if mode == "supplied":
+            if not supplied:
+                raise ValueError("Missing supplied illumination profiles.")
+            for c in range(n):
+                if profile(g["ffp"], c, g["size"]).min() <= 0:
+                    raise ValueError("Invalid flat field.")
+                profile(g["dfp"], c, g["size"])
+        if mode == "fit":
+            from stitch import fit_profile
+
+            for c in range(n):
+                emit("correct", g["names"][c])
+                flat, _, done = fit_profile(
+                    g, c, v.settings["samples"], v.settings["device"]
+                )
+                tf.imwrite(folder / f"flat_{j + 1:02d}_{c + 1:02d}.tif", flat)
+                if not done:
+                    emit("warning", g["names"][c] + " fit did not converge.")
+        audit.append(register(v, g, moving_anchor, overlap, emit))
+    if files != stamp(allgroups):
+        raise ValueError("Source changed during append.")
+    v.verify()
+    meta = dict(
+        v.meta,
+        settings=dict(v.settings, names=v.names + names),
+        groups=allgroups,
+        alignment=audit,
+        warnings=warnings,
+        sources=files,
+        seconds=round(time.perf_counter() - t, 3),
+        previous_channels=len(v.names),
+        appended_to=str(v.folder.resolve()),
+        fitted_profiles={
+            p.name: [p.stat().st_size, p.stat().st_mtime_ns]
+            for p in folder.glob("flat_*.tif")
+        },
+    )
+    save(folder / "project.json", meta)
