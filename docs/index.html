@@ -21,7 +21,7 @@
   <a class="skip" href="#start">Skip to walkthrough</a>
   <header>
     <nav class="wrap" aria-label="Main navigation">
-      <a class="brand" href="#top"><img src="assets/mosaic.svg" alt="" width="34" height="34">Mosaic Prep <span>v1.1</span></a>
+      <a class="brand" href="#top"><img src="assets/mosaic.svg" alt="" width="34" height="34">Mosaic Prep <span>v1.2</span></a>
 
       <div class="links">
         <a href="#start">Start</a>
@@ -40,9 +40,9 @@
     <div class="hero">
       <div class="wrap">
         <div class="intro">
-          <p class="eyebrow">Source v1.1 · Windows preview v0.9</p>
+          <p class="eyebrow">Source v1.2 · Windows preview v0.9</p>
           <h1>From image tiles <span>to single cells</span></h1>
-          <p class="lede">Start from raw fields or an Orion slide. Add later cycles, check where tissue changed and resume a batch on your own computer.</p>
+          <p class="lede">Start from raw fields or an Orion slide. Add cycles, check background and compare segmentation in several tissue regions before measuring the slide on your computer.</p>
           <div class="actions">
             <a href="#start" class="button primary">Start tutorial <svg aria-hidden="true" class="down"><use href="#right"/></svg></a>
             <a class="button secondary" data-windows href="https://github.com/jrlin1001/mosaic-prep/releases/download/v0.9.0/Mosaic-Prep-0.9.0-Windows-x64.zip"><svg aria-hidden="true"><use href="#download"/></svg><span>Windows v0.9 ZIP</span></a>
@@ -268,11 +268,35 @@ sample/markers.csv</code></pre>
             <li>Open <strong>Image QC</strong>. Set the reference to DNA_1, choose 4 windows per axis and a 256-pixel width, then <strong>Generate report</strong>. Inspect the tissue map and matched crops. Follow each flag back to the slide before excluding anything.</li>
           </ol>
           <p class="check"><svg aria-hidden="true"><use href="#check"/></svg><span><strong>In the ten-cycle example</strong> the report sampled 16 windows on each of 40 channels. That covers 2.72% of the image. A separate check verified the subtraction at all 38,545,200 pixels.</span></p>
+          <figure>
+            <a class="shot" href="assets/image-qc.jpg"><img src="assets/image-qc.jpg" width="1160" height="900" loading="lazy" alt="A 12-channel review of the synthetic slide. CD45 shows uneven signal. DNA_3 and the other cycle 3 channels contain 2.78% zero pixels in the sample."><svg aria-hidden="true"><use href="#zoom"/></svg></a>
+            <figcaption>Image QC on the unchanged three-cycle demo. CD45 varies across tissue. In cycle 3 the zero fraction increases across all four channels. Compare DNA_1 with DNA_3 to locate the simulated dropout.</figcaption>
+          </figure>
           <p>Each report folder includes an offline HTML page, channel and window CSVs, and a JSON summary. Its native crops may contain sensitive tissue data. <a href="https://github.com/jrlin1001/mosaic-prep/blob/main/QUALITY.md">Correction settings and limitations</a> · <a href="https://github.com/jrlin1001/mosaic-prep/tree/main/validation/v11">Reproduce both checks</a></p>
         </section>
         <section id="cells">
           <p class="eyebrow">05 · Segmentation and quantification</p>
-          <h2>Check a crop before measuring the slide</h2>
+          <h2>Compare methods in several tissue regions</h2>
+          <p>The fastest way to try this is the <a href="#append-demo">three-cycle demo</a>. Open the final appended project. Save or export an existing review before changing your segmentation. You can also work on a separate copy of the project.</p>
+          <ol>
+            <li>Click a dense region and choose <strong>Pin crop</strong>. Use <strong>Fit slide</strong>, click a second location with faint signal and pin it. You can save up to six centers.</li>
+            <li>Choose <strong>Cell analysis</strong>. With <strong>Nuclei</strong>, DNA_1 and diameter 17 px, open <strong>Compare settings across tissue regions</strong> and click <strong>Add settings</strong>. Switch to <strong>Watershed</strong> and add that setting. Enter 4 px for <strong>Nuclear expansion</strong> and add a third setting.</li>
+            <li>Select <strong>Compare crops</strong>. Inspect splits, merged nuclei and predictions over empty tissue. Check how the measurement area changes with expansion. The foreground Dice score measures overlap and does not identify the more accurate method.</li>
+            <li>Click <strong>Use these settings</strong> to return to the analysis dialog. No full slide runs until you select <strong>Run analysis</strong>.</li>
+          </ol>
+          <figure>
+            <a class="shot" href="assets/compare-regions.jpg"><img src="assets/compare-regions.jpg" width="1160" height="788" loading="lazy" alt="Three native overlays in Mosaic Prep showing Cellpose nuclei, watershed nuclei and four-pixel expansion on the same synthetic DNA image."><svg aria-hidden="true"><use href="#zoom"/></svg></a>
+            <figcaption>The center of the synthetic slide. Expansion preserves 558 watershed labels while increasing their area from 17.5% to 49.2% of this crop. The extra area is a geometric estimate. Times include initialization.</figcaption>
+          </figure>
+          <h3>Why check more than one region?</h3>
+          <p>Two 512 × 512 px DNA_1 crops of Exemplar-002 produced very different levels of agreement. Neither has a manual reference. Zoom in and examine low-signal areas before applying a method across the slide.</p>
+          <table><thead><tr><th>Crop center (x, y)</th><th>Cellpose</th><th>Watershed</th><th>Dice</th></tr></thead><tbody>
+            <tr><th scope="row">1,510 · 4,620</th><td>826</td><td>505</td><td>0.856</td></tr>
+            <tr><th scope="row">2,850 · 2,850</th><td>3</td><td>171</td><td>0.004</td></tr>
+          </tbody></table>
+          <p>Full-slide watershed identified 2,775 objects in the synthetic image. Foreground Dice was 0.886 against the supplied 2,780-object mask. The full-slide run uses slide-wide calibration. <a href="https://github.com/jrlin1001/mosaic-prep/tree/main/validation/v12">See both experiments and validation code</a>.</p>
+          <details><summary>Use a custom model, Mesmer or UnMICST</summary><p>Custom Cellpose weights require a verified local file. Mesmer and UnMICST with S3Segmenter require separately installed models and runtimes. Their interfaces were checked with stand-ins. Validate the actual model on your tissue before use. <a href="https://github.com/jrlin1001/mosaic-prep/blob/main/OPTIONAL_MODELS.md">Configure optional models</a>.</p></details>
+          <h3>Measure the full slide</h3>
           <ol>
             <li>Click a representative tissue region, then open <strong>Cell analysis</strong>. Select <strong>Nuclei</strong> with the DNA marker, or choose <strong>Cyto3</strong> for whole cells with an appropriate membrane or cytoplasmic marker.</li>
             <li>Set the approximate object diameter in native pixels. Choose <strong>Test crop</strong>. Source installations may need internet access to download weights on first use. Check outlines in both crowded and sparse tissue.</li>
@@ -501,6 +525,7 @@ sample/markers.csv</code></pre>
             <summary>The mask still covers tissue that has disappeared</summary>
             <p>Compare the DNA channels at the same location. Prep includes zero-valued pixels in the analysis table. The separate adaptive review CSV marks possible loss and missing coverage with blanks in just the affected cycle. Review affected regions before interpreting weak signals. If the tissue changed substantially, disable mask reuse and segment again.</p>
           </details>
+          <details><summary>The cycle QC report disappeared after reanalysis</summary><p>The old flags belong to an earlier mask. Use <strong>Refresh cycle QC</strong> on the toolbar to create a new revision, then open a fresh review. A saved gate based on the previous CellIDs may no longer apply.</p></details>
           <details>
             <summary>Open in Mosaic Data is missing</summary>
             <p>Check that your project has a completed table. For a mask-only project, open <strong>Cell analysis</strong> and choose <strong>Quantify the current mask</strong>. The review CSV limit is 256 MiB.</p>
