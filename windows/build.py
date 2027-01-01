@@ -17,7 +17,7 @@ runtime = dest / "runtime"
 site = runtime / "Lib" / "site-packages"
 models = dest / "models"
 exe = dest / "Start Mosaic Prep.exe"
-VERSION = "1.8.0"
+VERSION = "1.9.0-dev"
 archive = out / f"Mosaic-Prep-{VERSION}-Windows-x64.zip"
 
 
@@ -148,6 +148,10 @@ for f in [
     src / "UNMICST.md",
     src / "QUALITY.md",
     src / "BATCH.md",
+    src / "BATCH_MANAGER.md",
+    src / "BATCH_INPUTS.md",
+    src / "BATCH_HISTOLOGY.md",
+    src / "BATCH_SCHEDULING.md",
     src / "ADAPTIVE.md",
     src / "LOCAL.md",
     src / "LOSS.md",

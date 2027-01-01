@@ -1,0 +1,141 @@
+/* Keep processing controls and review together in the slide workspace. */
+#batchDialog{
+  width:min(1200px,96vw);height:min(850px,95dvh);max-width:100vw;max-height:100dvh;
+  padding:0;background:#151820;overflow:hidden;color:#eff1fa;
+  --faint:#a9afc2;--field:#10131b;--soft:#1d212c;
+  font:13px/1.45 Interface,"Segoe UI",sans-serif
+}
+#batchDialog[open]{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto}
+#batchDialog :is(input,button,select){font:inherit;line-height:1.35;padding:8px 11px;min-width:0}
+#batchDialog :is(input,select){background:var(--field);border-color:#383e4c}
+#batchDialog :is(input,select,button):focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+#batchDialog input:is([type=checkbox],[type=radio]){width:15px;height:15px;margin:0;flex:none;accent-color:var(--mint);cursor:pointer}
+#batchDialog button{cursor:pointer;transition:background .12s,border-color .12s}
+#batchDialog button:disabled{opacity:.5;cursor:default}
+#batchDialog button:not(:disabled):hover{border-color:#9890c5}
+#batchDialog button.primary{font-weight:700;color:#161326;background:#b6a4ff}
+#batchDialog button.primary:hover{background:#cbbfff}
+#batchDialog :is(b,strong,h2){font-weight:700}
+#batchDialog h2{font-size:18px;margin:0}
+#batchDialog h3{margin:0;font-size:11px;letter-spacing:.105em;color:#d2d5e3}
+#batchDialog label{margin:11px 0 0;font-size:12px;color:#c0c5d7}
+#batchDialog label :is(input,select){margin-top:4px;color:#f1f3fa}
+#batchDialog :is(small,p,.bm-muted){font-size:12px;color:var(--faint)}
+#batchDialog p{margin:9px 0;line-height:1.5}
+#batchDialog .bm-line{display:flex;align-items:center;gap:9px;min-width:0}
+#batchDialog .bm-line>:is(input:not([type=radio]),select){flex:1}
+#batchDialog .bm-line>label{margin:0}
+#batchDialog .bm-line>button{white-space:nowrap;flex:none}
+#batchDialog .bm-action{color:#c6bdff;border-color:#554d80;background:#332e51;font-weight:700}
+#batchDialog .bm-action:hover{background:#413963}
+#batchDialog .bm-link{background:none;color:var(--accent);font-size:12px;padding:5px;border-color:transparent}
+#batchDialog .bm-head{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;background:#1a1d28;padding:12px 21px;border-bottom:1px solid var(--edge)}
+#batchDialog :is(.bm-brand,.bm-close,.bm-tabs,.bm-sources){display:flex;align-items:center;gap:9px}
+#batchDialog .bm-brand svg{color:var(--accent)}
+#batchDialog .bm-close{justify-content:flex-end}
+#batchDialog #bClose{font-size:24px;line-height:1;padding:3px 7px;background:transparent;border-color:transparent}
+#batchDialog :is(.bm-tabs,.bm-sources){background:#10121a;gap:3px;padding:3px;border-radius:9px}
+#batchDialog :is(.bm-tabs,.bm-sources) button{flex:1;white-space:nowrap;background:none;border:none;color:#b7bdcd;font-size:12px;padding:8px 15px}
+#batchDialog :is(.bm-tabs,.bm-sources) button[aria-pressed=true]{background:#343047;color:#d3c6ff;font-weight:700}
+#batchDialog .bm-panel{grid-row:3;display:grid;min-height:0}
+#batchDialog :is(#bSetup,.bm-split){display:grid;grid-template-columns:minmax(0,1fr) minmax(316px,32%);min-height:0}
+#batchDialog .bm-scroll{overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;min-height:0;padding:20px 23px}
+#batchDialog :is(.bm-right,#bDetail){border-left:1px solid var(--edge);background:#191c25}
+#batchDialog #bCount{margin-left:5px}
+#batchDialog :is(#bAdd,#bSaveTemplate,#bSavePlan,#bExports){margin-left:auto}
+#batchDialog .bm-sources{margin:14px 0 12px}
+#batchDialog .bm-sources button{padding:8px}
+#batchDialog .bm-files{padding:13px 0 0;margin-top:15px;border-top:1px solid var(--edge)}
+#batchDialog .bm-files button{font-size:12px;padding:6px 9px}
+#bEmpty{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:9px;text-align:center;margin:19px 0;color:#abb2cc;border:1px dashed #44495e;border-radius:12px;background:#191d29;min-height:210px;padding:20px}
+#bEmpty b{font-size:15px;color:#e8eaf3}
+#bEmpty svg{margin-bottom:6px;color:#706696}
+#batchDialog .bm-pill{border-radius:6px;background:#282e3b;color:#bdc6dd;padding:3px 7px;font-size:11px;white-space:nowrap}
+#batchDialog .bm-pill.he{background:#412d42;color:#ffbde9}
+#batchDialog .bm-pill.running{background:#322f52;color:#c9c2ff}
+#batchDialog .bm-pill.complete{background:#143c36;color:var(--mint)}
+#batchDialog .bm-pill.failed{background:#462633;color:#ff96ac}
+#batchDialog .bm-specimen{background:var(--soft);border:1px solid #353a49;border-radius:9px;margin-top:8px;padding:6px 14px}
+#batchDialog .bm-specimen.editing{padding-bottom:14px;border-color:#857ab9}
+#batchDialog .bm-expand{display:flex;align-items:center;flex:1;text-align:left;gap:10px;padding:7px 2px;min-width:0;white-space:normal;background:none;border:0}
+#batchDialog .bm-expand:hover{color:var(--mint)}
+#batchDialog .bm-expand :is(b,small){display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#batchDialog .bm-chevron{margin-left:4px;font-size:18px;color:var(--accent)}
+#batchDialog .bm-block{border-top:1px solid #353947;margin:10px 0;padding-top:10px}
+#batchDialog .bm-block .bm-line{margin-bottom:7px}
+#batchDialog .bm-block label:first-child{width:55px}
+#batchDialog .bm-small{display:flex;align-items:center;gap:6px}
+#batchDialog .bm-small input{max-width:62px;margin:0}
+#batchDialog .bm-twin{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#batchDialog .bm-checks{gap:18px;margin:16px 0 2px}
+#batchDialog .bm-checks label{display:flex;align-items:center;gap:7px;color:#e8e9f2}
+#batchDialog .bm-rule{border-top:1px solid var(--edge);padding-top:16px;margin:19px 0 0}
+#batchDialog :is(#bCapacity,#bRecipeInfo){font-size:12px}
+#batchDialog #bCapacity{color:var(--mint)}
+#batchDialog .bm-right>.bm-line+.bm-line{margin-top:12px}
+#batchDialog .bm-foot{grid-row:4;min-width:0;background:#1b1f2a;border-top:1px solid #353945;padding:14px 23px}
+#batchDialog .bm-foot .bm-line+.bm-line{margin-top:12px}
+#bHint{flex:1}
+#batchDialog :is(#bError,#bWarnings){padding:10px 20px;max-height:110px;overflow:auto;color:#ffd0d8;background:#482638;white-space:pre-line;overflow-wrap:anywhere}
+#batchDialog #bWarnings{background:#443625;color:#f4d3a7;border-radius:7px}
+#batchDialog #bLive{grid-template-rows:auto minmax(0,1fr)}
+.bm-top{border-bottom:1px solid var(--edge);padding:15px 23px}
+.bm-kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:15px;margin-bottom:14px}
+.bm-kpis>div{padding-left:17px;border-left:1px solid #353947}
+.bm-kpis>div:first-child{padding:0;border:none}
+.bm-kpis b{display:block;font-size:21px}
+#batchDialog .bm-search :is(input,select){max-width:200px}
+#bExports{display:flex;gap:8px}
+#batchDialog .bm-bad{color:#ff99af}
+#batchDialog .bm-alert{color:#f4c386}
+#batchDialog progress{accent-color:var(--mint);display:block;height:6px;border-radius:3px;overflow:hidden;width:100%;margin:7px 0 0}
+#batchDialog #bAll{margin:0 0 10px}
+#batchDialog :is(.bm-task,.bm-card){width:100%;margin:0 0 9px;background:#1c202b;display:flex;text-align:left;align-items:center;padding:12px;gap:15px;overflow:hidden;border-color:#333846}
+#batchDialog :is(.bm-task,.bm-card)[aria-pressed=true]{border-color:#ac96ff;background:#242338}
+#batchDialog .bm-task small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;margin-top:3px}
+#batchDialog .bm-time{min-width:54px;text-align:right}
+.bm-pair{display:flex;gap:3px;margin:10px 0 5px}
+.bm-pair>*{display:block;object-fit:contain;width:0;flex:1;aspect-ratio:4/3;background:#0b0d14;border-radius:5px}
+#batchDialog .bm-placeholder{display:grid;place-content:center;letter-spacing:.1em;color:#848da6}
+#batchDialog .bm-task .bm-pair{width:78px;flex:none;margin:0}
+#batchDialog .bm-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:13px;align-content:start}
+#batchDialog .bm-card{display:block;margin:0;align-self:start}
+#batchDialog .bm-card .bm-pair{margin:0 0 11px}
+#batchDialog .bm-card small{display:block;margin-top:6px}
+#batchDialog :is(#bDetail,.bm-card,.bm-task){overflow-wrap:anywhere}
+#batchDialog .bm-value{display:flex;justify-content:space-between;align-items:baseline;color:var(--faint);margin:9px 0;font-size:12px;gap:8px}
+.bm-value b{color:#e8ebf5;text-align:right}
+#batchDialog #bDetail>small{display:block;margin:6px 0 12px}
+#batchDialog .bm-open{margin:15px 0;width:100%}
+#bRunPath{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
+#bProgress{text-transform:capitalize}
+@media(max-width:850px){
+ #batchDialog{width:100vw;height:100dvh;border:none;border-radius:0}
+ #batchDialog .bm-head{grid-template-columns:1fr auto;gap:10px}
+ #batchDialog .bm-tabs{grid-column:1/-1;grid-row:2}
+ #batchDialog .bm-scroll{padding:14px}
+ #batchDialog :is(#bSetup,.bm-split){display:block;overflow:auto}
+ #batchDialog :is(.bm-left,.bm-right,#bResults,#bDetail){overflow:visible;border:none}
+ #batchDialog .bm-top,#batchDialog .bm-foot{padding:10px 14px}
+ #batchDialog .bm-line{flex-wrap:wrap}
+ #batchDialog .bm-line>input:not([type=radio]){min-width:105px}
+ #batchDialog .bm-expand .bm-muted,#batchDialog .bm-expand .bm-pill:not(.he),#bShown{display:none}
+ #batchDialog .bm-kpis{gap:4px;margin-bottom:10px}
+ #batchDialog .bm-kpis>div{padding-left:4px}
+ #batchDialog .bm-kpis small{font-size:10px}
+ #batchDialog .bm-kpis b{font-size:14px}
+ #batchDialog #bHint,#batchDialog #bOutBox label{display:none}
+ #batchDialog .bm-tabs button,#batchDialog :is(input,button,select){padding:7px;font-size:12px}
+ #batchDialog .bm-files{gap:4px}
+ #batchDialog .bm-head{padding:8px 14px}
+ #batchDialog .bm-sources button{padding:7px 3px}
+ #batchDialog .bm-task .bm-pair{width:46px}
+ #batchDialog #bMonitorFoot .grow{flex-basis:100%;overflow:hidden}
+}
+#batchDialog .bm-line>.bm-expand{flex:1 1 auto}
+#batchDialog .bm-card .bm-pair{height:clamp(85px,13dvh,152px)}
+#batchDialog .bm-card .bm-pair>*{height:100%;aspect-ratio:auto}
+#batchDialog .bm-cards{grid-auto-rows:max-content}
+#batchDialog .bm-tabs button{min-width:max-content}
+#batchDialog progress::-webkit-progress-value{background:var(--mint)}
+#batchDialog progress::-webkit-progress-bar{background:#42485d}

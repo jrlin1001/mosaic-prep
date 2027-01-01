@@ -5,7 +5,7 @@ Run from a clean source checkout on a 64-bit Windows machine with Python 3.12. T
 ```powershell
 python -m pip install uv ziglang==0.13.0
 python windows/build.py
-Expand-Archive -LiteralPath dist/Mosaic-Prep-1.8.0-Windows-x64.zip -DestinationPath dist/check
+Expand-Archive -LiteralPath dist/Mosaic-Prep-1.9.0-dev-Windows-x64.zip -DestinationPath dist/check
 Set-Location 'dist/check/Mosaic Prep'
 & '.\Start Mosaic Prep.exe' --check
 .\runtime\python.exe -I -X utf8 -u app\validation\v05\windows_exemplar.py --cellpose
@@ -41,3 +41,5 @@ Run these commands from the extracted package directory. Use a clean output fold
 ```
 
 Retain the resulting **orion-demo.json**, example ZIP and SHA-256 file with the Windows build. A synthetic check establishes behavior under the imposed transforms. Real two-cycle Orion scans with independent landmarks still require evaluation.
+
+The [v1.9 batch checks](validation/v19/README.md) run the four-slide synthetic Orion cohort through the extracted Windows launcher, including a pilot, pause, resume and cohort QC exports.

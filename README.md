@@ -1,4 +1,8 @@
-# Mosaic Prep 1.8.0
+# Mosaic Prep 1.9.0-dev
+
+**Batch Manager** · [Get started](BATCH_MANAGER.md) · [Excel and CSV](BATCH_INPUTS.md) · [Scheduling](BATCH_SCHEDULING.md) · [Validation](validation/v19/README.md)
+
+This development branch adds folder discovery, reusable templates, one-slide pilots, automatic H&E fits and a cohort QC dashboard. Use the source launchers on this branch to try it. The published v1.8.0 Windows download below is the earlier stable version.
 
 **Slide workspace** · [Workspace guide](WORKSPACE.md) · [Browser validation](validation/v18/README.md)
 
@@ -62,7 +66,7 @@ Choose **Runtime → Change runtime type → GPU**, then **Run all**. The notebo
 - [Adaptive cycling](ADAPTIVE.md) lets a lab add acquisitions after reviewing an earlier result. With a fixed reference mask and measured parent, Prep retains previous values and quantifies the new channels. A new report lists the regions to review.
 - [Tissue support](LOSS.md) distinguishes possible signal loss, missing coverage and uncertain regions. The optional review table blanks affected marker values for candidate loss and missing coverage. The analysis table stays intact.
 - [Local registration](LOCAL.md) applies a smooth, bounded correction to the moving acquisition. Inspect suggested landmarks or add a point manually. A new revision can remeasure just that acquisition on a fixed mask.
-- [Resumable batches](BATCH.md) accept existing projects, raw fields or prestitched images. Use the Batch dialog or a JSON manifest. Pause after a stage, close Prep, then resume from the same output directory. Processing failures are tracked separately for each slide.
+- [Resumable batches](BATCH.md) accept existing projects, raw fields or prestitched images. Use Batch Manager or a JSON manifest. Pause after a stage, close Prep, then resume from the same output directory. Processing failures are tracked separately for each slide.
 
 [Exemplar-002 validation](validation/v09/) compared a paused, restarted 8 → 9 → 10 cycle run against a single ten-cycle run. Before local correction, all 1,727,000 means agreed exactly with the fixed 43,175-nucleus mask. A cycle-10 correction preserved all 1,554,300 earlier values. These are consistency checks on a single sample.
 

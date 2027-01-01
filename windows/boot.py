@@ -32,6 +32,7 @@ if __name__ == "__main__":
         import background, image_qc, classical, comparison, optional_models
         import paired, multimodal, modality_io, revisit
         import desk, importdesk, pairview
+        import batch_inputs, batch_manager, batch_histology
         from cellpose import models
 
         for asset in (
@@ -42,7 +43,7 @@ if __name__ == "__main__":
             "WORKSPACE.md",
             "qc.js",
             "qc.css",
-            "batch.js",
+            "batch.js", "batch.css",
             "quality.js",
             "comparison.js",
             "followup.js",
@@ -60,6 +61,6 @@ if __name__ == "__main__":
 
         for model in ["nuclei", "cyto3"]:
             assert Path(models.model_path(model)).parent == root / "models"
-        print("Mosaic Prep 1.8.0 · runtime imports OK")
+        print("Mosaic Prep 1.9.0-dev · runtime imports OK")
     else:
         runpy.run_path(str(app / "app.py"), run_name="__main__")

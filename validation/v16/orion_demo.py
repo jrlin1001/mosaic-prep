@@ -64,10 +64,12 @@ def write_tiff(path, data, names):
     )
 
 
-def generate(folder):
+def generate(
+    folder, *, seed=SEED, cycle_xy=(13, -9), he_angle=7, he_xy=(8, -5), he_scale=1
+):
     """Use the same synthetic tissue for two independent IF renderings and a stain proxy."""
     folder.mkdir()
-    rng = np.random.default_rng(SEED)
+    rng = np.random.default_rng(seed)
     yy, xx = np.mgrid[:H, :W].astype(np.float32)
     edge = (
         ((xx - 508) / 433) ** 2
@@ -135,7 +137,7 @@ def generate(folder):
     second = expose([0, 4, 5, 6])
     second[0] = (second[0] * 0.83).astype(np.uint16)
     # Known cycle 2 motion. Only the fixture truth uses the inverse.
-    shift = np.array([[1.0, 0, 13], [0, 1, -9]])
+    shift = np.array([[1.0, 0, cycle_xy[0]], [0, 1, cycle_xy[1]]])
     second = np.stack([cv2.warpAffine(a, shift, (W, H)) for a in second])
     eosin = (
         0.5 * bg
@@ -149,8 +151,8 @@ def generate(folder):
         0.34,
     ]
     color = np.uint8(np.clip(249 * np.exp(-od) + rng.normal(0, 1.4, (H, W, 3)), 0, 255))
-    he = cv2.getRotationMatrix2D(((W - 1) / 2, (H - 1) / 2), 7, 1)
-    he[:, 2] += [8, -5]
+    he = cv2.getRotationMatrix2D(((W - 1) / 2, (H - 1) / 2), he_angle, he_scale)
+    he[:, 2] += he_xy
     companion = cv2.warpAffine(color, he, (W, H), borderValue=(249, 249, 249))
     write_tiff(folder / "cycle1.ome.tif", first, NAMES[:4])
     write_tiff(folder / "cycle2.ome.tif", second, NAMES[4:])
@@ -196,7 +198,7 @@ def generate(folder):
     )
     truth = dict(
         synthetic=True,
-        seed=SEED,
+        seed=seed,
         objects=count,
         channels=NAMES,
         pixel_um=PIXEL,
@@ -344,7 +346,7 @@ def check(folder, destination):
         platform=platform.system(),
         version=VERSION,
         synthetic=True,
-        seed=SEED,
+        seed=seed,
         cycles=2,
         channels=len(NAMES),
         objects=len(ids),

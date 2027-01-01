@@ -1,162 +1,602 @@
-// Sequential, resumable local queue. Only static controls are constructed with HTML.
+// Batch Manager. Only constant markup goes through innerHTML. The local API
+// owns input validation, checkpoints and scheduling, including on page reopen.
 ;(() => {
- const dialog = document.createElement('dialog')
- dialog.id = 'batchDialog'
- dialog.setAttribute('aria-labelledby','bTitle')
- dialog.innerHTML = `
-  <div class="row"><h2 id="bTitle" class="grow">Batch processing</h2><button class="ghost" id="bClose">Close</button></div>
-  <p>Each slide runs separately. Pause after the current stage or reopen the same output folder to resume.</p>
-  <fieldset id="bSetup">
-   <label for="bOutput">Batch output folder · choose an empty folder for a new run</label>
-   <div class="row"><input class="grow" id="bOutput" placeholder="Full path to a local folder"><button id="bFolder">Browse</button><button id="bInspect">Check saved run</button><button id="bResume" class="activeBtn">Resume</button></div>
-   <details id="bInputs" open><summary>New batch</summary>
-    <div class="row"><label><input type="radio" name="bSource" id="bManual" checked> Slide list</label><label><input type="radio" name="bSource" id="bFile"> JSON manifest</label></div>
-    <div id="bManifest" hidden><label for="bJSON">Path to manifest · use for custom acquisition and analysis settings</label>
-      <div class="row"><input id="bJSON" class="grow" placeholder="slides.json"><button id="bChoose">Browse</button></div></div>
-    <div id="bEditor"><p>Use matching DNA channels for repeated acquisitions. Channel indices start at 0. For existing projects the saved reference is used.</p>
-      <div id="bRows"></div><button id="bAdd">+ Add slide</button></div>
-    <div class="row end"><small class="grow" id="bHint"></small><button id="bStart" class="primary">Start batch</button></div>
-   </details>
-  </fieldset>
-  <div class="row"><strong class="grow" id="bProgress" role="status"></strong><button id="bPause" hidden>Pause after stage</button></div>
-  <p id="bError" role="alert"></p><div id="bResults"></div>`
- document.body.append(dialog)
- const clean = el => el.value.trim().replace(/^"|"$/g,'')
- let n = 0, busy = false, ticket = 0
- const handle = action => async () => {
-    txt('bError','')
-    try { await action() } catch(e) { txt('bError',e.message) }
+ const dlg = document.createElement('dialog')
+ dlg.id = 'batchDialog'
+ dlg.setAttribute('aria-labelledby','bTitle')
+ dlg.innerHTML = `
+ <div class="bm-head">
+   <div class="bm-brand"><svg width="26" height="26" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 8l12-6 12 6-12 6z"/><path d="M2 14l12 6 12-6" stroke="#9eaffb"/><path d="M2 20l12 6 12-6" stroke="#67e3c3"/></svg><h2 id="bTitle">Batch Manager</h2></div>
+   <nav aria-label="Batch views" class="bm-tabs">
+    <button data-btab="setup" aria-pressed="true">Set up</button>
+    <button data-btab="queue" disabled>Run monitor</button>
+    <button data-btab="qc" disabled>Cohort QC</button>
+   </nav>
+   <div class="bm-close"><span id="bDevice" class="bm-pill"></span><button class="ghost" id="bClose" aria-label="Close Batch Manager">×</button></div>
+ </div>
+ <div id="bError" role="alert" hidden></div>
+ <div class="bm-panel" id="bSetup">
+   <div class="bm-left bm-scroll">
+     <div class="bm-line"><h3>Slide inputs</h3><span class="bm-muted" id="bCount"></span><button id="bAdd" class="bm-link">+ Add slide</button></div>
+     <div class="bm-sources" role="group" aria-label="Select input method">
+       <button data-source="folder" aria-pressed="true">Folder</button>
+       <button data-source="sheet">Excel / CSV</button>
+       <button data-source="json">JSON manifest</button>
+     </div>
+     <div class="bm-line"><input id="bSource" aria-label="Input path" placeholder="Folder containing slides or sample folders"><button id="bChoose">Browse</button><button id="bLoad" class="bm-action">Discover</button></div>
+     <p id="bGuide"></p>
+     <div id="bWarnings" hidden></div>
+     <div id="bList"></div>
+     <div id="bEmpty"><svg viewBox="0 0 66 49" width="66" height="49" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="8" width="48" height="38" rx="5"/><rect x="15" y="2" width="48" height="38" rx="5" fill="#202438" stroke="#b9a6ff"/><path d="M20 30l8-8 5 4 10-11 16 15" stroke="#67e3c3"/><circle cx="29" cy="12" r="3"/></svg><b>Start with your slide folder</b><span>Prep groups cycles, masks and H&amp;E images by specimen.<br>Check the matches before you start processing.</span></div>
+     <div class="bm-line bm-files"><span class="bm-muted">Sample sheet</span><button id="bCsv">CSV</button><button id="bExcel">Excel</button><button id="bSavePlan" class="bm-link">Save run plan ↓</button></div>
+   </div>
+   <div class="bm-right bm-scroll">
+     <div class="bm-line"><h3>Processing template</h3><button id="bSaveTemplate" class="bm-link">Save as…</button></div>
+     <div class="bm-line"><select id="bTemplate" aria-label="Processing template"></select><button id="bDeleteTemplate" hidden aria-label="Delete template">Delete</button></div>
+     <div id="bNameRow" class="bm-line" hidden><input id="bPresetName" aria-label="Template name" maxlength="70" placeholder="Template name"><button id="bSaveName">Save</button><button id="bCancelName" class="ghost">Cancel</button></div>
+     <p id="bRecipeInfo"></p>
+     <div id="bRecipe">
+       <label>Cell analysis<select id="bAnalysis">
+         <option value="off">Keep existing / skip</option><option value="quant">Quantify existing mask</option>
+         <option value="nuclei">Cellpose nuclei + quantify</option><option value="cyto3">Cellpose cyto3 + quantify</option>
+         <option value="watershed">Watershed + quantify</option>
+       </select></label>
+       <label id="bDiaRow" hidden>Diameter in pixels<input type="number" id="bDia" min="5" max="100" value="17"></label>
+       <div class="bm-twin"><label>H&amp;E registration<select id="bFit"><option value="input">As listed</option><option value="affine">Affine</option><option value="similarity">Similarity</option><option value="rigid">Rigid</option><option value="deformable">Local refinement</option><option value="off">Skip</option></select></label>
+       <label>Raw illumination<select id="bCorrection"><option value="input">As listed</option><option value="fit">BaSiCPy</option><option value="supplied">Supplied</option><option value="none">None</option></select></label></div>
+       <div class="bm-line bm-checks"><label><input type="checkbox" id="bQC" checked> Image QC</label>
+       <label><input type="checkbox" id="bOme"> OME-TIFF</label></div>
+       <div class="bm-twin" id="bQOpts"><label>Windows per axis<input id="bGrid" type="number" min="1" max="12" value="2"></label><label>Width in pixels<input id="bSize" type="number" min="64" max="512" value="256"></label></div>
+       <label>Mosaic story<select id="bScale"><option value="0">Skip export</option></select></label>
+     </div>
+     <h3 class="bm-rule">Resources</h3>
+     <div class="bm-twin">
+       <label>Concurrent slides<select id="bSlots"><option value="0">Automatic</option><option value="1">1 · Sequential</option></select></label>
+       <label>GiB per slide<input type="number" id="bRam" min="1" max="256" step="0.5" value="3"></label>
+     </div>
+     <p id="bCapacity"></p>
+   </div>
+ </div>
+ <div class="bm-panel" id="bLive" hidden>
+    <div class="bm-top">
+     <div class="bm-kpis" id="bKpis"></div>
+     <div class="bm-line bm-search"><input aria-label="Find slide" type="search" id="bSearch" placeholder="Find slide…"><select id="bFilter" aria-label="Filter slides"><option value="all">All slides</option><option value="attention">QC warnings</option><option value="he">H&amp;E fits</option><option value="running">Running</option><option value="complete">Complete</option><option value="failed">Failed</option></select><span class="bm-muted" id="bShown"></span><div id="bExports" hidden><button id="bDownloadCSV">QC table ↓</button><button id="bDownloadHTML">HTML report ↓</button></div></div>
+    </div>
+    <div class="bm-split">
+      <div class="bm-scroll" id="bResults"></div>
+      <div class="bm-scroll" id="bDetail"></div>
+    </div>
+ </div>
+ <div class="bm-foot">
+    <div id="bOutBox">
+      <div class="bm-line"><label for="bOutput">Batch folder</label><input id="bOutput" placeholder="Empty output folder or saved batch"><button id="bFolder">Browse</button><button id="bInspect">Open saved run</button></div>
+      <div class="bm-line"><span id="bHint" class="bm-muted" role="status">Use a fresh folder outside your inputs.</span><button id="bCheck">Check inputs</button><button id="bTest" title="Run the selected sample separately, using a fresh sibling folder">Test one slide</button><button id="bStart" class="primary">Start batch →</button></div>
+    </div>
+    <div id="bMonitorFoot" hidden><progress id="bAll"></progress><div class="bm-line"><div class="grow"><strong id="bProgress" role="status"></strong><div class="bm-muted" id="bRunPath"></div></div><button id="bPause">Pause after stage</button><button id="bResume" class="primary" hidden>Resume</button><button id="bBack" hidden>Back to setup</button></div></div>
+ </div>`
+ document.body.append(dlg)
+ const all = selector=>Array.from(dlg.querySelectorAll(selector))
+ const clean = el=>el.value.trim().replace(/^"|"$/g,'')
+ const field = (id,val)=>{$(id).value=val}
+ const el = (tag,cls='',label)=>{
+   const e=document.createElement(tag);e.className=cls
+   if(label!==undefined)e.textContent=label
+   return e
  }
- function picker(btn,input,file) {
-   btn.onclick = handle(async () => {
-      const a = await api('browse',{file:file()})
-      if(a.path){input.value=a.path;input.dispatchEvent(new Event('input'))}
-   })
+ const button=(name,fn,cls='')=>{const b=el('button',cls,name);b.onclick=fn;return b}
+ const pause = ms=>new Promise(resolve=>setTimeout(resolve,ms))
+ const cards=new Map(), versions=new Map()
+ let slides=[],source='folder',tab='setup',busy=false,pending=false,run=null,trial=0,edit=-1,selected='',epoch=0,capTicket=0
+ let templates=[], modified=false,reading=false
+ function error(message=''){
+   txt('bError',message); show('bError',!!message)
  }
- picker($('bFolder'),$('bOutput'),()=>false)
- picker($('bChoose'),$('bJSON'),()=>true)
- function acquisition(parent,first) {
-   const row=document.createElement('div')
-   row.className='bAcquisition row'
-   row.innerHTML=`<select aria-label="Acquisition type" class="kind">
-     ${first?'<option value="project">Project</option>':''}
-     <option value="stitched">Stitched / Orion</option><option value="raw">Raw tiles</option></select>
-     <input class="path grow" aria-label="Image or folder" placeholder="Full input path">
-     <button class="pick">Browse</button><label>DNA <input type="number" min="0" step="1" class="anchor" value="0" aria-label="DNA channel index"></label>
-     ${first?'':'<button class="delete" aria-label="Remove acquisition">×</button>'}`
-   parent.append(row)
-   const kind=row.querySelector('select')
-   kind.onchange=()=>{row.querySelector('label').hidden=kind.value==='project'}
-   kind.onchange()
-   picker(row.querySelector('.pick'),row.querySelector('.path'),()=>kind.value==='stitched')
-   if(!first)row.querySelector('.delete').onclick=()=>row.remove()
+ function handle(fn){
+   return async()=>{error();try{await fn()}catch(e){error(e.message)}}
  }
- function add(){
-   const row=document.createElement('div')
-   row.className='bSlide'
-   row.innerHTML=`<div class="row"><input class="bId" aria-label="Slide ID" placeholder="Slide ID">
-    <label><input type="checkbox" class="cells"> Cellpose + quantify</label>
-    <label><input type="checkbox" checked class="story"> Story (8× downsampled)</label>
-    <label class="grow"><input type="checkbox" class="ome"> OME-TIFF</label>
-    <button class="ghost remove">Remove</button></div>
-    <div class="inputs"></div><button class="extra ghost">+ Later acquisition</button>`
-   row.querySelector('.bId').value='Slide-'+String(++n).padStart(2,'0')
-   row.querySelector('.remove').onclick=()=>row.remove()
-   const inputs=row.querySelector('.inputs')
-   acquisition(inputs,true)
-   row.querySelector('.extra').onclick=()=>acquisition(inputs,false)
-   $('bRows').append(row)
+ function save(name,blob){
+    const a=el('a')
+    a.href=URL.createObjectURL(blob);a.download=name;a.click()
+    setTimeout(()=>URL.revokeObjectURL(a.href),60000)
  }
- function manifest(){
-   if($('bFile').checked)return clean($('bJSON'))
-   const slides=Array.from($('bRows').children,row=>{
-     const id=clean(row.querySelector('.bId'))
-     const [base,...more]=Array.from(row.querySelectorAll('.bAcquisition'),item=>{
-       const kind=item.querySelector('.kind').value,path=clean(item.querySelector('.path')),anchor=item.querySelector('.anchor').valueAsNumber
-       if(!path||!Number.isInteger(anchor)||anchor<0)throw Error('Check the paths and DNA indices for '+id)
-       return {path,kind,anchor}
-     })
-     const slide={id,path:base.path,kind:base.kind,options:{device:$('device').value}}
-     if(base.kind!=='project')slide.options.anchor=base.anchor
-     if(row.querySelector('.cells').checked)slide.analysis={mode:'both'}
-     slide.append=more.map(a=>({path:a.path,stitched_input:a.kind==='stitched',moving_anchor:a.anchor}))
-     if(row.querySelector('.story').checked)slide.story={scale:8}
-     slide.ome=row.querySelector('.ome').checked
-     return slide
-   })
-   if(!slides.length)throw Error('Add at least one slide.')
-   return {slides}
+ function download(name,data){
+    save(name,new Blob([Uint8Array.from(atob(data),c=>c.charCodeAt(0))]))
  }
- function render(result){
-   const out=$('bResults')
-   out.replaceChildren()
-   for(const s of result.slides){
-     const row=document.createElement('div'),summary=document.createElement('div'),bar=document.createElement('progress')
-     row.className='bResult row'
-     summary.className='grow'
-     summary.textContent=s.id+' · '+s.status+(s.current?' · '+s.current:'')+' · '+s.done.length+' / '+s.steps.length+' stages'+(s.skipped.length?' · '+s.skipped.length+' reused':'')
-     bar.max=s.steps.length;bar.value=s.done.length
-     row.append(summary,bar)
-     if(s.project&&!busy){
-       const btn=document.createElement('button')
-       btn.textContent='Open project'
-       btn.onclick=()=>{dialog.close();job('open',{path:s.project,device:$('device').value})}
-       row.append(btn)
-     }
-     out.append(row)
-     for(const name of ['error','story','ome']){
-       if(!s[name])continue
-       const note=document.createElement('small')
-       note.className=name;note.textContent=s[name];out.append(note)
-     }
+ function pick(btn,input,file,after){
+    btn.onclick=handle(async()=>{
+       const a=await api('browse',{file:typeof file==='function'?file():file})
+       if(a.path){input.value=a.path;input.dispatchEvent(new Event('input'));if(after)after()}
+    })
+ }
+ function view(name){
+   tab=name
+   const setup=tab==='setup'
+   for(const b of all('[data-btab]')){
+     b.disabled=(b.dataset.btab==='setup'?busy:!run)||pending
+     b.setAttribute('aria-pressed',b.dataset.btab===name)
    }
-   if(!busy)txt('bProgress','Batch '+result.status+' · '+result.slides.length+' slide(s)')
+   show('bSetup',setup);show('bOutBox',setup)
+   show('bLive',!setup);show('bMonitorFoot',!setup)
+   show('bExports',name==='qc')
+   if(!setup)render()
+   else capacity()
  }
- function running(on) {
-   busy=on;$('bSetup').disabled=on;$('bClose').disabled=on
-   show('bPause',on);$('bPause').disabled=false
-   if(on)$('bInputs').open=false
+ for(const b of all('[data-btab]')) b.onclick=()=>{error();view(b.dataset.btab)}
+ function sourceMode(kind){
+   source=kind
+   all('[data-source]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.source===source))
+   const [ph,help,load]={
+     folder:['Folder containing slides or sample folders','Group files by specimen folder or filename. Use cycle1, cycle2 and HE for paired images.','Discover'],
+     sheet:['Path to .xlsx or .csv','One row per acquisition. Paths can be relative to the sheet. Download a blank sheet below.','Import'],
+     json:['Path to a batch manifest (.json)','Import a complete run plan with individual settings for each slide.','Load plan']
+   }[kind]
+   field('bSource','');$('bSource').placeholder=ph
+   txt('bGuide',help);txt('bLoad',load)
  }
- async function launch(resume){
-   const output=clean($('bOutput'))
-   if(!output)throw Error('Choose a batch output folder.')
-   const d={output,resume}
-   if(!resume)d.manifest=manifest()
-   running(true)
-   const cur=++ticket
-   $('bResults').replaceChildren()
-   txt('bProgress','Checking inputs…')
-   try {
-     await api('batchrun',d)
-     for(;;){
-       const s=await api('status')
-       if(!s.running){
-         running(false)
-         if(s.error)throw Error(s.error)
-         if(s.batch)render(s.batch)
-         return
-       }
-       txt('bProgress',s.message||s.stage)
-       try { const data=await api('batchstatus',{output});if(cur===ticket)render(data) } catch(e){ /* First checkpoint pending. */ }
-       await new Promise(r=>setTimeout(r,600))
-     }
-   } catch(e){running(false);txt('bProgress','Batch interrupted');throw e}
+ all('[data-source]').forEach(b=>b.onclick=()=>sourceMode(b.dataset.source))
+ pick($('bChoose'),$('bSource'),()=>source!=='folder')
+ pick($('bFolder'),$('bOutput'),false)
+ const defaultRecipe={analysis:'off',diameter:17,grid:2,size:256,story:8,ome:false,correction:'input',fit:'input',image_qc:true}
+ for(const n of [1,2,4,8,16,32,64,128])$('bScale').add(new Option(n===1?'Full resolution':n+'× downsampled',n))
+ for(let n=2;n<=8;n++)$('bSlots').add(new Option('Up to '+n,n))
+ function settings(){
+   if($('bTemplate').value==='plan')return null
+   return {analysis:$('bAnalysis').value,diameter:Number($('bDia').value),grid:Number($('bGrid').value),
+     size:Number($('bSize').value),story:Number($('bScale').value),ome:$('bOme').checked,
+     correction:$('bCorrection').value,fit:$('bFit').value,image_qc:$('bQC').checked}
  }
- $('batchOpen').onclick=()=>{
-    txt('bHint','Slide list uses '+$('device').value.toUpperCase()+' with default settings. Check one slide before a full run.')
-    dialog.showModal()
+ function recipeInfo(){
+   const t=$('bTemplate').value,plan=t==='plan'
+   show('bRecipe',!plan);show('bSaveTemplate',!plan);show('bDeleteTemplate',t.startsWith('saved'))
+   show('bDiaRow',!['off','quant'].includes($('bAnalysis').value))
+   show('bQOpts',$('bQC').checked)
+   txt('bRecipeInfo',plan?'Use the processing and output settings in each imported slide. Choose another template to override them.':
+     (modified?'Modified settings. ':'')+'Applies to every slide. H&E runs only for listed companions.')
  }
- $('bPause').onclick=handle(async()=>{await api('batchpause');$('bPause').disabled=true;txt('bPause','Pause requested')})
- $('bOutput').oninput=()=>{ticket++;$('bResults').replaceChildren();txt('bProgress','');txt('bError','')}
- $('bStart').onclick=handle(()=>launch(false))
- $('bResume').onclick=handle(()=>launch(true))
- $('bInspect').onclick=handle(async()=>{
-   const cur=++ticket,result=await api('batchstatus',{output:clean($('bOutput'))})
-   if(ticket===cur){render(result);$('bInputs').open=false}
+ function chooseRecipe(t){
+   field('bTemplate',t)
+   const c=t.startsWith('saved')?templates[Number(t.slice(5))].settings:{...defaultRecipe,...(t==='mask'?{analysis:'quant',story:2}:{})}
+   for(const [id,val] of Object.entries({bAnalysis:c.analysis,bDia:c.diameter,bGrid:c.grid,bSize:c.size,bScale:c.story,bCorrection:c.correction,bFit:c.fit}))field(id,val)
+   $('bOme').checked=c.ome;$('bQC').checked=c.image_qc
+   modified=false;show('bNameRow',false);recipeInfo();capacity()
+ }
+ async function refreshTemplates(opts={}){
+   const r=await api('batchTemplates',opts)
+   templates=r.items
+   $('bTemplate').replaceChildren(new Option('Image QC + story','standard'),new Option('Existing masks + QC + story','mask'),new Option('Use slide settings from JSON','plan'))
+   templates.forEach((t,i)=>$('bTemplate').add(new Option(t.name,'saved'+i)))
+   chooseRecipe(opts.name&&opts.action==='save'?'saved'+templates.findIndex(t=>t.name===opts.name):'standard')
+ }
+ $('bTemplate').onchange=()=>chooseRecipe($('bTemplate').value)
+ $('bRecipe').oninput=()=>{modified=true;recipeInfo();capacity()}
+ $('bSaveTemplate').onclick=()=>{show('bNameRow');$('bPresetName').focus()}
+ $('bCancelName').onclick=()=>show('bNameRow',false)
+ $('bSaveName').onclick=handle(async()=>{
+   const name=clean($('bPresetName')),exists=templates.some(t=>t.name===name)
+   if(exists&&!confirm('Replace this saved template?'))return
+   await refreshTemplates({action:'save',name,settings:settings(),replace:exists});field('bPresetName','')
  })
- $('bFile').onchange=$('bManual').onchange=()=>{show('bManifest',$('bFile').checked);show('bEditor',$('bManual').checked)}
- $('bAdd').onclick=add
- $('bClose').onclick=()=>dialog.close()
- dialog.oncancel=e=>{if(busy)e.preventDefault()}
- add()
+ $('bDeleteTemplate').onclick=handle(()=>{
+    const name=templates[Number($('bTemplate').value.slice(5))].name
+    if(confirm('Remove '+name+' from your saved templates?'))return refreshTemplates({action:'delete',name})
+ })
+ function schedule(){return {max_parallel:Number($('bSlots').value),memory_gb:Number($('bRam').value)}}
+ async function capacity(){
+   const ticket=++capTicket
+   await pause(160)
+   if(ticket!==capTicket)return
+   try{
+     const rows=slides.map(s=>settings()===null?s:{...s,options:{...s.options,device:$('device').value}})
+     const c=await api('batchCapacity',{schedule:schedule(),slides:rows})
+     if(ticket===capTicket)txt('bCapacity','Up to '+c.slots+' at once · '+(c.available_gb??'Unknown')+' GiB available. '+c.reason+'. RAM is an estimate.')
+   }catch(e){if(ticket===capTicket)txt('bCapacity',e.message)}
+ }
+ $('bSlots').onchange=$('bRam').oninput=capacity
+
+
+ // Keep JSON-only options on each slide when the user corrects a path.
+ const basename=p=>String(p||'').split(/[\\/]/).filter(Boolean).pop()||'Select a source'
+ const labelKind={project:'Project',stitched:'Stitched / Orion',raw:'Raw tiles'}
+ function browseRow(parent,label,obj,key,mode,placeholder='Full local path'){
+   const row=el('div','bm-line bm-browse')
+   const name=el('label','',label),path=el('input'),pickButton=button('Browse')
+   path.value=obj[key]??'';path.placeholder=placeholder;path.setAttribute('aria-label',label)
+   path.oninput=()=>{obj[key]=clean(path);if(key!=='path'&&!obj[key])delete obj[key]}
+   pick(pickButton,path,mode)
+   row.append(name,path,pickButton);parent.append(row)
+   return path
+ }
+ function num(parent,name,obj,key,initial=0){
+   const label=el('label','bm-small',name),input=el('input')
+   input.type='number';input.min='0';input.value=obj[key]??initial
+   input.oninput=()=>{obj[key]=input.valueAsNumber}
+   label.append(input);parent.append(label);return label
+ }
+ function select(parent,name,options,value,update){
+   const input=el('select')
+   input.setAttribute('aria-label',name)
+   for(const [key,label] of Object.entries(options))input.add(new Option(label,key))
+   input.value=value;input.onchange=()=>update(input.value);parent.append(input);return input
+ }
+ function acquisition(parent,slide,obj,index){
+   const first=index<0,opts=first?slide.options:obj
+   const block=el('div','bm-block'),row=el('div','bm-line')
+   block.append(row);parent.append(block)
+   row.append(el('b','',first?'Reference':'Append '+(index+1)))
+   const selectKind=select(row,'Acquisition type',first?labelKind:{stitched:'Stitched / Orion',raw:'Raw tiles'},
+     first?slide.kind:obj.stitched_input?'stitched':'raw',kind=>{
+       if(first){
+          if(!confirm('Changing input type resets its import options. Continue?')){selectKind.value=slide.kind;return}
+          slide.kind=kind;slide.options=kind==='project'?{}:{anchor:0}
+       }else obj.stitched_input=kind==='stitched'
+       list()
+     })
+   if(!first||slide.kind!=='project')num(row,'DNA',opts,first?'anchor':'moving_anchor')
+   if(!first)row.append(button('Remove',()=>{slide.append.splice(index,1);list()},'bm-link'))
+   browseRow(block,'Input',obj,'path',()=>selectKind.value==='stitched')
+   if(first&&slide.kind==='stitched'){
+     browseRow(block,'Mask',opts,'mask',true,'Optional label TIFF')
+     if(opts.table)browseRow(block,'Table',opts,'table',true)
+     const line=el('div','bm-line')
+     const pixel=el('input');pixel.type='number';pixel.min='0.001';pixel.step='any';pixel.placeholder='Metadata'
+     pixel.setAttribute('aria-label','Pixel size in micrometers');pixel.value=opts.pixel??''
+     pixel.oninput=()=>{if(pixel.value)opts.pixel=pixel.valueAsNumber;else delete opts.pixel}
+     line.append(el('label','','µm/px'),pixel)
+     if(opts.mask){
+       select(line,'Mask type',{nuclei:'Nuclei',cells:'Cells'},opts.kind||'nuclei',v=>{opts.kind=v})
+     }
+     block.append(line)
+   }
+ }
+ function editRow(parent,slide,i){
+    const row=el('div','bm-line')
+    const id=el('input');id.value=slide.id;id.placeholder='Slide ID';id.setAttribute('aria-label','Slide ID')
+    id.oninput=()=>{slide.id=clean(id)}
+    row.append(el('label','','Slide ID'),id,button('Remove slide',()=>{
+      slides.splice(i,1);trial=0;edit=-1;list()
+    },'bm-link bm-bad'),button('Done',()=>{edit=-1;list()},'bm-action'))
+    parent.append(row,el('p','','Channel numbers start at 0. Use the matching nuclear marker for each cycle.'))
+    acquisition(parent,slide,slide,-1)
+    slide.append.forEach((a,j)=>acquisition(parent,slide,a,j))
+    const h=slide.histology
+    if(h){
+      const block=el('div','bm-block')
+      browseRow(block,'H&E',h,'path',true)
+      const row=el('div','bm-line')
+      num(row,'IF index',h,'channel')
+      select(row,'Section',{same:'Same section',serial:'Serial sections'},h.section||'same',v=>{h.section=v})
+      select(row,'H&E fit',{rigid:'Rigid',similarity:'Similarity',affine:'Affine',deformable:'Local refinement'},h.mode||'affine',v=>{h.mode=v})
+      row.append(button('Remove',()=>{delete slide.histology;list()},'bm-link'))
+      block.append(row);parent.append(block)
+    }
+    const extra=el('div','bm-line')
+    extra.append(button('+ Later acquisition',()=>{
+      slide.append.push({path:'',stitched_input:slide.kind!=='raw',moving_anchor:0});list()
+    },'bm-link'))
+    if(!h)extra.append(button('+ Pair H&E',()=>{
+      slide.histology={path:'',channel:slide.options.anchor??0,section:'same',mode:'affine'};list()
+    },'bm-link'))
+    parent.append(extra)
+ }
+ function list(){
+   const out=$('bList');out.replaceChildren()
+   show('bEmpty',!slides.length)
+   txt('bCount',slides.length+' slides · '+slides.filter(s=>s.histology).length+' paired')
+   for(const [i,s] of slides.entries()){
+      s.options??={};s.append??=[]
+      const slot=el('div','bm-specimen'+(edit===i?' editing':''))
+      const radio=el('input');radio.type='radio';radio.name='bmPilot';radio.checked=i===trial
+      radio.setAttribute('aria-label','Select '+s.id+' for one-slide test');radio.title='Select for one-slide test'
+      radio.onchange=()=>{trial=i;hint()}
+      const top=el('div','bm-line')
+      const open=button('',()=>{edit=edit===i?-1:i;list()},'bm-expand')
+      open.setAttribute('aria-expanded',edit===i)
+      const title=el('div','grow')
+      title.append(el('b','',s.id||'Untitled slide'),el('small','',basename(s.path)))
+      open.title=s.path;open.append(title,el('span','bm-muted',labelKind[s.kind]))
+      if(s.append.length)open.append(el('span','bm-pill',(s.append.length+1)+' inputs'))
+      if(s.options.mask)open.append(el('span','bm-pill','Mask'))
+      if(s.histology)open.append(el('span','bm-pill he','H&E'))
+      open.append(el('span','bm-chevron',edit===i?'−':'+'))
+      top.append(radio,open);slot.append(top)
+      if(edit===i)editRow(slot,s,i)
+      out.append(slot)
+   }
+   hint();capacity()
+ }
+ function hint(){
+   txt('bHint',slides[trial]?'Test '+slides[trial].id+' separately before the full batch.':'Choose an empty output folder outside your inputs.')
+ }
+ $('bAdd').onclick=()=>{
+   let n=slides.length+1
+   while(slides.some(s=>s.id==='Slide-'+n))n++
+   edit=slides.length;slides.push({id:'Slide-'+n,kind:'stitched',path:'',options:{anchor:0}})
+   list();$('bList').lastChild.scrollIntoView({block:'nearest'})
+ }
+ async function loadSlides(){
+    const path=clean($('bSource')),kind=source
+    if(!path)throw Error('Choose an input path first.')
+    if(slides.length&&!confirm('Replace the current slide list with these inputs?'))return
+    $('bLoad').disabled=true;txt('bHint','Reading input metadata…')
+    try{
+      const result=await api('batchInputs',{path,kind})
+      slides=result.slides
+      trial=0;edit=-1
+      if(kind==='json')chooseRecipe('plan')
+      else if($('bTemplate').value==='plan')chooseRecipe('standard')
+      const warnings=result.warnings||[]
+      if(!slides.length&&!warnings.length)warnings.push('No slides found. Check your folder or import a sample sheet.')
+      show('bWarnings',!!warnings.length);txt('bWarnings',warnings.join('\n'))
+      list()
+    }finally{$('bLoad').disabled=false;hint()}
+ }
+ $('bLoad').onclick=handle(loadSlides)
+ $('bSource').onkeydown=e=>{if(e.key==='Enter')$('bLoad').click()}
+ async function plan(one=false,check=false){
+   if(!slides.length)throw Error('Discover a folder, import a sheet or add a slide.')
+   return api('batchPlan',{slides:one?[slides[trial]]:slides,settings:settings(),device:$('device').value,check})
+ }
+ $('bCheck').onclick=handle(async()=>{
+   txt('bHint','Checking inputs…')
+   try{const m=await plan(false,true);txt('bHint','Checked '+m.slides.length+' slides. Review DNA indices and H&E matches.')}
+   catch(e){hint();throw e}
+ })
+ $('bSavePlan').onclick=handle(async()=>{
+   const m=await plan();save('batch-plan.json',new Blob([JSON.stringify(m,null,2)],{type:'application/json'}))
+ })
+ for(const [id,format] of [['bCsv','csv'],['bExcel','xlsx']])$(id).onclick=handle(async()=>{
+    const r=await api('batchSheet',{slides,format})
+    download('Mosaic-samples.'+format,r.data)
+ })
+ function secs(n){
+   if(n==null)return '—'
+   if(n<60)return n.toFixed(n<10?1:0)+' s'
+   return Math.floor(n/60)+'m '+Math.floor(n%60)+'s'
+ }
+ const count=n=>n==null?'—':n.toLocaleString()
+ const fmt=(n,m=3)=>n==null?'—':n.toFixed(m)
+ const pct=n=>n==null?'—':(n*100).toFixed(1)+'%'
+ const stage=n=>({histology:'H&E registration',image_qc:'Image QC',quant:'Quantify',segment:'Segment',open:'Open project',assemble:'Assemble',story:'Mosaic story',ome:'OME-TIFF',import:'Import'}[n]||String(n||'').replace('append-','Append '))
+ function progress(value,max){
+    const bar=el('progress');bar.max=max;bar.value=value;return bar
+ }
+ function thumb(c,he=false){
+   const data=he?c?.he_thumb:c?.if_thumb
+   if(!data)return el('span','bm-placeholder',he?'H&E':'IF')
+   const img=el('img');img.src='data:image/jpeg;base64,'+data;img.alt=he?'Aligned H&E':c.caption
+   img.title=img.alt;return img
+ }
+ function tag(s){return el('span','bm-pill '+s.status,s.status)}
+ function summarize(){
+    const rows=run.slides,n=rows.length,done=rows.filter(s=>s.status==='complete').length
+    const failed=rows.filter(s=>s.status==='failed').length,active=rows.filter(s=>s.status==='running').length
+    const total=rows.reduce((a,s)=>a+s.steps.length,0),complete=rows.reduce((a,s)=>a+s.done.length,0)
+    const k=$('bKpis');k.replaceChildren()
+    const flagged=rows.filter(s=>cards.get(s.id)?.warnings.length).length
+    const fits=rows.filter(s=>cards.get(s.id)?.he).length
+    const pairs=tab==='queue'?[['Completed',done+' / '+n],['Active',active],['Failed',failed],['Slides with flags',flagged],['Elapsed',secs(run.elapsed_s)]]:
+      [['Slides',n],['Image QC',rows.filter(s=>cards.get(s.id)?.windows).length],['Slides with flags',flagged],['H&E fits',fits],['Failed',failed]]
+    for(const [name,value] of pairs){
+      const m=el('div');m.append(el('small','',name),el('b',value&&['Slides with flags','Failed'].includes(name)?'bm-alert':'',value))
+      k.append(m)
+    }
+    $('bAll').max=total;$('bAll').value=complete
+    txt('bProgress',(busy?'Running':run.status==='running'?'Interrupted or open elsewhere':run.status)+' · '+complete+' / '+total+' stages'+(run.schedule?.slots?' · capacity '+run.schedule.slots:'')+(run.peak_parallel?' · peak '+run.peak_parallel:''))
+    txt('bRunPath',run.output);$('bRunPath').title=run.output
+    show('bPause',busy);show('bBack',!busy)
+    show('bResume',!busy&&run.status!=='complete')
+    txt('bResume',run.status==='failed'?'Retry failed slides':'Resume')
+    $('bDownloadCSV').disabled=$('bDownloadHTML').disabled=busy
+ }
+ function render(){
+    if(!run||tab==='setup')return
+    summarize()
+    const filter=$('bFilter').value,search=clean($('bSearch')).toLowerCase()
+    const rows=run.slides.filter(s=>s.id.toLowerCase().includes(search)&&
+      (filter==='all'||s.status===filter||filter==='attention'&&cards.get(s.id)?.warnings.length||filter==='he'&&cards.get(s.id)?.he))
+    const out=$('bResults'),focus=out.contains(document.activeElement)?document.activeElement.dataset.slide:null
+    const pos=out.scrollTop
+    out.classList.toggle('bm-cards',tab==='qc')
+    out.replaceChildren()
+    txt('bShown',rows.length+' shown')
+    if(!rows.length)out.append(el('p','','No matching slides.'))
+    if(!rows.some(s=>s.id===selected))selected=rows[0]?.id||''
+    for(const s of rows){
+       const c=cards.get(s.id)
+       const row=button('',()=>{selected=s.id;render()},tab==='qc'?'bm-card':'bm-task')
+       row.dataset.slide=s.id;row.setAttribute('aria-pressed',selected===s.id)
+       const info=el('div','grow'),head=el('div','bm-line')
+       head.append(el('b','grow',s.id),tag(s));info.append(head)
+       const images=el('div','bm-pair');images.append(thumb(c))
+       if(tab==='qc'&&c?.he_thumb)images.append(thumb(c,true))
+       row.append(images,info)
+       if(tab==='qc'){
+         info.append(el('small','',count(c?.channels)+' channels · '+count(c?.objects)+' objects'))
+         if(c?.he)info.append(el('small','','H&E score '+fmt(c.he.score)+' · '+pct(c.he.overlap_fraction)+' overlap'))
+         info.append(el('small',c?.warnings.length?'bm-alert':'bm-muted',c?.warnings[0]||(s.error?'Failed · open details':c?.windows?'No image QC flags':'No image QC recorded')))
+       }else{
+         const message=s.error||s.message||(s.status==='complete'?'Complete':stage(s.current)||'Waiting')
+         const line=el('small',s.error?'bm-bad':'',message)
+         line.title=message;info.append(line,progress(s.done.length,s.steps.length))
+         const metrics=el('div','bm-time')
+         metrics.append(el('strong','',secs(s.elapsed_s)),el('small','',s.done.length+' / '+s.steps.length))
+         row.append(metrics)
+       }
+       out.append(row)
+       if(focus===s.id)row.focus({preventScroll:true})
+    }
+    out.scrollTop=pos
+    detail(rows.find(s=>s.id===selected))
+ }
+
+
+ function detail(s){
+   const out=$('bDetail'),pos=out.dataset.id===s?.id?out.scrollTop:0
+   out.replaceChildren()
+   if(!s)return
+   out.dataset.id=s.id
+   const c=cards.get(s.id)
+   const header=el('div','bm-line')
+   header.append(el('h2','grow',s.id),tag(s));out.append(header)
+   function line(label,value){
+     const l=el('div','bm-value')
+     l.append(el('span','',label),el('b','',value));out.append(l)
+   }
+   if(s.error)out.append(el('p','bm-bad',s.error))
+   if(c?.if_thumb||c?.he_thumb){
+     const pair=el('div','bm-pair')
+     pair.append(thumb(c))
+     if(c.he_thumb)pair.append(thumb(c,true))
+     out.append(pair,el('small','',(c.caption||'Reference')+(c.he_thumb?'  /  Aligned H&E':'')))
+   }
+   if(c?.channels){
+     line('Cycles / channels',c.cycles+' / '+c.channels)
+     line('Objects',count(c.objects))
+     if(c.fields!=null)line('Registration flags',count(c.flagged)+' / '+count(c.fields))
+     if(c.loss!=null)line('Peak candidate tissue loss',pct(c.loss))
+     if(c.excluded!=null)line('Excluded measurements',count(c.excluded))
+   }
+   if(c?.he){
+     const h=c.he
+     out.append(el('h3','bm-rule','H&E · '+(h.reviewed?'Reviewed':'Awaiting review')))
+     line('Structural score',fmt(h.score))
+     line('Overlap',pct(h.overlap_fraction))
+     line('Landmark RMS',fmt(h.landmark_rms_px,2)+' thumbnail px')
+     out.append(el('p','',h.method+' · '+(h.section==='serial'?'Serial sections':'Same section')+'. Inspect the fit in the project before export.'))
+   }
+   if(c?.windows){
+     out.append(el('h3','bm-rule','Image QC · '+c.windows+' windows / marker'))
+     if(!c.flagged_channels)out.append(el('small','','No flagged channels in sampled windows.'))
+     for(const m of c.markers.filter(m=>m.flags))line(m.marker,m.flags)
+   }
+   for(const w of c?.warnings||[])out.append(el('p','bm-alert',w))
+   for(const w of c?.notes||[])out.append(el('small','',w))
+   out.append(el('h3','bm-rule','Processing stages'))
+   for(const step of s.steps){
+     const active=s.current===step&&s.status==='running'
+     const secsNow=active&&s.stage_started_at?Math.max(0,Date.now()/1000-s.stage_started_at):null
+     line((s.skipped.includes(step)?'↻ ':s.done.includes(step)?'✓ ':active?'● ':'')+stage(step),
+       s.skipped.includes(step)?'Reused':active?secs(secsNow):secs(s.timings?.[step]))
+   }
+   if(!busy&&s.project){
+      out.append(button('Open project →',()=>{dlg.close();job('open',{path:s.project,device:$('device').value})},'bm-open primary'))
+   }
+   for(const key of ['project','story','ome','image_qc','histology']){
+     if(!s[key])continue
+     out.append(el('small','bm-path',s[key]))
+   }
+   out.scrollTop=pos
+ }
+ $('bSearch').oninput=$('bFilter').onchange=render
+ function reset(){
+    epoch++;selected='';run=null;cards.clear();versions.clear()
+    field('bFilter','all');field('bSearch','')
+ }
+ async function refreshCards(){
+   if(reading||!run)return
+   reading=true
+   const now=epoch
+   try{
+     for(;;){
+       const key=s=>s.project+'|'+s.done.length
+       const targets=run.slides.filter(s=>s.project&&versions.get(s.id)!==key(s)).slice(0,4)
+       if(!targets.length)break
+       const data=await api('batchCards',{output:run.output,ids:targets.map(s=>s.id)})
+       if(now!==epoch)return
+       for(const s of targets)versions.set(s.id,key(s))
+       for(const c of data.cards)cards.set(c.id,c)
+       render()
+     }
+   }catch(e){if(now===epoch)error(e.message)}
+   finally{
+      reading=false
+      if(now!==epoch&&run)refreshCards()
+   }
+ }
+ function update(data){
+    run=data
+    if(tab==='setup')view('queue')
+    else render()
+    refreshCards()
+ }
+ function freeze(value){
+    pending=value
+    $('bSetup').inert=value;$('bOutBox').inert=value
+    $('bClose').disabled=value||busy
+ }
+ async function launch(resume=false,one=false){
+    if(pending||busy)return
+    let output=resume?run.output:clean($('bOutput'))
+    if(!output)throw Error('Choose an empty local output folder first.')
+    if(one)output=output.replace(/[\\/]+$/,'')+'-pilot-'+Date.now()
+    const d={output,resume,schedule:schedule()}
+    freeze(true);txt('bHint','Checking inputs…')
+    try{
+       if(!resume)d.manifest=await plan(one,true)
+       await api('batchrun',d)
+       reset()
+       busy=true;freeze(false)
+       $('bPause').disabled=false;txt('bPause','Pause after stage')
+       // Allow pause immediately, even during the first metadata check.
+       run={slides:[],output,status:'running',elapsed_s:0}
+       view('queue')
+       for(;;){
+          const s=await api('status')
+          if(!s.running){
+             if(s.error)throw Error(s.error)
+             busy=false;update(s.batch);break
+          }
+          try{update(await api('batchstatus',{output}))}
+          catch(e){txt('bProgress',s.message||'Preparing inputs…')}
+          await pause(700)
+       }
+    }finally{
+       busy=false;freeze(false);hint()
+       if(!run?.slides?.length)reset()
+       view(run?(tab==='setup'?'queue':tab):'setup')
+    }
+ }
+ $('bPause').onclick=handle(async()=>{
+    await api('batchpause');$('bPause').disabled=true;txt('bPause','Pausing after active stages…')
+ })
+ $('bStart').onclick=handle(()=>launch())
+ $('bTest').onclick=handle(()=>launch(false,true))
+ $('bResume').onclick=handle(()=>launch(true))
+ $('bBack').onclick=()=>{error();view('setup')}
+ async function inspect(){
+   const output=clean($('bOutput'))
+   if(!output)throw Error('Choose a saved batch folder.')
+   const status=await api('batchstatus',{output})
+   reset()
+   if(status.schedule){
+     field('bSlots',status.schedule.max_parallel);field('bRam',status.schedule.memory_gb)
+   }
+   update(status)
+ }
+ $('bInspect').onclick=handle(inspect)
+ for(const format of ['csv','html']){
+    const btn=$('bDownload'+format.toUpperCase())
+    btn.onclick=handle(async()=>{
+      btn.disabled=true
+      try{
+        const r=await api('batchReport',{output:run.output,format})
+        download('Mosaic-cohort-QC.'+format,r.data)
+      }finally{btn.disabled=false}
+    })
+ }
+ async function open(){
+    error();txt('bDevice',$('device').value.toUpperCase())
+    dlg.showModal();if(!$('bTemplate').length)await refreshTemplates()
+    if(!run)view('setup')
+    else view(tab)
+ }
+ $('batchOpen').onclick=handle(open)
+ window.openBatchManager=handle(async(kind,path)=>{
+    await open();view('setup')
+    if(kind==='resume'){field('bOutput',path);await inspect()}
+    else{sourceMode('json');field('bSource',path);await loadSlides()}
+ })
+ $('bClose').onclick=()=>dlg.close()
+ dlg.oncancel=e=>{if(busy||pending)e.preventDefault()}
+ sourceMode('folder');list()
 })()

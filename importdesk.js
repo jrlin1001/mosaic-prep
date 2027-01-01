@@ -175,16 +175,7 @@
       $('imagePath').value = path
       $('readBase').click()
     } else {
-      $('batchOpen').click()
-      $('bOutput').value = kind === 'resume' ? path : ''
-      $('bOutput').oninput()
-      if (kind === 'resume') $('bInspect').click()
-      else {
-        $('bInputs').open = true
-        $('bFile').checked = true
-        $('bFile').onchange()
-        $('bJSON').value = path
-      }
+      window.openBatchManager(kind, path)
     }
   }
   input.oninput = reset
