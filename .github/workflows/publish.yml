@@ -2,12 +2,12 @@ name: Publish verified Windows release
 on:
   push:
     branches: [main]
-    paths: ['release/v1.9.0.json']
+    paths: ['release/v2.0.0-rc.1.json']
   workflow_dispatch:
 permissions:
   actions: read
   contents: write
-concurrency: windows-release-v1.9.0
+concurrency: windows-release-v2.0.0-rc.1
 jobs:
   publish:
     runs-on: ubuntu-latest
@@ -23,7 +23,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          meta=release/v1.9.0.json
+          meta=release/v2.0.0-rc.1.json
           build=$(jq -er '.run_id | numbers' "$meta")
           sha=$(jq -er .commit "$meta")
           expected_size=$(jq -er .windows_bytes "$meta")
@@ -37,20 +37,24 @@ jobs:
           git merge-base --is-ancestor "$linux_sha" HEAD
           git diff --exit-code "$linux_sha" HEAD -- . ':(exclude)docs/**' ':(exclude)release/**' ':(exclude).github/workflows/publish.yml'
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$linux" |
-            jq -e --arg sha "$linux_sha" '.head_sha==$sha and .head_branch=="batch-manager-v1.9" and .path==".github/workflows/batch-datasets.yml" and .conclusion=="success" and .event=="push"'
+            jq -e --arg sha "$linux_sha" '.head_sha==$sha and .head_branch=="windows-gpu-v2.0-beta" and .path==".github/workflows/batch-datasets.yml" and .conclusion=="success" and .event=="push"'
           git diff --exit-code "$sha" HEAD -- . ':(exclude).github/workflows/batch-datasets.yml' ':(exclude)docs/**' ':(exclude)release/**' ':(exclude).github/workflows/publish.yml'
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$build" |
-            jq -e --arg sha "$sha" '.head_sha==$sha and .head_branch=="batch-manager-v1.9" and .path==".github/workflows/windows.yml" and .conclusion=="success" and (.event=="push" or .event=="workflow_dispatch")'
+            jq -e --arg sha "$sha" '.head_sha==$sha and .head_branch=="windows-gpu-v2.0-beta" and .path==".github/workflows/windows.yml" and .conclusion=="success" and (.event=="push" or .event=="workflow_dispatch")'
           gh run download "$build" -n Mosaic-Prep-Windows-x64 -D binaries
           gh run download "$linux" -n Batch-Datasets-Linux -D linux-report
           python3 -I examples/batch/prepare.py fixtures
           cp fixtures/*.zip fixtures/*.sha256 binaries/
+          cp release/Mosaic_Prep_v2_Colab_Benchmark.zip binaries/
           cd binaries
+          echo '00c392d798ad122f5417123eab5ae9a68e56240711892e4eb6153028cb772097  Mosaic_Prep_v2_Colab_Benchmark.zip' > Mosaic_Prep_v2_Colab_Benchmark.zip.sha256
+          sha256sum -c Mosaic_Prep_v2_Colab_Benchmark.zip.sha256
+          jq -e '.setup.bundled and (.setup.active|not) and (.torch.cuda|not)' gpu-status.json
           # Only checked archives, checksums and public reports are release assets.
           rm -f cohort-qc.html
           sha256sum -c Mosaic_Prep_v1.9_Batch24.zip.sha256
           sha256sum -c Mosaic_Prep_v1.9_Quick50.zip.sha256
-          f=Mosaic-Prep-1.9.0-Windows-x64.zip
+          f=Mosaic-Prep-2.0.0-rc.1-Windows-x64.zip
           [[ "$(stat -c %s "$f")" == "$expected_size" ]]
           [[ "$(sha256sum "$f" | cut -d' ' -f1)" == "$expected_sha" ]]
           [[ "$(sha256sum "$f")" == "$(tr -d '\r' < "$f.sha256")" ]]
@@ -59,7 +63,7 @@ jobs:
           [[ "$(sha256sum "$orion")" == "$(tr -d '\r' < "$orion.sha256")" ]]
           unzip -tq "$orion"
           jq -e --arg sha "$(sha256sum "$orion" | cut -d' ' -f1)" '
-            .passed and .synthetic and .version=="1.9.0" and .platform=="Windows"
+            .passed and .synthetic and .version=="2.0.0-rc.1" and .platform=="Windows"
             and .package_sha256==$sha and .cycles==2 and .channels==8 and .objects==679
             and (.cycle_error_px | numbers) < 0.5 and .he_probe_count==35
             and (.he_mean_error_px | numbers) < 1 and (.roi_max_error_px | numbers) < 1
@@ -69,7 +73,7 @@ jobs:
             and .application.fit_reopened and .application.objects==.objects
           ' orion-demo.json
           jq -e '
-            .passed and .built_from_raw and .version=="1.9.0" and .platform=="Windows"
+            .passed and .built_from_raw and .version=="2.0.0-rc.1" and .platform=="Windows"
             and .executable=="Start Mosaic Prep.exe"
             and .orion.channels==8 and .orion.image_qc_windows==4 and .orion.alignment_toggle
             and .orion.data_rows==679 and (.orion.data_application | contains("Mosaic Data"))
@@ -96,31 +100,31 @@ jobs:
           cp "../validation/append_demo/$file.sha256" .
           curl -fsSL --retry 3 -o "$file" "https://github.com/$GITHUB_REPOSITORY/releases/download/v0.9.0/$file"
           sha256sum -c "$file.sha256"
-      - name: Publish the tested archive, checksums, seven reports and four examples
+      - name: Publish the tested archive, checksums, eight reports, Colab benchmark and examples
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          test "$(find binaries -maxdepth 1 -type f | wc -l)" -eq 17
-          gh release create v1.9.0 --latest --target "$GITHUB_SHA" \
-            --title 'Mosaic Prep 1.9.0 · Batch Manager, Batch24 and Quick50' \
-            --notes-file release/v1.9.0.md binaries/Mosaic-Prep-1.9.0-Windows-x64.zip \
-            binaries/Mosaic-Prep-1.9.0-Windows-x64.zip.sha256 binaries/exemplar.json binaries/workspace.json binaries/append-demo.json binaries/orion-demo.json \
+          test "$(find binaries -maxdepth 1 -type f | wc -l)" -eq 20
+          gh release create v2.0.0-rc.1 --prerelease --latest=false --target "$GITHUB_SHA" \
+            --title 'Mosaic Prep 2.0.0-rc.1 · Windows GPU setup and batch review' \
+            --notes-file release/v2.0.0-rc.1.md binaries/Mosaic-Prep-2.0.0-rc.1-Windows-x64.zip \
+            binaries/Mosaic-Prep-2.0.0-rc.1-Windows-x64.zip.sha256 binaries/gpu-status.json binaries/Mosaic_Prep_v2_Colab_Benchmark.zip* binaries/exemplar.json binaries/workspace.json binaries/append-demo.json binaries/orion-demo.json \
             binaries/Mosaic_Prep_Append_Demo.zip binaries/Mosaic_Prep_Append_Demo.zip.sha256 \
             binaries/Mosaic_Prep_Orion_Demo.zip binaries/Mosaic_Prep_Orion_Demo.zip.sha256 \
             binaries/batch-datasets.json binaries/batch-manager.json binaries/orion-cohort.json \
             binaries/Mosaic_Prep_v1.9_Batch24.zip binaries/Mosaic_Prep_v1.9_Batch24.zip.sha256 \
             binaries/Mosaic_Prep_v1.9_Quick50.zip binaries/Mosaic_Prep_v1.9_Quick50.zip.sha256
 
-      - name: Verify the public release and all seventeen published assets
+      - name: Verify the public release and all twenty published assets
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          gh api "repos/$GITHUB_REPOSITORY/releases/tags/v1.9.0" > published.json
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/v2.0.0-rc.1" > published.json
           jq -e --arg sha "$GITHUB_SHA" '
-            .tag_name=="v1.9.0" and .target_commitish==$sha and (.draft|not)
-            and (.prerelease|not) and (.assets|length)==17
+            .tag_name=="v2.0.0-rc.1" and .target_commitish==$sha and (.draft|not)
+            and .prerelease and (.assets|length)==20
           ' published.json
           for file in binaries/*; do
             test -f "$file"

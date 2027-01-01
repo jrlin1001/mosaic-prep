@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Mosaic Prep · Multiplex image tutorial</title>
-  <meta name="description" content="Use Mosaic Prep 1.9 to assemble and review multiplex images. Practice batch processing, H&amp;E registration, QC and recovery with the Batch24 and Quick50 datasets.">
+  <meta name="description" content="Use Mosaic Prep 2.0 RC1 to assemble and review multiplex images. Practice batch processing, H&amp;E registration, QC and recovery with the Batch24 and Quick50 datasets.">
   <link rel="icon" href="assets/mosaic.svg">
   <link rel="stylesheet" href="style.css">
   <script src="tutorial.js" defer></script>
@@ -22,7 +22,7 @@
   <a class="skip" href="#start">Skip to walkthrough</a>
   <header>
     <nav class="wrap" aria-label="Main navigation">
-      <a class="brand" href="#top"><img src="assets/mosaic.svg" alt="" width="34" height="34">Mosaic Prep <span>v1.9</span></a>
+      <a class="brand" href="#top"><img src="assets/mosaic.svg" alt="" width="34" height="34">Mosaic Prep <span>2.0 RC1</span></a>
 
       <div class="links">
         <a href="#start">Start</a>
@@ -43,14 +43,14 @@
     <div class="hero">
       <div class="wrap">
         <div class="intro">
-          <p class="eyebrow">v1.9.0 · Local processing for Windows and Python</p>
+          <p class="eyebrow">v2.0.0-rc.1 · Local processing for Windows and Python</p>
           <h1>From image tiles <span>to single cells</span></h1>
           <p class="lede">Start with raw tiles or stitched images. Align cycles, measure cells and compare fluorescence with H&amp;E. Run the same workflow across a cohort with Batch Manager.</p>
           <div class="actions">
             <a href="#start" class="button primary">Start tutorial <svg aria-hidden="true" class="down"><use href="#right"/></svg></a>
-            <a class="button secondary" data-windows href="https://github.com/jrlin1001/mosaic-prep/releases/download/v1.9.0/Mosaic-Prep-1.9.0-Windows-x64.zip"><svg aria-hidden="true"><use href="#download"/></svg><span>Windows v1.9 ZIP</span></a>
+            <a class="button secondary" data-windows href="https://github.com/jrlin1001/mosaic-prep/releases/download/v2.0.0-rc.1/Mosaic-Prep-2.0.0-rc.1-Windows-x64.zip"><svg aria-hidden="true"><use href="#download"/></svg><span>Windows 2.0 RC1 ZIP</span></a>
           </div>
-          <a class="watch" href="#batch">Try Batch Manager with synthetic data <svg aria-hidden="true"><use href="#right"/></svg></a>
+          <a class="watch" href="#gpu-setup">Set up a GPU or stay on CPU <svg aria-hidden="true"><use href="#right"/></svg></a>
         </div>
         <div class="practice">
           <div id="lab" hidden>
@@ -82,6 +82,7 @@
             <li><a href="#start">Run the built-in demo</a></li>
             <li class="aside-demo"><a href="#workspace">Explore the workspace</a></li>
             <li class="aside-demo"><a href="#append-demo">Try the append demo</a></li>
+            <li><a href="#gpu-setup">Windows GPU setup</a></li>
             <li class="aside-demo"><a href="#colab">Test CUDA in Colab</a></li>
             <li><a href="#assemble">Assemble raw tiles</a></li>
             <li><a href="#orion">Open an Orion slide</a></li>
@@ -93,6 +94,7 @@
             <li><a href="#adaptive">Check tissue and correct</a></li>
             <li class="aside-demo"><a href="#revisit">Plan a partial scan</a></li>
             <li><a href="#batch">Run Batch Manager</a></li>
+            <li><a href="#revisions">Revise and approve</a></li>
             <li><a href="#review">Open Mosaic Data</a></li>
             <li><a href="#export">Save and share</a></li>
           </ol>
@@ -110,10 +112,10 @@
           <h2>Run a small test on your computer</h2>
           <p>Try the built-in test below to check your installation. To process multiple slides, start with <a href="#batch">Batch24 or Quick50</a>. For prestitched slides, jump to the <a href="#pair">Orion and H&amp;E example</a>. To add raw tiles to an existing image, use the <a href="#append-demo">three-cycle demo</a>.</p>
           <div class="setup">
-            <strong>Windows x64 · CPU v1.9.0</strong>
-            <p id="install">Check the unsigned ZIP against its <a href="https://github.com/jrlin1001/mosaic-prep/releases/download/v1.9.0/Mosaic-Prep-1.9.0-Windows-x64.zip.sha256">SHA-256 checksum</a> and extract the entire archive to a short, writable path such as <code>C:\Mosaic</code>. The CPU build includes Python, Java and both Cellpose models. Keep its contents together and double-click <code>Start Mosaic Prep.exe</code>. You can also <a href="https://github.com/jrlin1001/mosaic-prep#readme">run from source</a> with Python 3.12.</p>
-            <a data-windows class="download" href="https://github.com/jrlin1001/mosaic-prep/releases/download/v1.9.0/Mosaic-Prep-1.9.0-Windows-x64.zip"><svg aria-hidden="true"><use href="#download"/></svg><span>Download Windows ZIP</span></a>
-            <p class="deskChecks"><a href="#windows-test">Windows checks</a> · JSON reports for <a href="https://github.com/jrlin1001/mosaic-prep/releases/download/v1.9.0/exemplar.json">Exemplar-002</a>, <a href="https://github.com/jrlin1001/mosaic-prep/releases/download/v1.9.0/orion-demo.json">Orion + H&amp;E</a>, the <a href="https://github.com/jrlin1001/mosaic-prep/releases/download/v1.9.0/workspace.json">workspace</a> and <a href="https://github.com/jrlin1001/mosaic-prep/releases/download/v1.9.0/batch-datasets.json">batch datasets</a></p>
+            <strong>Windows x64 · 2.0 RC1 · Optional CUDA</strong>
+            <p id="install">Check the unsigned ZIP against its <a href="https://github.com/jrlin1001/mosaic-prep/releases/download/v2.0.0-rc.1/Mosaic-Prep-2.0.0-rc.1-Windows-x64.zip.sha256">SHA-256 checksum</a> and extract the entire archive to a short, writable path such as <code>C:\Mosaic</code>. The offline CPU runtime includes Python, Java and both Cellpose models. Keep its contents together and double-click <code>Start Mosaic Prep.exe</code>. You can also <a href="https://github.com/jrlin1001/mosaic-prep#readme">run from source</a> with Python 3.12.</p>
+            <a data-windows class="download" href="https://github.com/jrlin1001/mosaic-prep/releases/download/v2.0.0-rc.1/Mosaic-Prep-2.0.0-rc.1-Windows-x64.zip"><svg aria-hidden="true"><use href="#download"/></svg><span>Download Windows ZIP</span></a>
+            <p class="deskChecks"><a href="#windows-test">Windows checks</a> · JSON reports for <a href="https://github.com/jrlin1001/mosaic-prep/releases/download/v2.0.0-rc.1/exemplar.json">Exemplar-002</a>, <a href="https://github.com/jrlin1001/mosaic-prep/releases/download/v2.0.0-rc.1/orion-demo.json">Orion + H&amp;E</a>, the <a href="https://github.com/jrlin1001/mosaic-prep/releases/download/v2.0.0-rc.1/workspace.json">workspace</a> and <a href="https://github.com/jrlin1001/mosaic-prep/releases/download/v2.0.0-rc.1/batch-datasets.json">batch datasets</a></p>
           </div>
           <ol>
             <li>Keep the launcher open. Prep runs on your computer and opens a local browser tab.</li>
@@ -122,6 +124,18 @@
           </ol>
           <p class="check"><svg aria-hidden="true"><use href="#check"/></svg><span><strong>Expected result</strong> &nbsp;An 832 × 832 pixel virtual slide with five channels across two cycles.</span></p>
           <a class="next" href="#workspace">Explore the slide workspace <svg aria-hidden="true"><use href="#right"/></svg></a>
+        </section>
+        <section id="gpu-setup">
+          <p class="eyebrow">Windows · New in 2.0 RC1</p>
+          <h2>Choose CPU or NVIDIA GPU</h2>
+          <p>For a quick test, stay on CPU. For a large Cellpose run, open <strong>GPU setup</strong> in the toolbar. Prep checks the first visible NVIDIA card and its driver. If you prefer the previous stable version, <a href="https://github.com/jrlin1001/mosaic-prep/releases/tag/v1.9.0">download 1.9.0</a>.</p>
+          <ol>
+            <li>Allow 12 GB free on your user profile drive. On a compatible system choose <strong>Download CUDA runtime</strong>. The driver must expose CUDA 12.6 (2.72 GB download) or 12.8 for Blackwell (3.27 GB). Images stay local.</li>
+            <li>Wait for file size, checksum and GPU tests to finish. Close the app and console, then relaunch. Look for <strong>CUDA GPU</strong> in the device menu and check <strong>Cell analysis → Inference device</strong>.</li>
+            <li>Run one representative slide. Only one GPU slide runs at a time per queue. If startup checks fail, Prep uses CPU. If a stage fails during processing, choose CPU and <a href="#revisions">revise the failed slide</a>.</li>
+          </ol>
+          <p>In Command Prompt, run <code>"Start Mosaic Prep.exe" --gpu-status</code> to inspect the per-user runtime or <code>"Start Mosaic Prep.exe" --device cpu</code> to bypass it. <a href="https://github.com/jrlin1001/mosaic-prep/blob/main/GPU.md">Troubleshooting and hardware checks</a></p>
+          <p>On Colab, the T4 sped up three Exemplar-002 stages by 11×. Quick50 ran slightly faster on CPU. <a href="benchmark-v2.html">Compare timings and output agreement</a> for the Linux beta. Native Windows GPU performance remains unverified.</p>
         </section>
         <section id="workspace">
           <p class="eyebrow">Interactive tour · Slide workspace</p>
@@ -250,7 +264,7 @@
             <p>Compare the ZIP against its <a href="https://github.com/jrlin1001/mosaic-prep/releases/download/v1.9.0/Mosaic_Prep_Append_Demo.zip.sha256">SHA-256 checksum</a> or see the <a href="https://github.com/jrlin1001/mosaic-prep/actions/workflows/append-demo.yml">automated regression results</a>.</p>
           </details>
         </section>
-        <section id="colab">
+        <section id="colab"><p><a href="benchmark-v2.html">New in 2.0 · Run the Colab comparison for Exemplar-002, Batch24 and Quick50</a></p>
           <div class="colabHead">
             <div>
               <p class="eyebrow">Optional · Google Colab</p>
@@ -286,7 +300,7 @@
           </figure>
           <details id="gpu"><summary>Can I use an NVIDIA GPU?</summary>
             <p>To test CUDA on the synthetic slide without installing Prep locally, <a href="#colab">run the Colab notebook</a>. It uses the supplied mask and skips Cellpose inference.</p>
-            <p>The standalone Windows download uses CPU PyTorch. For local CUDA, follow the <a href="https://github.com/jrlin1001/mosaic-prep/blob/main/GPU.md">GPU setup guide</a> for a separate source installation. Choose <strong>CUDA GPU</strong> at the top of the app and confirm the Cellpose inference device. If CUDA is disabled, check <strong>Details</strong> for the detected runtime.</p>
+            <p>For Windows, follow <a href="#gpu-setup">GPU setup</a>. Confirm the inference device separately before running Cellpose.</p>
             <p>Registration, tile correction, inference and intensity reduction include CUDA paths. File decoding, some registration decisions and morphology remain on the CPU. Compare timings and accuracy on your own hardware.</p>
           </details>
           <details>
@@ -593,13 +607,30 @@ sample/markers.csv</code></pre>
           <details>
             <summary>Test a template and choose how many slides run together</summary>
             <p>Choose a processing template, select one representative slide and click <strong>Test one slide</strong>. Prep writes the trial to a separate folder. Use <strong>Back to setup → Save as…</strong> to keep common settings for another run. <strong>Start batch</strong> processes every slide, including the test slide.</p>
-            <p><strong>Automatic</strong> scheduling uses CPU and available memory. Increase the RAM estimate for large fields or models. Windows standalone runs on CPU. A CUDA-enabled installation runs at most one GPU slide at a time per queue. These small synthetic fields cannot predict whole-slide throughput.</p>
+            <p><strong>Automatic</strong> scheduling uses CPU and available memory. Increase the RAM estimate for large fields or models. Windows includes an offline CPU runtime. A CUDA-enabled installation runs at most one GPU slide at a time per queue. These small synthetic fields cannot predict whole-slide throughput.</p>
             <p>If a file is temporarily unavailable, restore it and resume. Other slides can finish while one fails. Use a new output folder if you change the inputs or scientific settings. See <a href="https://github.com/jrlin1001/mosaic-prep/blob/main/BATCH_SCHEDULING.md">scheduling and recovery</a> or the <a href="https://github.com/jrlin1001/mosaic-prep/blob/main/BATCH.md">JSON manifest guide</a>.</p>
           </details>
           <details><summary>What happened in the ten-cycle test?</summary>
             <p>We opened a measured eight-cycle project, added cycle 9, then stopped. A fresh process verified both checkpoints, added cycle 10 and wrote the story. All 1,727,000 marker means agreed with the one-pass result. Another launch skipped all four stages. Segmentation stayed fixed throughout.</p>
           </details>
           <a class="next" href="#windows-test">See the Windows regression checks <svg aria-hidden="true"><use href="#right"/></svg></a>
+        </section>
+        <section id="revisions">
+          <p class="eyebrow">Batch Manager · New in 2.0 RC1</p>
+          <h2>Revise a queue and approve paired stories</h2>
+          <p>Start with <a href="#batch">Batch24</a>. In <strong>Run monitor</strong>, check CPU, RAM, free output space and available NVIDIA counters. Time and storage estimates appear as slides finish. Allow extra space for unusually large slides.</p>
+          <h3>Repeat only the work you need</h3>
+          <ol>
+            <li>After the run, open slide details. Choose <strong>This slide</strong>, <strong>Filtered slides</strong>, <strong>Failed slides</strong> or <strong>QC warnings</strong>. Check the filtered list before choosing <strong>Revise…</strong>.</li>
+            <li>Select the first stage to repeat, adjust the template and choose a fresh folder. Prep reruns earlier steps if required. Use <strong>Include copies</strong> to keep independent copies of other completed slides. Review decisions stay with the original run.</li>
+          </ol>
+          <h3>Review a slide with an H&amp;E companion</h3>
+          <ol>
+            <li>In <strong>Cohort QC → Review decision → Inspect crop</strong>, compare the center and quadrants. Move the opacity slider to check edges and internal landmarks. For other locations use <strong>Open project → Assemble → Pair H&amp;E / IHC</strong>.</li>
+            <li>Set <strong>Slide QC</strong> and <strong>H&amp;E fit</strong> separately. Leave uncertain cases pending or choose <strong>Revisit</strong>. Confirm the automatic fit only after inspecting native landmarks. Choose <strong>Save review</strong> before changing slides.</li>
+            <li>Filter by review status. Once both decisions are approved, choose a downsampling factor and <strong>Export paired story</strong>. Open <code>paired.html</code> in the new export folder. The original IF story remains intact. Compare serial sections by region only.</li>
+          </ol>
+          <p>CSV and HTML reports include decisions and omit local notes. Review history stays in <code>qc-review.json</code>. <a href="https://github.com/jrlin1001/mosaic-prep/blob/main/BATCH_HISTOLOGY.md">Review and export guide</a></p>
         </section>
         <section id="review">
           <p class="eyebrow">09 · Linked review</p>
@@ -630,7 +661,7 @@ sample/markers.csv</code></pre>
         </section>
         <section id="windows-test">
           <p class="eyebrow">Windows x64 · Release checks</p>
-          <h2>What did we test in v1.9?</h2>
+          <h2>Windows validation</h2><p>RC1 passed the <a href="https://github.com/jrlin1001/mosaic-prep/actions/runs/53170189008">extracted archive tests</a> on a CPU runner and <a href="https://github.com/jrlin1001/mosaic-prep/actions/runs/53170188991">CUDA package checks</a>. See the <a href="https://github.com/jrlin1001/mosaic-prep/releases/tag/v2.0.0-rc.1">RC1 reports</a>.</p><h3>Earlier v1.9 validation</h3>
           <p>We extracted the <a href="https://github.com/jrlin1001/mosaic-prep/releases/tag/v1.9.0">Windows x64 CPU package</a> and launched <strong>Start Mosaic Prep.exe</strong>. The <a href="https://github.com/jrlin1001/mosaic-prep/actions/workflows/windows.yml">Windows workflow</a> tests the extracted archive. Open the JSON reports below to compare your results.</p>
           <dl class="outputs">
             <dt><a href="https://github.com/jrlin1001/mosaic-prep/releases/download/v1.9.0/batch-datasets.json">Batch24 and Quick50</a></dt>

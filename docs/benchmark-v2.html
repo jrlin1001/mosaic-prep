@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CPU and Tesla T4 timings · Mosaic Prep 2.0</title>
+<style>body{margin:auto;max-width:850px;padding:4vw;color:#153349;background:#f7fbfc;font:17px/1.55 system-ui}a{color:#006862;text-underline-offset:3px}h1{font-size:clamp(32px,5vw,52px);line-height:1.1;letter-spacing:-.04em}h2{margin-top:2em}small{display:block;color:#466575}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:12px 6px;border-bottom:1px solid #c7dcdf}th:first-child{text-align:left}tbody tr:nth-child(4){background:#d4f3eb;font-weight:bold}i{display:block;height:7px;background:#027b70;border-radius:5px}i:first-child{background:#395d92;margin-bottom:4px}td:last-child{width:23%}@media(max-width:650px){table{font-size:13px}td,th{padding:9px 3px}tr>:last-child{display:none}}</style></head>
+<body><nav><a href="./#gpu-setup">← Mosaic Prep 2.0 RC1 tutorial</a></nav>
+<main><h1>Where does a GPU save time?</h1>
+<p>On Exemplar-002, a Tesla T4 cut three processing stages from 19 minutes to 1 minute 44 seconds. Cellpose accounted for 94% of the savings. The two smaller queues finished within a few seconds of their CPU times.</p>
+<small>1 January 2027 · Google Colab Linux · 2 Xeon vCPUs · Tesla T4 · PyTorch 2.7.1 · CUDA 12.6</small>
+<p>These measurements use the 2.0.0-beta.1 engine. Windows RC1 passed CPU and runtime package checks. Native Windows CUDA execution remains unverified.</p>
+<table><thead><tr><th>Workload</th><th>CPU (s)</th><th>T4 (s)</th><th>CPU ÷ T4</th><th>Time within row</th></tr></thead>
+<tbody><tr><th scope="row">registration</th><td>40.85</td><td>12.53</td><td>3.26×</td><td aria-hidden="true"><i style="width:100%"></i><i style="width:30.673194614443084%"></i></td></tr>
+<tr><th scope="row">Cellpose</th><td>1,023.17</td><td>52.26</td><td>19.58×</td><td aria-hidden="true"><i style="width:100%"></i><i style="width:5.1076556193008%"></i></td></tr>
+<tr><th scope="row">quantification</th><td>75.52</td><td>38.79</td><td>1.95×</td><td aria-hidden="true"><i style="width:100%"></i><i style="width:51.36387711864407%"></i></td></tr>
+<tr><th scope="row">three-stage total</th><td>1,139.54</td><td>103.58</td><td>11.00×</td><td aria-hidden="true"><i style="width:100%"></i><i style="width:9.089632658792144%"></i></td></tr>
+<tr><th scope="row">Batch24, 24 images</th><td>54.26</td><td>52.64</td><td>1.03×</td><td aria-hidden="true"><i style="width:100%"></i><i style="width:97.01437523037228%"></i></td></tr>
+<tr><th scope="row">Quick50, 50 images</th><td>8.54</td><td>8.91</td><td>0.96×</td><td aria-hidden="true"><i style="width:95.84736251402917%"></i><i style="width:100%"></i></td></tr></tbody></table>
+<small>The first four rows cover Exemplar-002. Each bar pair compares CPU (blue, top) with T4 (green, bottom) on its own scale.</small>
+<p>Each Exemplar-002 stage ran once per device with a common stitched first cycle and nine incoming cycles. The total excludes setup, reference preparation, downloads, verification, QC, story generation and full-resolution export. Batch24 and Quick50 show means of two fresh queues per device.</p>
+<h2>How closely did the outputs agree?</h2>
+<p>Both devices registered all 270 incoming fields directly. Independent Cellpose runs found 43,175 nuclei on CPU and 43,083 on T4. Foreground Dice was 0.9937 and instance F1 was 0.9935. Match objects spatially before comparing independent masks.</p>
+<p>With a shared mask, 1,649,409 of 1,727,000 marker means matched exactly. The mean absolute difference was 0.0004384 intensity units. Both synthetic queues had identical QC flags across devices. These checks measure agreement between devices. Segmentation accuracy requires a separate reference.</p>
+<h2>Reproduce the comparison</h2>
+<p><a href="https://colab.research.google.com/github/jrlin1001/mosaic-prep/blob/v2.0.0-rc.1/notebooks/Mosaic_Prep_v2_Benchmark.ipynb">Open the benchmark notebook</a> in a fresh Colab T4 session. Use the public inputs, allow about 35–45 minutes on similar hardware, save the outputs and disconnect the runtime.</p>
+<p><a href="https://github.com/jrlin1001/mosaic-prep/releases/download/v2.0.0-rc.1/Mosaic_Prep_v2_Colab_Benchmark.zip">Download results and scripts</a> · <a href="https://github.com/jrlin1001/mosaic-prep/tree/main/validation/v20/colab-t4">Methods, CSV and raw records</a></p></main></body></html>
