@@ -40,12 +40,12 @@
     <div class="hero">
       <div class="wrap">
         <div class="intro">
-          <p class="eyebrow">Source v1.2 · Windows preview v0.9</p>
+          <p class="eyebrow">v1.2.0 · Local processing for Windows and Python</p>
           <h1>From image tiles <span>to single cells</span></h1>
           <p class="lede">Start from raw fields or an Orion slide. Add cycles, check background and compare segmentation in several tissue regions before measuring the slide on your computer.</p>
           <div class="actions">
             <a href="#start" class="button primary">Start tutorial <svg aria-hidden="true" class="down"><use href="#right"/></svg></a>
-            <a class="button secondary" data-windows href="https://github.com/jrlin1001/mosaic-prep/releases/download/v0.9.0/Mosaic-Prep-0.9.0-Windows-x64.zip"><svg aria-hidden="true"><use href="#download"/></svg><span>Windows v0.9 ZIP</span></a>
+            <a class="button secondary" data-windows href="https://github.com/jrlin1001/mosaic-prep/releases/download/v1.2.0/Mosaic-Prep-1.2.0-Windows-x64.zip"><svg aria-hidden="true"><use href="#download"/></svg><span>Windows v1.2 ZIP</span></a>
           </div>
           <a class="watch" href="#orion">Already have an Orion slide? <svg aria-hidden="true"><use href="#right"/></svg></a>
         </div>
@@ -103,9 +103,9 @@
           <h2>Run a small test on your computer</h2>
           <p>The built-in demo has two synthetic imaging cycles. Use it to check that registration works before trying a full slide. For a real specimen, compare the eight- and ten-cycle views <a href="#top">above</a> or follow the <a href="#validation">Exemplar-002 experiment</a>.</p>
           <div class="setup">
-            <strong>Windows x64 · CPU preview v0.9</strong>
-            <p id="install">Extract the unsigned ZIP to a short, writable folder. Check it against the <a href="https://github.com/jrlin1001/mosaic-prep/releases/download/v0.9.0/Mosaic-Prep-0.9.0-Windows-x64.zip.sha256">SHA-256 checksum</a>. The CPU build includes Python, Java and both Cellpose models. Keep its contents together and double-click <code>Start Mosaic Prep.exe</code>. You can also <a href="https://github.com/jrlin1001/mosaic-prep#readme">run from source</a> with Python 3.12.</p>
-            <a data-windows class="download" href="https://github.com/jrlin1001/mosaic-prep/releases/download/v0.9.0/Mosaic-Prep-0.9.0-Windows-x64.zip"><svg aria-hidden="true"><use href="#download"/></svg><span>Download Windows ZIP</span></a>
+            <strong>Windows x64 · CPU v1.2.0</strong>
+            <p id="install">Extract the unsigned ZIP to a short, writable folder. Check it against the <a href="https://github.com/jrlin1001/mosaic-prep/releases/download/v1.2.0/Mosaic-Prep-1.2.0-Windows-x64.zip.sha256">SHA-256 checksum</a>. The CPU build includes Python, Java and both Cellpose models. Keep its contents together and double-click <code>Start Mosaic Prep.exe</code>. You can also <a href="https://github.com/jrlin1001/mosaic-prep#readme">run from source</a> with Python 3.12.</p>
+            <a data-windows class="download" href="https://github.com/jrlin1001/mosaic-prep/releases/download/v1.2.0/Mosaic-Prep-1.2.0-Windows-x64.zip"><svg aria-hidden="true"><use href="#download"/></svg><span>Download Windows ZIP</span></a>
           </div>
           <ol>
             <li>Keep the launcher open. Prep runs on your computer and opens a local browser tab.</li>
@@ -120,7 +120,7 @@
           <h2>Add two cycles to a stitched slide</h2>
           <p>Start with a four-channel OME-TIFF, a nuclear mask and a cell table. Add two rounds of raw tiles without the original cycle 1 fields. In cycle 3, we removed all four signals from a 224 × 224 pixel square.</p>
           <div class="actions">
-            <a class="button primary" href="https://github.com/jrlin1001/mosaic-prep/releases/download/v0.9.0/Mosaic_Prep_Append_Demo.zip"><svg aria-hidden="true"><use href="#download"/></svg>Download demo ZIP · 25.5 MiB</a>
+            <a class="button primary" href="https://github.com/jrlin1001/mosaic-prep/releases/download/v1.2.0/Mosaic_Prep_Append_Demo.zip"><svg aria-hidden="true"><use href="#download"/></svg>Download demo ZIP · 25.5 MiB</a>
             <a class="button" href="https://github.com/jrlin1001/mosaic-prep/tree/main/validation/append_demo">Demo guide <svg aria-hidden="true"><use href="#external"/></svg></a>
             <a class="button" href="#colab">Test on a Colab GPU <svg aria-hidden="true" class="down"><use href="#right"/></svg></a>
           </div>
@@ -164,7 +164,7 @@
             <p>In the final project, <code>adaptive/cells_review.csv</code> has 336 blank values across the four cycle 3 markers for the 84 candidates. The analysis table <code>cells.csv</code> retains the measurements. The largest tile placement errors were 0.0015 px for cycle 2 and 0.0221 px for cycle 3.</p>
             <p>From the extracted <code>AppendDemo</code> folder, run the included checker with Python 3.10 or later. Replace the quoted path with your batch output folder.</p>
             <pre><code>python check_run.py "PATH_TO_RESULTS"</code></pre>
-            <p>Compare the ZIP against its <a href="https://github.com/jrlin1001/mosaic-prep/releases/download/v0.9.0/Mosaic_Prep_Append_Demo.zip.sha256">SHA-256 checksum</a> or see the <a href="https://github.com/jrlin1001/mosaic-prep/actions/workflows/append-demo.yml">automated regression results</a>.</p>
+            <p>Compare the ZIP against its <a href="https://github.com/jrlin1001/mosaic-prep/releases/download/v1.2.0/Mosaic_Prep_Append_Demo.zip.sha256">SHA-256 checksum</a> or see the <a href="https://github.com/jrlin1001/mosaic-prep/actions/workflows/append-demo.yml">automated regression results</a>.</p>
           </details>
         </section>
         <section id="colab">
@@ -422,7 +422,9 @@ sample/markers.csv</code></pre>
             </tbody>
           </table>
           <p>All 1,727,000 nuclear means matched a separate calculation from the exported TIFF. These checks establish agreement on one sample. They do not establish segmentation accuracy or performance on other scanners.</p>
-          <h3>Windows standalone test · v0.9.0</h3>
+          <h3>Windows standalone test · v1.2.0</h3>
+          <p>The <a href="https://github.com/jrlin1001/mosaic-prep/actions/runs/53103577118">Windows build</a> tested the extracted application on the synthetic demo and Exemplar-002 cycles 9 and 10. It checked watershed expansion, a Cellpose crop, adaptive QC, the native image report and the working copy in Mosaic Data. Download the <a href="https://github.com/jrlin1001/mosaic-prep/releases/download/v1.2.0/exemplar.json">Exemplar-002 results</a> or <a href="https://github.com/jrlin1001/mosaic-prep/releases/download/v1.2.0/append-demo.json">synthetic results</a>.</p>
+          <h3>Earlier Windows test · v0.9.0</h3>
           <p>The <a href="https://github.com/jrlin1001/mosaic-prep/actions/runs/53088748533">Windows Server 2025 test</a> launched the extracted executable, assembled cycle 9 and removed its raw files before adding cycle 10. All 30 incoming fields matched. The repeated DNA scan gave a median residual of 0.041 px. The four original channels remained pixel-identical. A separate calculation verified all 70,256 means across 8,782 control regions and eight channels.</p>
           <p>The test checked the adaptive report and all review values against the label flags. It used synthetic control regions for measurement checks. A separate Cellpose run detected 461 nuclei in a 512 × 512 crop. Prep also opened a local Mosaic Data session with a working copy of the CSV. <a href="https://github.com/jrlin1001/mosaic-prep/blob/main/validation/v09/windows-results.json">See the Windows results</a>.</p>
           <details>

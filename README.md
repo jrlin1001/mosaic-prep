@@ -16,7 +16,7 @@ Use **Pin crop** to compare two to four segmentation settings on up to six tissu
 
 ## Try a stitched slide and two new cycles
 
-[Download the synthetic example (25.5 MiB)](https://github.com/jrlin1001/mosaic-prep/releases/download/v0.9.0/Mosaic_Prep_Append_Demo.zip) · [Explore all three cycles](https://jrlin1001.github.io/mosaic-prep/#append-demo) · [Test guide and ground truth](validation/append_demo/)
+[Download the synthetic example (25.5 MiB)](https://github.com/jrlin1001/mosaic-prep/releases/download/v1.2.0/Mosaic_Prep_Append_Demo.zip) · [Explore all three cycles](https://jrlin1001.github.io/mosaic-prep/#append-demo) · [Test guide and ground truth](validation/append_demo/)
 
 Extract the ZIP and open **Batch → JSON manifest**. Choose `AppendDemo/batch.json` and an empty output folder outside the example. Click **Start batch**. Prep uses the original slide, mask and cell table, appends 40 raw fields, and exports a 12-channel OME-TIFF and a portable story. No original cycle 1 tiles or model download are needed.
 
@@ -66,7 +66,7 @@ Choose **Runtime → Change runtime type → GPU**, then **Run all**. The notebo
 
 ## Windows x64 standalone
 
-[Windows x64 download (CPU)](https://github.com/jrlin1001/mosaic-prep/releases) · [Exemplar-002 and synthetic validation](validation/v12/)
+[Download Windows x64 v1.2.0 (CPU)](https://github.com/jrlin1001/mosaic-prep/releases/download/v1.2.0/Mosaic-Prep-1.2.0-Windows-x64.zip) · [SHA-256](https://github.com/jrlin1001/mosaic-prep/releases/download/v1.2.0/Mosaic-Prep-1.2.0-Windows-x64.zip.sha256) · [Windows test results](https://github.com/jrlin1001/mosaic-prep/releases/download/v1.2.0/exemplar.json) · [Exemplar-002 and synthetic validation](validation/v12/)
 
 Check the downloaded ZIP against the published SHA-256. Extract the entire folder to a short writable path and double-click **Start Mosaic Prep.exe**. Keep the console open. The unsigned CPU package includes Python, Java, both Cellpose models and the Mosaic Data review interface. The GitHub-generated source archives require the installation steps below.
 
@@ -94,6 +94,8 @@ Try the built-in synthetic slide or follow the [interactive Exemplar-002 example
 ## Open in Mosaic Data
 
 After quantification, choose **Open in Mosaic Data**. **Review story** produces a local display story from the virtual image. All markers are selected by default. **Review native TIFF** writes a full-resolution image of all markers and takes additional time and disk space. Use this option for native image QC. Select **Launch Mosaic Data** when ready. The local app must stay running.
+
+For an adaptive review, the default working table includes per-cycle status and excludes affected measurements. Inspect the valid counts in source.json before comparing marker fractions. Choose **Original measurements** for a separate unfiltered copy. See the [QC handoff](QUALITY.md).
 
 Each Review folder holds a self-contained image, a native label copy, a writable cells.csv, session.json and source checksums. The local bridge opens Mosaic Data 1.8.1 in a second tab with CellID, label type and native bounds set. Gating edits saved to the review table stay separate from the Prep analysis. **Resume last review** returns to the latest review of that analysis. Use the CLI to reopen older folders. Reappending uses the unedited Prep measurements. Carry custom annotations forward separately by CellID after verifying the mask identity. Allow space for the copied mask and table. The Data CSV limit is 256 MiB.
 
@@ -123,6 +125,8 @@ python stitched.py export extended combined.ome.tif
 The interface is a local single-user service bound to 127.0.0.1. Use trusted local projects only. Keep the session address private. Processing does not upload your samples. The HTML contains actual tissue images, channel labels and the title. Review these before sharing. The project JSON contains local paths and is not needed by collaborators.
 
 ## Segment and quantify
+
+Use **Pin crop** on representative tissue regions, then **Cell analysis → Compare settings across tissue regions** to try two to four configurations. Inspect the [examples and settings](SEGMENTATION.md).
 
 1. Inspect the DNA channel, check registration and click a representative region to center the native crop. Open **Cell analysis**. Pick **Nuclei** with the DNA marker for nuclear masks, or **Cyto3** with an appropriate cytoplasmic or membrane marker and optional DNA counterstain for whole cells. Cyto3 suitability depends on the tissue and stains.
 2. Choose an approximate diameter in native pixels. Select **Test crop** to check a disposable region of up to 512 × 512 pixels. Yellow outlines show the predictions. Test several locations, including sparse and crowded tissue. A crop estimates contrast locally, so it can differ from the final result.
