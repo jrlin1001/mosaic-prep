@@ -24,7 +24,10 @@ jobs:
           cache: pip
           cache-dependency-path: validation/append_demo/requirements.txt
       - name: Install CPU dependencies
-        run: python -m pip install -r validation/append_demo/requirements.txt psutil
+        run: |
+          python -m pip install -r validation/append_demo/requirements.txt psutil
+          # Translation of prestitched Orion acquisitions uses the PyTorch CPU kernel.
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu 'torch==2.7.1+cpu'
       - name: Verify and extract the two published fixtures
         run: python -I examples/batch/prepare.py "$RUNNER_TEMP/fixtures"
       - name: Test both full queues and replay all 294 stages
