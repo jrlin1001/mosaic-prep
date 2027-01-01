@@ -1,4 +1,4 @@
-"""Cellpose on overlapping virtual windows with global label reconciliation."""
+"""Tiled virtual-image segmentation with global label reconciliation."""
 
 import hashlib
 import importlib.metadata
@@ -55,15 +55,16 @@ def finish_mask(path, min_size):
     labels = tf.memmap(path, mode="r+")
     count = int(labels.max())
     sizes = np.zeros(count + 1, dtype=np.int64)
-    for y in range(0, len(labels), 512):
-        sizes += np.bincount(labels[y : y + 512].ravel(), minlength=count + 1)
+    rows = max(1, min(512, 4_194_304 // labels.shape[1]))
+    for y in range(0, len(labels), rows):
+        sizes += np.bincount(labels[y : y + rows].ravel(), minlength=count + 1)
     keep = sizes >= min_size
     keep[0] = False
     remap = np.cumsum(keep, dtype=np.uint32)
     remap[~keep] = 0
     if keep.sum() != count:
-        for y in range(0, len(labels), 512):
-            block = labels[y : y + 512]
+        for y in range(0, len(labels), rows):
+            block = labels[y : y + rows]
             block[:] = remap[block]
         labels.flush()
     return int(keep.sum())
@@ -137,11 +138,63 @@ def segment(
     prob=0.0,
     min_size=15,
     log=print,
+    *,
+    expansion=0,
+):
+    if type(expansion) is not int or not 0 <= expansion <= 100:
+        raise ValueError("Choose a whole-number expansion of 0–100 pixels.")
+    if expansion and model not in ("nuclei", "watershed"):
+        raise ValueError("Expansion requires nuclear Cellpose or watershed.")
+    options = {
+        "channel": channel,
+        "diameter": diameter,
+        "device": device,
+        "model": model,
+        "secondary": secondary,
+        "tile": tile,
+        "halo": halo,
+        "flow": flow,
+        "prob": prob,
+        "min_size": min_size,
+        "expansion": expansion,
+        "log": log,
+    }
+    if model in ("mesmer", "unmicst", "custom"):
+        from optional_models import segment_optional
+
+        return segment_optional(v, out, **options)
+    return _run(v, out, **options)
+
+
+def _run(
+    v,
+    out,
+    *,
+    channel,
+    diameter,
+    device,
+    model,
+    secondary,
+    tile,
+    halo,
+    flow,
+    prob,
+    min_size,
+    expansion,
+    log,
+    weights=None,
 ):
     t = time.perf_counter()
+    classical = model == "watershed"
+    if classical and device != "cpu":
+        raise ValueError("Watershed runs on CPU. Select CPU for segmentation.")
     if not (
-        model in ("nuclei", "cyto3")
+        (
+            model in ("nuclei", "cyto3", "watershed")
+            or (model == "custom" and weights is not None)
+        )
         and device in ("cpu", "cuda")
+        and all(type(i) is int for i in (channel, tile, halo, min_size))
         and 5 <= diameter <= 100
         and 256 <= tile <= 2048
         and 16 <= halo <= 256
@@ -154,44 +207,74 @@ def segment(
             "Check the model, input, diameter, block and Cellpose thresholds."
         )
     if secondary is not None and (
-        model != "cyto3" or secondary == channel or not 0 <= secondary < len(v.names)
+        model not in ("cyto3", "custom")
+        or type(secondary) is not int
+        or secondary == channel
+        or not 0 <= secondary < len(v.names)
     ):
-        raise ValueError("Choose a different nuclear counterstain for cyto3.")
+        raise ValueError(
+            "Choose a different counterstain for cyto3 or custom Cellpose."
+        )
     v.verify()
     out = Path(out)
     out.mkdir(parents=True, exist_ok=False)
-    log("segment", "Loading Cellpose. First use downloads model weights.")
-    import torch
+    gpu = False
+    if classical:
+        from classical import calibrate, nuclei
 
-    torch.set_num_threads(read_workers(v.settings))
-    if device == "cuda" and not torch.cuda.is_available():
-        raise ValueError("CUDA unavailable. Select CPU.")
-    from cellpose import models
+        log("segment", "Watershed on CPU · estimating global foreground threshold")
+    else:
+        if model == "custom":
+            log("segment", "Loading local Cellpose weights.")
+        else:
+            log("segment", "Loading Cellpose. First use downloads model weights.")
+        import torch
 
-    expected = {
-        "nuclei": "89ca45e4a45048d5010d29621466b1274b91b3dcb9714dce9f9e90a9a8671303",
-        "cyto3": "2dc3087a8abd7da46d1ab0ddd5824639933cc3ff63b382af3fa1939a392db93c",
-    }
-    weights = models.model_path(model)
-    if sha(weights) != expected[model]:
-        raise ValueError(
-            "Unexpected model file. Verify the Cellpose cache for " + model + "."
+        torch.set_num_threads(read_workers(v.settings))
+        if device == "cuda" and not torch.cuda.is_available():
+            raise ValueError("CUDA unavailable. Select CPU.")
+        from cellpose import models
+
+        expected = {
+            "nuclei": "89ca45e4a45048d5010d29621466b1274b91b3dcb9714dce9f9e90a9a8671303",
+            "cyto3": "2dc3087a8abd7da46d1ab0ddd5824639933cc3ff63b382af3fa1939a392db93c",
+        }
+        if model == "custom":
+            expected[model] = sha(weights)
+        else:
+            weights = models.model_path(model)
+        if model != "custom" and sha(weights) != expected[model]:
+            raise ValueError(
+                "Unexpected model file. Verify the Cellpose cache for " + model + "."
+            )
+        gpu = device == "cuda"
+        target = (
+            torch.device("cuda", torch.cuda.current_device())
+            if gpu
+            else torch.device("cpu")
         )
-    gpu = device == "cuda"
-    target = (
-        torch.device("cuda", torch.cuda.current_device())
-        if gpu
-        else torch.device("cpu")
-    )
-    net = models.CellposeModel(model_type=model, gpu=gpu, device=target)
-    if net.gpu != gpu or net.device != target or net.net.device != target:
-        raise ValueError(f"Cellpose did not load on the requested device {target}.")
-    initial_batch = batch = _gpu_batch(torch.cuda.mem_get_info(target)[0]) if gpu else 8
+        if model == "custom":
+            net = models.CellposeModel(
+                pretrained_model=str(weights), gpu=gpu, device=target
+            )
+            if Path(net.pretrained_model).resolve() != Path(weights).resolve():
+                raise ValueError("Cellpose did not load the selected weights.")
+        else:
+            net = models.CellposeModel(model_type=model, gpu=gpu, device=target)
+        if net.gpu != gpu or net.device != target or net.net.device != target:
+            raise ValueError(f"Cellpose did not load on the requested device {target}.")
+        initial_batch = batch = (
+            _gpu_batch(torch.cuda.mem_get_info(target)[0]) if gpu else 8
+        )
+        log("segment", f"Cellpose on {target} · up to {batch} patches per forward pass")
     workers = read_workers(v.settings, maximum=2)
-    log("segment", f"Cellpose on {target} · up to {batch} patches per forward pass")
     channels = [channel] + ([] if secondary is None else [secondary])
     norm_start = time.perf_counter()
-    limits = [_limits(v, c, workers) for c in channels]
+    if classical:
+        bounds, settings = calibrate(v, channel, tile, workers, diameter)
+        limits = [bounds]
+    else:
+        limits = [_limits(v, c, workers) for c in channels]
     norm_seconds = time.perf_counter() - norm_start
     mask = tf.memmap(
         out / "labels.tif",
@@ -252,7 +335,13 @@ def segment(
             )
             start = time.perf_counter()
             before = forwards
-            labels, batch, reductions = _eval_window(net, image, batch, options, log)
+            if classical:
+                labels = nuclei(image, limits[0], settings)
+                reductions = 0
+            else:
+                labels, batch, reductions = _eval_window(
+                    net, image, batch, options, log
+                )
             inference_seconds += time.perf_counter() - start
             if gpu and forwards == before:
                 raise RuntimeError(
@@ -261,36 +350,64 @@ def segment(
             retries += reductions
             offset, n = merge_window(mask, labels, a, b, core, offset)
             links += n
+        mask.flush()
     finally:
+        mask._mmap.close()
         if hook is not None:
             hook.remove()
         prepared.close()
-    mask.flush()
-    del mask
     initial_count = offset
     offset = finish_mask(out / "labels.tif", min_size)
+    engine = "Watershed" if classical else "Cellpose"
     if not offset:
         raise ValueError(
-            "Cellpose detected no objects. Check the selected marker or thresholds."
+            f"{engine} detected no objects. Check the selected marker or thresholds."
         )
+    if classical:
+        import skimage
+
+        engine_info = {
+            "version": skimage.__version__,
+            "watershed": settings,
+            "model_device": "cpu",
+        }
+    else:
+        digest = sha(net.pretrained_model)
+        if digest != expected[model]:
+            raise ValueError("The model weights changed during segmentation.")
+        engine_info = {
+            "version": importlib.metadata.version("cellpose"),
+            "weights_sha256": digest,
+            "flow": flow,
+            "cell_probability": prob,
+            "model_device": str(net.net.device),
+            "initial_batch_size": initial_batch,
+            "batch_size": batch,
+            "cuda_forward_batches": forwards,
+            "max_forward_batch": max_forward_batch if gpu else None,
+            "oom_retries": retries,
+        }
+    if expansion:
+        from classical import expand_labels
+
+        engine_info["nuclei_sha256"] = sha(out / "labels.tif")
+        start = time.perf_counter()
+        expand_labels(out / "labels.tif", expansion, log)
+        engine_info["expansion_seconds"] = round(time.perf_counter() - start, 4)
+        engine_info["expansion_method"] = "nearest nuclear pixel, Euclidean distance"
     v.verify()
     result = {
-        "engine": "Cellpose",
-        "version": importlib.metadata.version("cellpose"),
+        "engine": engine,
+        **engine_info,
         "model": model,
-        "weights_sha256": sha(net.pretrained_model),
+        "kind": "nuclei"
+        if model in ("nuclei", "watershed") and not expansion
+        else "cells",
+        "expansion_px": expansion,
         "channels": [v.names[i] for i in channels],
         "diameter_px": diameter,
-        "flow": flow,
-        "cell_probability": prob,
         "min_size": min_size,
         "device": device,
-        "model_device": str(net.net.device),
-        "initial_batch_size": initial_batch,
-        "batch_size": batch,
-        "cuda_forward_batches": forwards,
-        "max_forward_batch": max_forward_batch if gpu else None,
-        "oom_retries": retries,
         "prefetch_workers": workers,
         "normalization_seconds": round(norm_seconds, 4),
         "inference_seconds": round(inference_seconds, 4),

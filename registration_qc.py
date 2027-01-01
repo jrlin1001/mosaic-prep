@@ -392,7 +392,7 @@ def revise(
             "This translation would move the selection completely outside the canvas."
         )
     meta = copy.deepcopy(v.meta)
-    meta["version"] = "1.1.0"
+    meta["version"] = "1.2.0"
     meta["settings"]["device"] = _device(v, device)
     meta["alignment"][j]["positions_yx"] = pos.tolist()
     record = {

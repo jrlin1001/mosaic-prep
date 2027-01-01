@@ -69,6 +69,9 @@ def reopen(folder, device=None):
             return json.loads(path.read_text(encoding="utf8")) if path.is_file() else {}
 
         seg = record("segmentation")
+        info["kind"] = seg.get("kind", seg["model"])
+        info["engine"] = seg.get("engine", seg["model"])
+        info["expansion"] = seg.get("expansion_px", 0)
         stats = record("measurements")
         info["execution"] = {
             "model": seg.get("model_device", seg.get("device")),
@@ -108,8 +111,11 @@ def reopen(folder, device=None):
                 )
     from adaptive import latest as latest_adaptive
 
+    from optional_models import availability
+
     adaptive_summary = latest_adaptive(v)
     summary = dict(
+        optional_models=availability(),
         adaptive=adaptive_summary,
         can_refresh=bool(info and (folder / "adaptive" / "summary.json").is_file()),
         background=v.settings.get("background", []),
@@ -160,6 +166,7 @@ def start(task, d):
             task=task,
             batch=None,
             trial=None,
+            comparison=None,
             qc=None,
             review=None,
             imageqc=None,
@@ -181,6 +188,7 @@ def start(task, d):
                 "qcrevise",
                 "append",
                 "analyze",
+                "compare",
                 "preview",
                 "review",
                 "ome",
@@ -343,6 +351,12 @@ def start(task, d):
                         blanked_values=source.get("blanked_values", 0),
                         valid_counts=source.get("valid_counts", {}),
                     )
+            elif task == "compare":
+                from comparison import compare
+
+                result = compare(active, d["points"], d["candidates"], log=report)
+                with lock:
+                    state["comparison"] = result
             elif task == "preview":
                 from preview import preview
 
@@ -595,6 +609,7 @@ def api(task, d):
         )
     if task in [
         "batchrun",
+        "compare",
         "refreshqc",
         "background",
         "imageqc",
@@ -719,6 +734,7 @@ class Handler(BaseHTTPRequestHandler):
             prefix + "qc.css",
             prefix + "batch.js",
             prefix + "quality.js",
+            prefix + "comparison.js",
         ):
             path = Path(__file__).with_name(self.path[len(prefix) :])
             mime = "text/javascript" if path.suffix == ".js" else "text/css"

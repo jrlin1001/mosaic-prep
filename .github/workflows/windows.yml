@@ -21,7 +21,7 @@ jobs:
         run: python windows/build.py --output D:\mp
       - name: Extract and check the actual archive
         run: |
-          7z x "D:\mp\Mosaic-Prep-1.1.0-Windows-x64.zip" -oD:\test -bso0
+          7z x "D:\mp\Mosaic-Prep-1.2.0-Windows-x64.zip" -oD:\test -bso0
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           Set-Location 'D:\test\Mosaic Prep'
           & '.\Start Mosaic Prep.exe' --check
@@ -32,7 +32,7 @@ jobs:
           OMP_NUM_THREADS: "1"
         run: |
           Set-Location 'D:\test\Mosaic Prep\app'
-          ..\runtime\python.exe -I -X utf8 -c "import sys,os,unittest; sys.path.insert(0,os.getcwd()); unittest.main(module=None,argv=['tests','-v','test_registration_qc','test_orion','test_accelerate','test_local_registration','test_tissue_loss','test_adaptive','test_batch','test_v04','test_registration_v10','test_quant_v10','test_segment_v10','test_io_v10','test_background','test_image_qc','test_review_qc'])"
+          ..\runtime\python.exe -I -X utf8 -c "import sys,os,unittest; sys.path.insert(0,os.getcwd()); unittest.main(module=None,argv=['tests','-v','test_registration_qc','test_orion','test_accelerate','test_local_registration','test_tissue_loss','test_adaptive','test_batch','test_v04','test_registration_v10','test_quant_v10','test_segment_v10','test_io_v10','test_background','test_image_qc','test_review_qc','test_classical','test_optional_models','test_comparison','test_unmicst_adapter'])"
       - name: Test the published append demo with the extracted Windows runtime
         env:
           OPENBLAS_NUM_THREADS: '1'

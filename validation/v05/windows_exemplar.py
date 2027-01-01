@@ -297,6 +297,27 @@ def exercise(client, work, cellpose):
             "rect_xywh": trial["rect"],
             "objects": trial["objects"],
         }
+        comparison = client.job(
+            "compare",
+            folder=imported["folder"],
+            points=[[imported["w"] * 3 // 4, imported["h"] // 4]],
+            candidates=[
+                dict(model="watershed", channel=0, expansion=r) for r in [0, 4]
+            ],
+        )["comparison"]["regions"][0]
+        a, b = comparison["results"]
+        require(
+            a["objects"] == b["objects"] > 0
+            and a["coverage"] < b["coverage"]
+            and not a["error"]
+            and not b["error"],
+            "Watershed or expansion failed",
+        )
+        result["watershed_preview"] = {
+            "objects": a["objects"],
+            "coverage": a["coverage"],
+            "expanded_coverage": b["coverage"],
+        }
     prior = client.job(
         "analyze",
         folder=imported["folder"],

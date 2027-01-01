@@ -1,10 +1,14 @@
-# Mosaic Prep 1.1.0
+# Mosaic Prep 1.2.0
 
 [Interactive tutorial](https://jrlin1001.github.io/mosaic-prep/) · [Windows releases](https://github.com/jrlin1001/mosaic-prep/releases) · [Build and test logs](https://github.com/jrlin1001/mosaic-prep/actions/workflows/windows.yml) · [Mosaic suite](https://jrlin1001.github.io/mosaic/)
 
 Process multiplexed tissue images locally, from raw fields or a prestitched slide to a registered image, cell table, Mosaic story and a Mosaic Data review. A virtual assembly reads just the requested regions. The full stitched OME-TIFF is optional.
 
 [Try the interactive DNA registration example](https://jrlin1001.github.io/mosaic-prep/#qc) · [Check a prestitched Orion slide](https://jrlin1001.github.io/mosaic-prep/#orion)
+
+## Segmentation comparison in 1.2
+
+Use **Pin crop** to compare two to four segmentation settings on up to six tissue regions. Preview Cellpose, CPU watershed and optional nuclear expansion before committing to a full slide. The [segmentation guide](SEGMENTATION.md) covers masks and measurement compartments. [Local integrations](OPTIONAL_MODELS.md) support custom Cellpose weights and adapters for Mesmer and UnMICST Solo with S3Segmenter. External weights and runtimes are separate. [Measurements on two datasets](validation/v12/)
 
 ## Corrections and QC in 1.1
 
@@ -26,7 +30,7 @@ On one Google Colab machine, registration, Cellpose and quantification together 
 
 [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/jrlin1001/mosaic-prep/blob/main/notebooks/Mosaic_Prep_v1_Exemplar_002.ipynb) · [Full-slide results and controls](validation/v10/) · [CUDA setup](GPU.md#set-up-the-source-edition)
 
-The Windows preview linked below is the earlier CPU build. Existing 0.9 project files remain readable. Resume a paused 0.9 queue with its original application or start a fresh output folder with this version.
+Existing 0.9, 1.0 and 1.1 project files remain readable. Resume a paused queue with its original application or start a fresh output folder with this version.
 
 ## Earlier 0.9 CPU and GPU results in Google Colab
 
@@ -62,9 +66,9 @@ Choose **Runtime → Change runtime type → GPU**, then **Run all**. The notebo
 
 ## Windows x64 standalone
 
-[Download Windows x64 preview (v0.9.0, CPU)](https://github.com/jrlin1001/mosaic-prep/releases/download/v0.9.0/Mosaic-Prep-0.9.0-Windows-x64.zip) · [SHA-256](https://github.com/jrlin1001/mosaic-prep/releases/download/v0.9.0/Mosaic-Prep-0.9.0-Windows-x64.zip.sha256) · [Exemplar-002 results](validation/v09/windows-results.json)
+[Windows x64 download (CPU)](https://github.com/jrlin1001/mosaic-prep/releases) · [Exemplar-002 and synthetic validation](validation/v12/)
 
-Check the downloaded ZIP against the published SHA-256. Extract the entire folder to a short writable path and double-click **Start Mosaic Prep.exe**. Keep the console open. The unsigned CPU preview includes Python, Java, both Cellpose models and the Mosaic Data review interface. The GitHub-generated source archives require the installation steps below.
+Check the downloaded ZIP against the published SHA-256. Extract the entire folder to a short writable path and double-click **Start Mosaic Prep.exe**. Keep the console open. The unsigned CPU package includes Python, Java, both Cellpose models and the Mosaic Data review interface. The GitHub-generated source archives require the installation steps below.
 
 Try the built-in synthetic slide or follow the [interactive Exemplar-002 example](https://jrlin1001.github.io/mosaic-prep/#append). For a quick offline check, launch `".\Start Mosaic Prep.exe" --check` from Command Prompt. To build from source, see the [Windows build guide](BUILD.md).
 

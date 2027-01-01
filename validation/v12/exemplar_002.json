@@ -1,0 +1,114 @@
+{
+  "candidates": [
+    {
+      "model": "nuclei",
+      "channel": 0,
+      "diameter": 17
+    },
+    {
+      "model": "watershed",
+      "channel": 0,
+      "diameter": 17
+    },
+    {
+      "model": "watershed",
+      "channel": 0,
+      "diameter": 17,
+      "expansion": 4
+    }
+  ],
+  "regions": [
+    {
+      "rect": [
+        1254,
+        4364,
+        512,
+        512
+      ],
+      "results": [
+        {
+          "objects": 826,
+          "coverage": 0.346783,
+          "seconds": 5.07
+        },
+        {
+          "objects": 505,
+          "coverage": 0.312813,
+          "seconds": 0.123
+        },
+        {
+          "objects": 505,
+          "coverage": 0.631145,
+          "seconds": 0.166
+        }
+      ],
+      "pairs": [
+        {
+          "a": 0,
+          "b": 1,
+          "dice": 0.8556176948568323
+        },
+        {
+          "a": 0,
+          "b": 2,
+          "dice": 0.6802752400939311
+        },
+        {
+          "a": 1,
+          "b": 2,
+          "dice": 0.6627682832699543
+        }
+      ]
+    },
+    {
+      "rect": [
+        2594,
+        2594,
+        512,
+        512
+      ],
+      "results": [
+        {
+          "objects": 3,
+          "coverage": 0.000725,
+          "seconds": 4.817
+        },
+        {
+          "objects": 171,
+          "coverage": 0.341244,
+          "seconds": 0.085
+        },
+        {
+          "objects": 171,
+          "coverage": 0.416534,
+          "seconds": 0.256
+        }
+      ],
+      "pairs": [
+        {
+          "a": 0,
+          "b": 1,
+          "dice": 0.004238942495398516
+        },
+        {
+          "a": 0,
+          "b": 2,
+          "dice": 0.0034740633742297634
+        },
+        {
+          "a": 1,
+          "b": 2,
+          "dice": 0.9006428488726232
+        }
+      ]
+    }
+  ],
+  "objects": 25874,
+  "nuclear_pixels_preserved": 4334794,
+  "expanded_pixels": 8625360,
+  "shape_yx": [
+    6225,
+    6192
+  ],
+  "marker_means_generated": 1034960
+}

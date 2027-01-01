@@ -69,11 +69,16 @@ def analyze(v, options, log=print):
     if mode == "quant":
         prev = current(v)
         if not prev:
-            raise ValueError("Run Cellpose before quantification.")
+            raise ValueError("Run segmentation before quantification.")
         copy_mask(prev, out)
     else:
         settings = dict(options.get("segmentation", {}))
-        settings.setdefault("device", v.settings.get("device", "cpu"))
+        settings.setdefault(
+            "device",
+            "cpu"
+            if settings.get("model") == "watershed"
+            else v.settings.get("device", "cpu"),
+        )
         settings.setdefault("channel", v.settings.get("anchor", 0))
         segment(v, out, log=log, **settings)
     if mode != "segment":
@@ -200,8 +205,18 @@ if __name__ == "__main__":
         help="Zero-based marker index. Uses project reference by default.",
     )
     p.add_argument("--secondary", type=int)
-    p.add_argument("--model", choices=["nuclei", "cyto3"], default="nuclei")
+    p.add_argument(
+        "--model",
+        choices=["nuclei", "cyto3", "watershed", "mesmer", "unmicst", "custom"],
+        default="nuclei",
+    )
     p.add_argument("--device", choices=["cpu", "cuda"])
+    p.add_argument(
+        "--expansion",
+        type=int,
+        default=0,
+        help="Grow each nucleus by this many native pixels",
+    )
     p.add_argument("--diameter", type=float, default=17)
     p.add_argument("--workers", type=int, default=2)
     p.add_argument("--round", type=int)
@@ -238,7 +253,13 @@ if __name__ == "__main__":
                     mode=args.mode,
                     segmentation=dict(
                         model=args.model,
-                        device=args.device or v.settings.get("device", "cpu"),
+                        expansion=args.expansion,
+                        device=args.device
+                        or (
+                            "cpu"
+                            if args.model == "watershed"
+                            else v.settings.get("device", "cpu")
+                        ),
                         channel=v.settings["anchor"]
                         if args.channel is None
                         else args.channel,

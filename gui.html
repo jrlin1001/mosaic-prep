@@ -41,9 +41,21 @@ details{margin-top:15px}summary{color:#d0c2ff}
 @keyframes move{to{background-position:-200% 0}}[hidden]{display:none!important}
 @media(max-width:1180px){.wide{display:none}header button{padding:7px 8px}}@media(max-width:850px){.wide{display:none}main{grid-template-columns:minmax(0,1fr) 220px}header{gap:5px;padding:0 9px}button{padding:8px}.bar{gap:4px}}
 @media(max-width:865px){header{height:auto;flex-wrap:wrap;padding:8px}.brand{font-size:17px}main{display:block;height:auto}#desk{height:66vh}#landing{margin:30px auto;padding:24px}#list{max-height:45vh}.row{flex-wrap:wrap}}
+#comparisonGrid{display:grid;grid-template-columns:repeat(var(--candidate-count,2),minmax(0,1fr));gap:14px}
+@media(max-width:1010px){#comparisonGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:580px){#comparisonGrid{grid-template-columns:1fr}}
+#comparisonGrid article{background:#13141c;border:1px solid #373848;border-radius:10px;padding:12px;overflow-wrap:anywhere}
+#comparisonGrid img{width:100%;display:block;border-radius:5px}
+#comparisonGrid h3,#comparisonGrid .group{grid-column:1/-1}
+#comparisonGrid article p{margin:6px 0}
+#comparisonGrid button{width:100%}
+#compareList button,#pointList button{font-size:12px;margin:4px 4px 0 0;padding:5px 8px;text-align:left}
+#compareSetup{padding:12px 14px;background:#13141c;border-radius:8px;margin-top:10px}
+#compareSetup p{margin:5px 0}
+#compareSetup .row{margin-top:8px}
+dialog:has(#comparePage:not([hidden])){width:min(1160px,96vw)}
 </style><link rel="stylesheet" href="qc.css">
 <header>
-<div class="brand"><svg width="33" height="34" viewBox="0 0 32 32" fill="none" stroke-width="2.5" stroke-linejoin="round"><path d="M2 21l14 8 14-8" stroke="#61e6c3"/><path d="M2 15l14 8 14-8" stroke="#ff6998"/><path d="M2 9l14 8 14-8-14-7z" stroke="#b9a3ff" fill="#3c3356"/></svg><div>Mosaic <span>Prep</span></div></div><span class="tag wide">v1.1.0</span>
+<div class="brand"><svg width="33" height="34" viewBox="0 0 32 32" fill="none" stroke-width="2.5" stroke-linejoin="round"><path d="M2 21l14 8 14-8" stroke="#61e6c3"/><path d="M2 15l14 8 14-8" stroke="#ff6998"/><path d="M2 9l14 8 14-8-14-7z" stroke="#b9a3ff" fill="#3c3356"/></svg><div>Mosaic <span>Prep</span></div></div><span class="tag wide">v1.2.0</span>
 <div class="grow"></div><select id="device" aria-label="Compute device" title="Local processing"><option value="cpu">CPU</option><option disabled value="cuda">CUDA GPU</option></select>
 <button id="batchOpen" class="activeBtn">Batch</button><button class="ghost" id="open">Open project</button><button id="stitched">Open stitched / Orion</button><button id="new">+ New assembly</button><button id="append" disabled>Append cycles</button><button id="analyze" disabled>Cell analysis</button><button class="primary" id="export" disabled>Export</button></header>
 <main>
@@ -53,7 +65,7 @@ details{margin-top:15px}summary{color:#d0c2ff}
 <div class="row"><button id="choose" class="primary">Choose images</button><button id="demo">Try synthetic demo</button></div>
 <div style="margin-top:32px;border-top:1px solid #383949;padding-top:16px"><small>Local processing &nbsp; · &nbsp; ASHLAR registration &nbsp; · &nbsp; BaSiCPy correction &nbsp; · &nbsp; Cellpose</small></div></div>
 <div id="desk" hidden>
-<div class="bar"><button id="fit">Fit slide</button><button id="grid">Tile map</button><button id="raw">Raw</button><button id="bgOpen">Background</button><button id="iqOpen">Image QC</button><button id="qcOpen" class="activeBtn">Registration QC</button><button id="refreshQC" hidden>Refresh cycle QC</button><a id="cycleReport" hidden class="link" href="adaptive/index.html" target="_blank" rel="noreferrer">Cycle report ↗</a><button id="mask" hidden>Mask</button><div class="grow"></div><label class="row">Brightness <input type="range" min="0.4" max="3" step=".05" value="1" id="gain" style="width:92px;padding:0;accent-color:#b9a3ff"></label></div>
+<div class="bar"><button id="fit">Fit slide</button><button id="grid">Tile map</button><button id="raw">Raw</button><button id="pinPoint" title="Save the current crop center for segmentation comparison">Pin crop</button><button id="bgOpen">Background</button><button id="iqOpen">Image QC</button><button id="qcOpen" class="activeBtn">Registration QC</button><button id="refreshQC" hidden>Refresh cycle QC</button><a id="cycleReport" hidden class="link" href="adaptive/index.html" target="_blank" rel="noreferrer">Cycle report ↗</a><button id="mask" hidden>Mask</button><div class="grow"></div><label class="row">Brightness <input type="range" min="0.4" max="3" step=".05" value="1" id="gain" style="width:92px;padding:0;accent-color:#b9a3ff"></label></div>
 <div id="stage"><div id="frame" hidden><img id="photo" alt="Virtual fluorescence composite"><svg id="map"></svg></div><div id="wait" hidden>Rendering tiles…</div></div>
 <div id="quality" hidden></div>
 <footer><span id="coords"></span><span class="grow"></span><span id="hint"></span></footer></div>
@@ -85,23 +97,29 @@ details{margin-top:15px}summary{color:#d0c2ff}
 <p>The new project uses the same reference and canvas. The original project is preserved. Inspect the new channels for tissue loss and misalignment.</p>
 <div class="row end"><button id="addCycles" class="primary">Create extended project</button></div>
 </div>
-<div id="trial"><p id="trialCount"></p><img id="trialImage" alt="Cellpose preview outlines" style="width:100%;border-radius:6px"><p>Preview uses contrast estimated within this crop. The full run estimates contrast across the slide. Your saved results are unchanged.</p><div class="row end"><button class="primary" id="returnCells">Back to settings</button></div></div><div id="cells">
+<div id="trial"><p id="trialCount"></p><img id="trialImage" alt="Segmentation preview outlines" style="width:100%;border-radius:6px"><p>Preview uses contrast estimated within this crop. The full run estimates contrast across the slide. Your saved results are unchanged.</p><div class="row end"><button class="primary" id="returnCells">Back to settings</button></div></div><div id="cells">
 <label for="operation">Operation</label>
 <select id="operation"><option value="both">Segment and quantify all markers</option><option value="segment">Segment only</option><option value="quant">Quantify the current mask</option></select>
 <div id="segopts">
 <div class="grid">
-<div><label for="model">Cellpose model</label><select id="model"><option value="nuclei">Nuclei</option><option value="cyto3">Cyto3 · whole cells</option></select></div>
+<div><label for="model">Segmentation method</label><select id="model"><option value="nuclei">Nuclei</option><option value="cyto3">Cyto3 · whole cells</option><option value="watershed">Watershed · nuclei</option><option value="custom">Custom Cellpose</option><option value="mesmer">Mesmer</option><option value="unmicst">UnMICST + S3</option></select></div>
 <div><label for="marker">Input marker</label><select id="marker"></select></div>
 <div><label for="diameter">Object diameter (px)</label><input type="number" id="diameter" value="17" min="5" max="100"></div>
 <div><label for="cpdevice">Inference device</label><select id="cpdevice"><option value="cpu">CPU</option><option value="cuda">CUDA GPU</option></select></div>
 </div>
-<div id="cyto"><label for="secondary">Nuclear counterstain</label><select id="secondary"></select></div>
+<div id="growth"><label for="expandPx">Nuclear expansion (px) · 0 keeps nuclei</label><input type="number" min="0" max="100" value="0" id="expandPx"><small>Growth estimates a cell area by distance. It does not follow membrane signal.</small></div>
+<div id="cyto"><label id="secondRole" for="secondary">Nuclear counterstain</label><select id="secondary"></select></div>
 <details><summary>Segmentation settings</summary><div class="grid">
 <div><label for="flow">Flow threshold</label><input type="number" id="flow" value="0.4" step="0.1"></div>
 <div><label for="prob">Cell probability threshold</label><input type="number" id="prob" value="0" step="0.1"></div>
 <div><label for="minSize">Minimum area (px²)</label><input type="number" id="minSize" value="15"></div>
 </div></details>
-<p>Test crop uses up to 512 × 512 pixels around your last click or the slide center. First use downloads the model. Full-slide CPU runs can take several minutes.</p></div>
+<p>Test a 512 × 512 px crop around your last click or the slide center. Optional models require local configuration. See OPTIONAL_MODELS.md.</p>
+<details id="compareSetup"><summary>Compare settings across tissue regions</summary>
+<p>Use <b>Pin crop</b> on the slide to save up to six locations. With no pins the comparison uses the current view center.</p>
+<div id="pointList"></div><p>Add two to four settings. Click a saved entry to remove it.</p>
+<div id="compareList"></div>
+<div class="row"><button id="addCandidate">Add settings</button><button id="runCompare">Compare crops</button></div></details></div>
 <div id="quantopts">
 <div class="grid">
 <div><label for="qworkers">Measurement I/O workers</label><input type="number" id="qworkers" value="2" min="1" max="4"></div>
@@ -112,6 +130,7 @@ details{margin-top:15px}summary{color:#d0c2ff}
 </div>
 <div class="row end"><button id="preview">Test crop</button><button id="startCells" class="primary">Run analysis</button></div>
 </div>
+<div id="comparePage"><p>Compare outlines at the same native scale. Foreground Dice measures area overlap. It cannot distinguish merged cells from correctly separated cells. Timing includes loading. Full-slide normalization can change predictions.</p><div id="comparisonGrid"></div><div class="row end"><button id="backToCells">Back to settings</button></div></div>
 <div id="cellResults"><p id="cellSummary"></p><p id="deviceSummary"></p><h3>Local output folder</h3><p id="outFolder" style="overflow-wrap:anywhere"></p><p id="outputList"></p><p>Select Mask to show labels. Click tissue to inspect outlines in a native crop.</p><div class="row end"><a href="cells.csv" download class="link" id="dlCSV">Save CSV</a><a href="labels.tif" download class="link">Save mask</a><button class="primary" id="showMask">Review mask</button></div></div>
 <div id="base">
 <p id="baseHint"></p>
@@ -174,7 +193,7 @@ async function api(task,d={}){
 }
 function modal(page,title){
  activePage=page;show('err',false);txt('msg','')
- for(let k of ['bgPage','iqPage','iqReady','base','reviewReady','omeReady','pick','setup','extend','cells','trial','cellResults','publish','progress','saved','details'])show(k,k===page)
+ for(let k of ['comparePage','bgPage','iqPage','iqReady','base','reviewReady','omeReady','pick','setup','extend','cells','trial','cellResults','publish','progress','saved','details'])show(k,k===page)
  show('close',page!=='progress');txt('heading',title);if(!$('modal').open)$('modal').showModal()
 }
 $('close').onclick=()=>$('modal').close()
@@ -230,14 +249,15 @@ $('run').onclick=()=>{
 async function job(task,d){
  modal('progress','Preparing project');txt('activity','Starting…')
  if(task)await api(task,d)
- do{state=await api('status');txt('heading',({segment:'Cellpose segmentation',quant:'Measuring markers',append:'Adding cycles',align:'Registering fields',correct:'Fitting flat fields',story:'Writing Mosaic story',export:'Preparing export',build:'Building assembly'})[state.stage]||state.stage);txt('activity',state.message)
+ do{state=await api('status');txt('heading',({segment:'Segmentation',quant:'Measuring markers',append:'Adding cycles',align:'Registering fields',correct:'Fitting flat fields',story:'Writing Mosaic story',export:'Preparing export',build:'Building assembly'})[state.stage]||state.stage);txt('activity',state.message)
  if(state.running)await new Promise(r=>setTimeout(r,500))}while(state.running)
  $('modal').close()
- if(task&&state.error){if(task==='background')modal('bgPage','Background correction');if(task==='imageqc')modal('iqPage','Image QC');if(task==='stitched')modal('base','Open stitched TIFF');if(task==='append')modal(d.options?.stitched_input?'base':'extend','Append cycles');if(task==='analyze'||task==='preview')modal('cells','Cell analysis');if(task==='build')modal('setup','Assembly settings');if(task==='export'||task==='review')publish(task==='review');throw Error(state.error)}
+ if(task&&state.error){if(task==='background')modal('bgPage','Background correction');if(task==='imageqc')modal('iqPage','Image QC');if(task==='stitched')modal('base','Open stitched TIFF');if(task==='append')modal(d.options?.stitched_input?'base':'extend','Append cycles');if(task==='analyze'||task==='preview'||task==='compare')modal('cells','Cell analysis');if(task==='build')modal('setup','Assembly settings');if(task==='export'||task==='review')publish(task==='review');throw Error(state.error)}
  if(!v||state.view?.folder!==v.folder||task==='analyze'||task==='open')loadView(state.view)
  if(task==='review'){v=state.view;modal('reviewReady','Review in Mosaic Data');txt('reviewPath',state.review.path);describeReview(state.review);$('goData').href=state.review.url}
  if(task==='ome'){modal('omeReady','OME-TIFF exported');txt('omePath',state.ome)}
  if(task==='analyze')cellResults()
+ if(task==='compare')showComparison(state.comparison)
  if(task==='imageqc')showImageQC(state.imageqc)
  if(task==='preview'){modal('trial','Test crop');let t=state.trial;txt('trialCount',t.objects+' objects · '+t.rect[2]+' × '+t.rect[3]+' px · x '+t.rect[0]+'  y '+t.rect[1]);$('trialImage').src='data:image/png;base64,'+t.data}
  if(state.story&&task==='export'){
@@ -247,12 +267,12 @@ function loadView(obj){
  v=obj;show('landing',!v);show('side',v);show('desk',v);$('export').disabled=!v
  $('analyze').disabled=!v;$('append').disabled=!v
  if(!v)return
- txt('bgOpen',v.background.length?'Background · '+v.background.length:'Background');$('bgOpen').disabled=v.anchors.length===v.names.length;show('refreshQC',v.can_refresh&&!v.adaptive);show('cycleReport',!!v.adaptive)
+ setupMethods(v);txt('bgOpen',v.background.length?'Background · '+v.background.length:'Background');$('bgOpen').disabled=v.anchors.length===v.names.length;show('refreshQC',v.can_refresh&&!v.adaptive);show('cycleReport',!!v.adaptive)
  if(v.adaptive){const a=v.adaptive;txt('cycleReport','Cycle report · '+a.cycles.length+' checked ↗');$('cycleReport').title=a.reused_channels+' retained · '+a.measured_channels+' measured'}
  $('qcOpen').disabled=v.names.length<2;$('device').value=v.device;$('cpdevice').value=v.device
  $('raw').title='Show uncorrected intensities'
  show('grid',!v.stitched);show('data',!!v.cells?.table);outlines=false;show('cellcard',!!v.cells);show('mask',!!v.cells)
- if(v.cells){txt('objectCount',v.cells.count.toLocaleString()+(v.cells.model.endsWith('nuclei')?' nuclei':' cells'));txt('dataStatus',v.cells.table?v.names.length+' markers quantified':'Mask ready')}
+ if(v.cells){txt('objectCount',v.cells.count.toLocaleString()+(v.cells.kind.endsWith('nuclei')?' nuclei':' cells'));txt('dataStatus',v.cells.table?v.names.length+' markers quantified':'Mask ready')}
  txt('name',v.title);txt('dim',v.w+' × '+v.h+' px  ·  '+Number(v.pixel.toPrecision(6))+' µm/px  ·  '+Math.max(...v.cycles)+(v.cycles.at(-1)===1?' cycle':' cycles'))
  txt('method',({none:'Uncorrected',supplied:'Supplied profiles',fit:'BaSiCPy flat fields'})[v.correction]+'  ·  '+(v.edges?'ASHLAR':'Single field'))
  if(v.stitched){txt('dim',v.w+' × '+v.h+' px · '+Number(v.pixel.toPrecision(6))+' µm/px');txt('method','Stitched reference · '+(v.cycles.at(-1)-1)+' appended cycles')}
@@ -396,20 +416,20 @@ $('mask').onclick=()=>{outlines=!outlines;redraw()}
 $('showMask').onclick=()=>{$('modal').close();outlines=true;redraw()}
 function cellResults(){
  let c=v.cells;show('dlCSV',c.table);modal('cellResults','Cell analysis results')
- txt('cellSummary',c.count.toLocaleString()+(c.model==='nuclei'?' nuclei':' cells')+(c.table?' · '+v.names.length+' markers':''))
+ txt('cellSummary',c.count.toLocaleString()+(c.kind.endsWith('nuclei')?' nuclei':' cells')+(c.table?' · '+v.names.length+' markers':''))
  const e=c.execution||{}, steps=[]
- if(e.model)steps.push('Cellpose '+e.model+(e.batch?' · up to '+e.batch+' tiles per pass':''))
+ if(e.model)steps.push(c.engine+' · '+e.model+(c.expansion?' · '+c.expansion+' px expansion':'')+(e.batch?' · up to '+e.batch+' tiles per pass':''))
  if(e.measurement)steps.push('Quantification '+e.measurement+(e.channels>1?' · up to '+e.channels+' markers per block':''))
  txt('deviceSummary',steps.join('  /  '))
  txt('outFolder',c.path);txt('outputList',c.table?'labels.tif · cells.csv · segmentation.json · measurements.json':'labels.tif · segmentation.json')
 }
 $('results').onclick=cellResults
 $('operation').onchange=()=>{show('preview',$('operation').value!=='quant');show('segopts',$('operation').value!=='quant');show('quantopts',$('operation').value!=='segment')}
-$('model').onchange=()=>{let whole=$('model').value==='cyto3';show('cyto',whole);$('diameter').value=whole?30:17}
+$('model').onchange=()=>updateMethod()
 $('analyze').onclick=()=>{
  modal('cells','Cell analysis')
  $('operation').value='both';$('operation').options[2].disabled=!v.cells;$('operation').onchange()
- $('model').value='nuclei';$('model').onchange()
+ $('model').value='nuclei';$('expandPx').value=0;$('cpdevice').value=v.device;$('model').onchange()
  $('marker').replaceChildren(...v.names.map((n,i)=>new Option(n,i)));$('marker').value=String(v.anchor)
  $('secondary').replaceChildren(new Option('None',''),...v.names.map((n,i)=>new Option(n,i)))
 }
@@ -417,11 +437,9 @@ $('preview').onclick=()=>runCells('preview')
 $('returnCells').onclick=()=>modal('cells','Cell analysis')
 $('startCells').onclick=()=>runCells('analyze')
 const runCells=task=>job(task,{point,folder:v.folder,mode:$('operation').value,
-segmentation:{model:$('model').value,channel:+$('marker').value,device:$('cpdevice').value,diameter:+$('diameter').value,
-secondary:$('model').value==='cyto3'&&$('secondary').value!==''?+$('secondary').value:null,
-flow:+$('flow').value,prob:+$('prob').value,min_size:+$('minSize').value},
+segmentation:segmentationOptions(),
 measurement:{workers:+$('qworkers').value,detail:$('morph').checked,rounding:$('precision').value===''?null:+$('precision').value}})
-window.onerror=m=>fail(Error(m));job();hardware()
+window.onerror=m=>fail(Error(m));window.addEventListener('DOMContentLoaded',()=>{job();hardware()})
 </script>
 <dialog id="qc">
 <div class="row qhead"><h2>Registration QC</h2><span id="qDevice" class="tag"></span><span class="grow clip" id="qTitle"></span><button id="qClose" class="ghost">Close</button></div>
@@ -470,4 +488,4 @@ window.onerror=m=>fail(Error(m));job();hardware()
 </div></div><div id="qError" role="alert" hidden></div>
 </dialog>
 
-<script src="qc.js"></script><script src="batch.js"></script><script src="quality.js"></script></html>
+<script src="qc.js"></script><script src="batch.js"></script><script src="quality.js"></script><script src="comparison.js"></script></html>

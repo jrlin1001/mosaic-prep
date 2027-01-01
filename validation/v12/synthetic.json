@@ -1,0 +1,117 @@
+{
+  "candidates": [
+    {
+      "model": "nuclei",
+      "channel": 0,
+      "diameter": 17
+    },
+    {
+      "model": "watershed",
+      "channel": 0,
+      "diameter": 17
+    },
+    {
+      "model": "watershed",
+      "channel": 0,
+      "diameter": 17,
+      "expansion": 4
+    }
+  ],
+  "regions": [
+    {
+      "rect": [
+        244,
+        244,
+        512,
+        512
+      ],
+      "results": [
+        {
+          "objects": 562,
+          "coverage": 0.188858,
+          "seconds": 14.166
+        },
+        {
+          "objects": 561,
+          "coverage": 0.177937,
+          "seconds": 0.102
+        },
+        {
+          "objects": 561,
+          "coverage": 0.498764,
+          "seconds": 0.126
+        }
+      ],
+      "pairs": [
+        {
+          "a": 0,
+          "b": 1,
+          "dice": 0.916102461701663
+        },
+        {
+          "a": 0,
+          "b": 2,
+          "dice": 0.549307651340316
+        },
+        {
+          "a": 1,
+          "b": 2,
+          "dice": 0.5258944828713648
+        }
+      ]
+    },
+    {
+      "rect": [
+        744,
+        460,
+        512,
+        512
+      ],
+      "results": [
+        {
+          "objects": 564,
+          "coverage": 0.187199,
+          "seconds": 6.323
+        },
+        {
+          "objects": 563,
+          "coverage": 0.176186,
+          "seconds": 0.088
+        },
+        {
+          "objects": 563,
+          "coverage": 0.493885,
+          "seconds": 0.108
+        }
+      ],
+      "pairs": [
+        {
+          "a": 0,
+          "b": 1,
+          "dice": 0.9093104063658027
+        },
+        {
+          "a": 0,
+          "b": 2,
+          "dice": 0.5497081919100267
+        },
+        {
+          "a": 1,
+          "b": 2,
+          "dice": 0.5258717372121489
+        }
+      ]
+    }
+  ],
+  "objects": 2775,
+  "nuclear_pixels_preserved": 247033,
+  "expanded_pixels": 676830,
+  "shape_yx": [
+    1248,
+    1536
+  ],
+  "synthetic_reference_labels": 2780,
+  "nuclear_foreground_dice": 0.8857746630991414,
+  "expanded_pixels_verified": 1916928,
+  "marker_means_generated": 33300
+}

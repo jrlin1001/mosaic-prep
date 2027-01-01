@@ -203,7 +203,6 @@ def quantify(
     path = folder / "labels.tif"
     if sha(path) != seg["mask_sha256"]:
         raise ValueError("Mask changed since segmentation.")
-    mask = tf.memmap(path, mode="r")
     previous = None
     first = 0
     if prior:
@@ -220,18 +219,24 @@ def quantify(
         detail = meta["detail"]
         rounding = meta["rounding"]
     reduction = {}
-    data = measure(
-        v,
-        mask,
-        first,
-        previous,
-        detail,
-        workers,
-        rounding,
-        log,
-        refresh=refresh,
-        stats=reduction,
-    )
+    # Validate prior measurements before opening the mask. On Windows an
+    # exception traceback can otherwise keep the staged file locked.
+    mask = tf.memmap(path, mode="r")
+    try:
+        data = measure(
+            v,
+            mask,
+            first,
+            previous,
+            detail,
+            workers,
+            rounding,
+            log,
+            refresh=refresh,
+            stats=reduction,
+        )
+    finally:
+        mask._mmap.close()
     measured = (
         sorted(set(refresh))
         if refresh is not None

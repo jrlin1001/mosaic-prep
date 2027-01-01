@@ -357,7 +357,7 @@ def detect(v, reference, moving, output, labels=None, log=print):
                 "Over half of reference support is uncertain. Check registration and DNA signal."
             )
         data = dict(
-            version="1.1.0",
+            version="1.2.0",
             reference=reference,
             moving=moving,
             reference_name=v.names[reference],

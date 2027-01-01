@@ -240,7 +240,7 @@ def _assess(old, v, new_pairs, log):
         review = "cells_review.csv"
         out.to_csv(root / review, index=False)
     doc = dict(
-        version="1.1.0",
+        version="1.2.0",
         project_sha256=sha(v.folder / "project.json"),
         analysis_sha256=sha(v.folder / "analysis.json") if analysis else None,
         cycles=res,
@@ -304,7 +304,7 @@ def refresh(v, dest, log=print):
     def operation(stage):
         stage.mkdir(parents=True)
         meta = _read(v.folder / "project.json")
-        meta["version"] = "1.1.0"
+        meta["version"] = "1.2.0"
         meta["settings"]["device"] = v.settings.get("device", "cpu")
         meta["adaptive_refresh"] = {
             "parent": str(v.folder.resolve()),

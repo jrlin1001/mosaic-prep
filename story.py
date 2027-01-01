@@ -113,7 +113,7 @@ def make_story(v, path, title, selected, scale, log=print):
         exhibit = dict(
             Title=title,
             Header=f"Mosaic Prep · {scale}× downsample · display values only",
-            Credit="Generated from a virtual assembly with Mosaic Prep 1.1.0. Display limits use channel percentiles.",
+            Credit="Generated from a virtual assembly with Mosaic Prep 1.2.0. Display limits use channel percentiles.",
             PixelsPerMicron=1 / (v.settings["pixel"] * scale),
             MosaicDownsample=scale,
             MosaicRegion=dict(x=0, y=0, w=v.w, h=v.h),
