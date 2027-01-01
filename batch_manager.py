@@ -312,12 +312,17 @@ def card(root, slide, thumbs=True):
         if thumbs:
             with Image.open(_under(hp, hp / "thumb.jpg")) as im:
                 result["he_thumb"] = _jpeg(im)
+    from batch_decisions import annotate
+
+    annotate(folder, slide, result)
     result["warnings"] = list(dict.fromkeys(map(str, warnings)))
     return result
 
 
 def cards(output, ids, thumbs=True):
-    state = batch.status(output)
+    # Include checkpoint seals while looking up decisions. Never return the
+    # internal queue or processing manifest to the dashboard.
+    state = batch._load(Path(output).expanduser().resolve())
     rows = []
     for slide in state["slides"]:
         if slide["id"] not in ids:

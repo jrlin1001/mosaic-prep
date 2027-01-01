@@ -25,6 +25,13 @@
      </div>
      <div class="bm-line"><input id="bSource" aria-label="Input path" placeholder="Folder containing slides or sample folders"><button id="bChoose">Browse</button><button id="bLoad" class="bm-action">Discover</button></div>
      <p id="bGuide"></p>
+     <section id="bRev" hidden>
+       <div class="bm-line"><b class="grow">New revision</b><button id="bDetach">Detach</button></div>
+       <small id="bParent"></small>
+       <label>Rerun from<select id="bRestart"></select></label>
+       <label><input type="checkbox" id="bKeep"> Include copies of other completed slides</label>
+       <small>Verified earlier stages are copied. Changes upstream can trigger more work. Review decisions stay with the original run.</small>
+     </section>
      <div id="bWarnings" hidden></div>
      <div id="bList"></div>
      <div id="bEmpty"><svg viewBox="0 0 66 49" width="66" height="49" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="8" width="48" height="38" rx="5"/><rect x="15" y="2" width="48" height="38" rx="5" fill="#202438" stroke="#b9a6ff"/><path d="M20 30l8-8 5 4 10-11 16 15" stroke="#67e3c3"/><circle cx="29" cy="12" r="3"/></svg><b>Start with your slide folder</b><span>Prep groups cycles, masks and H&amp;E images by specimen.<br>Check the matches before you start processing.</span></div>
@@ -60,7 +67,7 @@
  <div class="bm-panel" id="bLive" hidden>
     <div class="bm-top">
      <div class="bm-kpis" id="bKpis"></div>
-     <div class="bm-line bm-search"><input aria-label="Find slide" type="search" id="bSearch" placeholder="Find slide…"><select id="bFilter" aria-label="Filter slides"><option value="all">All slides</option><option value="attention">QC warnings</option><option value="he">H&amp;E fits</option><option value="running">Running</option><option value="complete">Complete</option><option value="failed">Failed</option></select><span class="bm-muted" id="bShown"></span><div id="bExports" hidden><button id="bDownloadCSV">QC table ↓</button><button id="bDownloadHTML">HTML report ↓</button></div></div>
+     <div class="bm-line bm-search"><input aria-label="Find slide" type="search" id="bSearch" placeholder="Find slide…"><select id="bFilter" aria-label="Filter slides"><option value="all">All slides</option><option value="attention">QC warnings</option><option value="he">H&amp;E fits</option><option value="pendingQC">Review pending</option><option value="approved">Approved</option><option value="revisit">Revisit</option><option value="running">Running</option><option value="complete">Complete</option><option value="failed">Failed</option></select><span class="bm-muted" id="bShown"></span><div id="bExports" hidden><button id="bDownloadCSV">QC table ↓</button><button id="bDownloadHTML">HTML report ↓</button></div></div>
     </div>
     <div class="bm-split">
       <div class="bm-scroll" id="bResults"></div>
@@ -87,6 +94,7 @@
  const pause = ms=>new Promise(resolve=>setTimeout(resolve,ms))
  const cards=new Map(), versions=new Map()
  let slides=[],source='folder',tab='setup',busy=false,pending=false,run=null,trial=0,edit=-1,selected='',epoch=0,capTicket=0
+ let revision=null,visible=[]
  let templates=[], modified=false,reading=false
  function error(message=''){
    txt('bError',message); show('bError',!!message)
@@ -186,7 +194,7 @@
    await pause(160)
    if(ticket!==capTicket)return
    try{
-     const rows=slides.map(s=>settings()===null?s:{...s,options:{...s.options,device:$('device').value}})
+     const rows=withDevice(slides)
      const c=await api('batchCapacity',{schedule:schedule(),slides:rows})
      if(ticket===capTicket)txt('bCapacity','Up to '+c.slots+' at once · '+(c.available_gb??'Unknown')+' GiB available. '+c.reason+'. RAM is an estimate.')
    }catch(e){if(ticket===capTicket)txt('bCapacity',e.message)}
@@ -322,7 +330,7 @@
     freeze(true);$('bLoad').disabled=true;txt('bHint','Reading input metadata…')
     try{
       const result=await api('batchInputs',{path,kind})
-      slides=result.slides
+      detach();slides=result.slides
       trial=0;edit=-1
       if(kind==='json')chooseRecipe('plan')
       else if($('bTemplate').value==='plan')chooseRecipe('standard')
@@ -334,9 +342,16 @@
  }
  $('bLoad').onclick=handle(loadSlides)
  $('bSource').onkeydown=e=>{if(e.key==='Enter')$('bLoad').click()}
+ function withDevice(rows){
+   const gpu=$('device').value==='cuda'
+   return rows.map(s=>{
+     if(settings()===null && (s.options?.device || !gpu || revision))return s
+     return {...s,options:{...s.options,device:$('device').value}}
+   })
+ }
  async function plan(one=false,check=false){
    if(!slides.length)throw Error('Discover a folder, import a sheet or add a slide.')
-   return api('batchPlan',{slides:one?[slides[trial]]:slides,settings:settings(),device:$('device').value,check})
+   return api('batchPlan',{slides:withDevice(one?[slides[trial]]:slides),settings:settings(),device:$('device').value,check})
  }
  $('bCheck').onclick=handle(async()=>{
    txt('bHint','Checking inputs…')
@@ -384,7 +399,7 @@
     }
     $('bAll').max=total;$('bAll').value=complete
     txt('bProgress',(busy?'Running':run.status==='running'?'Interrupted or open elsewhere':run.status)+' · '+complete+' / '+total+' stages'+(run.schedule?.slots?' · capacity '+run.schedule.slots:'')+(run.peak_parallel?' · peak '+run.peak_parallel:''))
-    txt('bRunPath',run.output);$('bRunPath').title=run.output
+    txt('bRunPath',run.output+(run.revision?' · revision of '+run.revision.source:''));$('bRunPath').title=run.output
     show('bPause',busy);show('bBack',!busy)
     show('bResume',!busy&&run.status!=='complete')
     txt('bResume',run.status==='failed'?'Retry failed slides':'Resume')
@@ -393,9 +408,12 @@
  function render(){
     if(!run||tab==='setup')return
     summarize()
+    window.batchResources?.(run.output,tab,busy)
     const filter=$('bFilter').value,search=clean($('bSearch')).toLowerCase()
     const rows=run.slides.filter(s=>s.id.toLowerCase().includes(search)&&
-      (filter==='all'||s.status===filter||filter==='attention'&&cards.get(s.id)?.warnings.length||filter==='he'&&cards.get(s.id)?.he))
+      (filter==='all'||s.status===filter||filter==='attention'&&cards.get(s.id)?.warnings.length||filter==='he'&&cards.get(s.id)?.he||
+       (filter==='pendingQC'?'pending':filter)===decisionState(cards.get(s.id))))
+    visible=rows.map(s=>s.id)
     const out=$('bResults'),focus=out.contains(document.activeElement)?document.activeElement.dataset.slide:null
     const pos=out.scrollTop
     out.classList.toggle('bm-cards',tab==='qc')
@@ -414,6 +432,7 @@
        row.append(images,info)
        if(tab==='qc'){
          info.append(el('small','',count(c?.channels)+' channels · '+count(c?.objects)+' objects'))
+         if(c?.review)info.append(el('small',decisionState(c)==='revisit'?'bm-alert':'','Slide QC · '+c.review.qc+(c.he?'  /  H&E · '+c.review.he:'')))
          if(c?.he)info.append(el('small','','H&E score '+fmt(c.he.score)+' · '+pct(c.he.overlap_fraction)+' overlap'))
          info.append(el('small',c?.warnings.length?'bm-alert':'bm-muted',c?.warnings[0]||(s.error?'Failed · open details':c?.windows?'No image QC flags':'No image QC recorded')))
        }else{
@@ -432,12 +451,106 @@
  }
 
 
+ function decisionState(c){
+    if(!c?.review)return ''
+    const r=c.review
+    if(r.qc==='revisit'||r.he==='revisit')return 'revisit'
+    return r.qc==='approved'&&(!c.he||r.he==='approved')?'approved':'pending'
+ }
+ function reviewForm(out,s,c){
+    const r=c.review, session=epoch
+    const query={output:run.output,id:s.id,revision:r.revision}
+    const box=el('div','bm-decision')
+    box.append(el('h3','bm-rule','Review decision'))
+    if(r.saved_utc)box.append(el('small','','Saved '+new Date(r.saved_utc).toLocaleString()+' · revision '+r.count))
+    const inputs=el('div','bm-line'),check=el('label','bm-inspected'),inspected=el('input')
+    inspected.type='checkbox';inspected.checked=r.he==='approved'
+    check.append(inspected,'I inspected native landmarks across this section.')
+    function pickState(name,value){
+       const l=el('label','grow',name),sel=el('select')
+       sel.setAttribute('aria-label',name)
+       for(const [key,label] of [['pending','Pending'],['approved','Approved'],['revisit','Revisit']])sel.add(new Option(label,key))
+       sel.value=value;l.append(sel);inputs.append(l);return sel
+    }
+    const qc=pickState('Slide QC',r.qc), he=c.he?pickState('H&E fit',r.he):null
+    if(he){
+       const sites=el('select'),tools=el('div','bm-line'),panel=el('div')
+       sites.setAttribute('aria-label','Native crop location')
+       for(const [where,p] of [['Center','55'],['Upper left','22'],['Upper right','82'],['Lower left','28'],['Lower right','88']])sites.add(new Option(where,p))
+       const inspect=button('Inspect crop',handle(async()=>{
+          inspect.disabled=true
+          try{
+             const [h,w]=c.shape,[x,y]=[Math.floor(w*Number(sites.value[0])/10),Math.floor(h*Number(sites.value[1])/10)]
+             const crop=await api('batchDecision',{...query,op:'crop',x,y})
+             const stack=el('div','bm-overlay'),fixed=el('img'),aligned=el('img'),mix=el('input')
+             fixed.alt=c.he.marker;aligned.alt='Aligned H&E'
+             fixed.src=crop.fixed;aligned.src=crop.aligned;stack.append(fixed,aligned)
+             mix.type='range';mix.min=0;mix.max=100;mix.value=50;mix.setAttribute('aria-label','H&E opacity')
+             mix.oninput=()=>{aligned.style.opacity=Number(mix.value)/100};mix.oninput()
+             panel.replaceChildren(stack,mix,el('small','',c.he.marker+' ↔ H&E · '+crop.rect[2]+' × '+crop.rect[3]+' native pixels'))
+          }finally{inspect.disabled=false}
+       }))
+       sites.onchange=()=>{panel.replaceChildren();inspect.click()}
+       tools.append(sites,inspect);box.append(tools,panel)
+       if(c.he.section==='serial')box.append(el('p','bm-alert','Serial sections support region comparisons only.'))
+    }
+    const note=el('textarea'),label=el('label','','Local note · excluded from reports')
+    note.value=r.note;note.maxLength=1200;note.rows=2;label.append(note)
+    const controls=el('div','bm-line'),status=el('small','bm-story-path')
+    status.setAttribute('role','status')
+    const exportStory=async()=>{
+       status.textContent='Creating paired story…'
+       try{
+          const result=await api('batchStory',{...query,scale:Number(scale.value)})
+          status.textContent='Saved '+result.story
+       }catch(e){status.textContent='Story export failed. Your saved decision is unchanged.';throw e}
+    }
+    const saveDecision=button('Save review',handle(async()=>{
+       box.inert=true
+       try{
+          status.textContent='Saving review…'
+          const updated=await api('batchDecision',{...query,qc:qc.value,he:he?.value||'pending',inspected:inspected.checked,note:note.value})
+          if(session!==epoch)return
+          c.review=updated
+          if(c.he)c.he.reviewed=updated.he==='approved'
+          render()
+       }catch(e){status.textContent='Review not saved.';throw e}
+       finally{box.inert=false}
+    }),'primary')
+    controls.append(saveDecision)
+    box.append(inputs,check,label,controls)
+    const scale=el('select'),story=button('Export paired story',handle(async()=>{
+       box.inert=true
+       try{await exportStory()}finally{box.inert=false}
+    }),'bm-action')
+    if(he){
+       const opts=el('div','bm-line')
+       scale.setAttribute('aria-label','Paired story downsampling')
+       for(const n of [1,2,4,8,16,32,64,128]){
+          if(Math.ceil(c.shape[0]/n)*Math.ceil(c.shape[1]/n)<=18000000)scale.add(new Option(n+'×',n))
+       }
+       if(Array.from(scale.options).some(o=>o.value==='4'))scale.value=4
+       opts.append(scale,story);box.append(opts)
+    }
+    function controlsState(){
+       check.hidden=he?.value!=='approved'
+       saveDecision.disabled=!check.hidden&&!inspected.checked
+       story.disabled=!scale.length||decisionState(c)!=='approved'||qc.value!==r.qc||he?.value!==r.he||!inspected.checked
+       story.title='Save both approvals to export a linked IF and H&E story.'
+    }
+    inputs.onchange=inspected.onchange=controlsState
+    controlsState();box.append(status);out.append(box)
+ }
  function detail(s){
    const out=$('bDetail'),pos=out.dataset.id===s?.id?out.scrollTop:0
+   const c=s&&cards.get(s.id)
+   // Background thumbnail fetches for other slides must not erase a draft.
+   const stamp=tab==='qc'&&!busy&&c?.review?epoch+'-'+s.id+'-'+c.review.revision:''
+   if(stamp&&out.dataset.review===stamp)return
+   out.dataset.review=stamp
    out.replaceChildren()
    if(!s)return
    out.dataset.id=s.id
-   const c=cards.get(s.id)
    const header=el('div','bm-line')
    header.append(el('h2','grow',s.id),tag(s));out.append(header)
    function line(label,value){
@@ -460,11 +573,11 @@
    }
    if(c?.he){
      const h=c.he
-     out.append(el('h3','bm-rule','H&E · '+(h.reviewed?'Reviewed':'Awaiting review')))
+     out.append(el('h3','bm-rule','H&E · '+(h.reviewed?'Approved':c.review?.he==='revisit'?'Revisit':'Awaiting review')))
      line('Structural score',fmt(h.score))
      line('Overlap',pct(h.overlap_fraction))
      line('Landmark RMS',fmt(h.landmark_rms_px,2)+' thumbnail px')
-     out.append(el('p','',h.method+' · '+(h.section==='serial'?'Serial sections':'Same section')+'. Inspect the fit in the project before export.'))
+     out.append(el('p','',h.method+' · '+(h.section==='serial'?'Serial sections':'Same section')+'. Check landmarks across several native crops.'))
    }
    if(c?.windows){
      out.append(el('h3','bm-rule','Image QC · '+c.windows+' windows / marker'))
@@ -473,6 +586,7 @@
    }
    for(const w of c?.warnings||[])out.append(el('p','bm-alert',w))
    for(const w of c?.notes||[])out.append(el('small','',w))
+   if(stamp)reviewForm(out,s,c)
    out.append(el('h3','bm-rule','Processing stages'))
    for(const step of s.steps){
      const active=s.current===step&&s.status==='running'
@@ -487,7 +601,42 @@
      if(!s[key])continue
      out.append(el('small','bm-path',s[key]))
    }
+   if(!busy && !pending && ['complete','failed','paused'].includes(run.status)){
+     const row=el('div','revisionRow')
+     const scope=el('select')
+     scope.id='bScope';scope.setAttribute('aria-label','Slides to revise')
+     for(const [v,label] of [['one','This slide'],['visible','Filtered slides ('+visible.length+')'],['failed','Failed slides'],['flagged','QC warnings']])scope.add(new Option(label,v))
+     const revise=button('Revise…',handle(()=>reviseRows(scope.value,s.id)),'bm-action')
+     revise.id='bRevise'
+     row.append(scope,revise);out.append(row)
+   }
    out.scrollTop=pos
+ }
+ function detach(){
+   revision=null;show('bRev',false);$('bAdd').disabled=false
+   txt('bStart','Start batch')
+ }
+ $('bDetach').onclick=()=>{detach();hint()}
+ async function reviseRows(scope,id){
+   const source=run.output
+   const ids=scope==='one'?[id]:scope==='visible'?visible.slice():scope
+   const subset=await api('batchSelect',{output:source,ids})
+   if(source!==run?.output||busy)throw Error('The active run changed.')
+   const group=run.slides.filter(r=>subset.slides.some(s=>s.id===r.id))
+   revision={source}
+   slides=subset.slides;trial=0;edit=-1
+   const at=$('bRestart')
+   at.replaceChildren(new Option('First changed or unfinished stage','auto'),new Option('Entire slide','all'))
+   for(const key of group[0].steps)if(group.every(r=>r.steps.includes(key)))at.add(new Option(stage(key),key))
+   if(group.every(r=>r.status==='complete'))at.value=group.every(r=>r.steps.includes('image_qc'))?'image_qc':'auto'
+   $('bKeep').checked=false
+   txt('bParent',group.length+' selected from '+source)
+   show('bRev');show('bWarnings',false)
+   $('bAdd').disabled=true
+   sourceMode('json');chooseRecipe('plan')
+   field('bOutput',source.replace(/[\\/]+$/,'')+'-revision-'+Date.now())
+   list();view('setup');txt('bStart','Run revision')
+   $('bRestart').focus()
  }
  $('bSearch').oninput=$('bFilter').onchange=render
  function reset(){
@@ -500,7 +649,7 @@
    const now=epoch
    try{
      for(;;){
-       const key=s=>s.project+'|'+s.done.length
+       const key=s=>s.project+'|'+s.done.length+'|'+s.status
        const targets=run.slides.filter(s=>s.project&&versions.get(s.id)!==key(s)).slice(0,4)
        if(!targets.length)break
        const data=await api('batchCards',{output:run.output,ids:targets.map(s=>s.id)})
@@ -537,8 +686,10 @@
     freeze(true);txt('bHint','Checking inputs…')
     try{
        if(!resume)d.manifest=await plan(one,true)
+       if(!resume&&revision)d.revision={...revision,restart:$('bRestart').value,keep_complete:!one&&$('bKeep').checked}
        await api('batchrun',d)
        started=true;reset()
+       if(!one)detach()
        busy=true;freeze(false)
        $('bPause').disabled=false;txt('bPause','Pause after stage')
        // Allow pause immediately, even during the first metadata check.
@@ -571,6 +722,7 @@
    const output=clean($('bOutput'))
    if(!output)throw Error('Choose a saved batch folder.')
    const status=await api('batchstatus',{output})
+   detach()
    reset()
    if(status.schedule){
      field('bSlots',status.schedule.max_parallel);field('bRam',status.schedule.memory_gb)

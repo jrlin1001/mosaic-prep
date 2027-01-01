@@ -139,3 +139,12 @@
 #batchDialog .bm-tabs button{min-width:max-content}
 #batchDialog progress::-webkit-progress-value{background:var(--mint)}
 #batchDialog progress::-webkit-progress-bar{background:#42485d}
+#batchDialog .bm-decision {display:grid;gap:10px;min-width:0}
+#batchDialog .bm-decision label {display:block;margin:0;min-width:0}
+#batchDialog .bm-decision :is(select,textarea,input[type=range]) {width:100%;max-width:100%;display:block;box-sizing:border-box}
+#batchDialog .bm-decision textarea {margin-top:4px;resize:vertical;font:inherit;background:var(--field);color:#eff1fa;padding:7px;border:1px solid #383e4c;border-radius:6px}
+#batchDialog .bm-decision .bm-inspected {display:flex;align-items:center;gap:9px}
+#batchDialog .bm-decision .bm-inspected[hidden]{display:none}
+#batchDialog .bm-decision .bm-overlay {display:grid;background:#0b0d14;border-radius:6px;overflow:hidden}
+#batchDialog .bm-overlay img {grid-area:1/1;width:100%;height:auto;display:block}
+#batchDialog .bm-story-path {color:var(--mint);user-select:text}

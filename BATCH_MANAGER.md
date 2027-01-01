@@ -1,6 +1,14 @@
-# Mosaic Prep 1.9 • Batch Manager
+# Mosaic Prep 2.0 beta • Batch Manager
 
 Use **Batch** on the import page or **Assemble → Batch processing** with a slide open. A queue runs on the local computer. Keep the source images available and leave the application running.
+
+## Revise a batch
+
+In **Run monitor** check system CPU and RAM, output drive space and available NVIDIA counters. Remaining time and storage are rough estimates based on completed slides and observed parallelism. Unknown values stay blank until there is enough information.
+
+After a run, select a slide and scroll down in the details. Choose **This slide**, **Filtered slides**, **Failed slides** or **QC warnings**, then **Revise…**. Select the earliest step to repeat. Change the processing template if needed. Choose a fresh folder. To retain other completed slides in the new cohort, enable **Include copies** and allow enough space for independent copies. Earlier affected stages rerun automatically. Scientific decisions stay with the original run. [Details](BATCH_SCHEDULING.md)
+
+In **Cohort QC**, inspect the original images before recording a slide decision or approving a companion fit. [Review and export](BATCH_HISTOLOGY.md)
 
 ## Run a downloadable example
 
@@ -51,7 +59,7 @@ To try spreadsheet import, save the [Excel example](validation/v19/sample-sheet.
 - **Folder** finds raw samples, saved projects, and prestitched acquisitions. Check every automatic pairing and all discovery warnings, especially for serial sections. Use **+ Add slide** to enter an additional specimen manually. Select **+ Later acquisition** for the same specimen.
 - **Excel / CSV** accepts one row per acquisition. The sheet buttons export the input list or a blank header when no slides are listed. Store the sheet with the original images if using relative paths. [File naming, columns and examples](BATCH_INPUTS.md)
 - **JSON manifest** retains per-slide settings. Select another template to override the common processing and output settings. **Save run plan** downloads the resolved JSON including absolute paths. Templates save the common analysis, diameter, illumination, H&E method, image QC and export settings locally under the user's home directory in .mosaic-prep/batch-templates.json. They exclude source paths, section identities and hardware settings. [Manifest options](BATCH.md)
-- **Resources** sets an automatic or explicit concurrency limit. The planner considers logical CPU availability, estimated RAM per slide and CUDA demand. Default GUI estimates reserve 3 GiB per slide with 1 GiB headroom. Increase this for large fields, dense masks or heavy models. Estimates control admission and do not enforce a memory limit. CPU slides can overlap. One CUDA slide runs at a time. The packaged Windows edition uses CPU. [Scheduling and recovery](BATCH_SCHEDULING.md)
+- **Resources** sets an automatic or explicit concurrency limit. The planner considers logical CPU availability, estimated RAM per slide and CUDA demand. Default GUI estimates reserve 3 GiB per slide with 1 GiB headroom. Increase this for large fields, dense masks or heavy models. Estimates control admission and do not enforce a memory limit. CPU slides can overlap. One CUDA slide runs at a time. The Windows beta uses CPU or the optional NVIDIA add-on. [Scheduling and recovery](BATCH_SCHEDULING.md)
 
 ## Interpret the results
 

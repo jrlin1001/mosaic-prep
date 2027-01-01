@@ -26,9 +26,12 @@ def _label(value):
 
 def _summary(slide, card, stamp):
     he = card.get("he") or {}
+    decision = card.get("review") or {}
     review = ""
     if he:
-        review = "Reviewed" if he.get("reviewed") else "Awaiting review"
+        review = {"approved": "Approved", "revisit": "Revisit"}.get(
+            decision.get("he"), "Reviewed" if he.get("reviewed") else "Awaiting review"
+        )
     elif "histology" in slide.get("steps", []):
         review = "Unavailable" if "histology" in slide.get("done", []) else "No fit yet"
     markers = []
@@ -51,6 +54,8 @@ def _summary(slide, card, stamp):
         "flagged_channels": card.get("flagged_channels"),
         "channel_flags": " | ".join(markers),
         "qc_notices": len(card.get("warnings", [])),
+        "slide_qc": decision.get("qc", "").capitalize(),
+        "qc_reviewed_utc": decision.get("saved_utc", ""),
         "he_fit": review,
         "he_section": _label(he.get("section") or ""),
         "he_reference": _label(he.get("marker") or ""),
@@ -105,8 +110,11 @@ def _tile(row, card):
         f'<article><div><h2>{value("slide_id")}</h2><b class="{badge}">{state}</b>',
     ]
     if row["he_fit"]:
-        tone = "" if row["he_fit"] == "Reviewed" else "warn"
+        tone = "" if row["he_fit"] in ("Reviewed", "Approved") else "warn"
         html.append(f'<b class="{tone}">H&amp;E · {value("he_fit")}</b>')
+    if row["slide_qc"]:
+        tone = "" if row["slide_qc"] == "Approved" else "warn"
+        html.append(f'<b class="{tone}">Slide QC · {value("slide_qc")}</b>')
     if row["qc_notices"]:
         html.append(f'<b class="warn">QC notices · {value("qc_notices")}</b>')
     html.append("</div><div>")

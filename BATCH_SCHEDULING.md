@@ -1,6 +1,6 @@
 # Batch Manager scheduling and recovery
 
-Mosaic Prep v1.9 can work on several slides at once. Within one slide, stages always run in order. Use [Batch manifests](BATCH.md) for processing options and [Sample sheets](BATCH_INPUTS.md) to bring in a cohort.
+Mosaic Prep can work on several slides at once. Within one slide, stages always run in order. Use [Batch manifests](BATCH.md) for processing options and [Sample sheets](BATCH_INPUTS.md) to bring in a cohort.
 
 ## Choose a concurrency limit
 
@@ -49,9 +49,37 @@ python batch.py - results
 python batch.py - results --max-parallel 1 --skip-failed
 ```
 
-The first command retries failed slides and rechecks completed stages. The second keeps previously failed slides unchanged and uses one slot. Resource limits can change on resume. Modifying a source image, processing options or checkpoint files requires restoring the original or starting a new queue. Saved v1.6 and v1.8 queues retain their original checkpoint identities.
+The first command retries failed slides and rechecks completed stages. The second keeps previously failed slides unchanged and uses one slot. Resource limits can change on resume. Modifying a source image, processing options or checkpoint files requires restoring the original or starting a new queue. Saved v1.6, v1.8 and v1.9 queues retain their original checkpoint identities.
 
 A forced shutdown can leave the saved status at “running”. Reopen the output folder to resume. If a worker is still finishing a stage, let it exit and retry. Only the coordinator writes `batch.json`. Each worker locks its own slide directory and publishes a checkpoint only after verifying the inputs and outputs.
+
+## Rerun selected slides in a revision
+
+Use a revision to retry failed slides with corrected inputs, change the segmentation of one slide, or rerun image QC for a group of flagged slides. Finish or pause the parent run first. Choose an empty folder outside the original run and the input images. Keep the slide IDs unchanged.
+
+In the run monitor or Cohort QC, select a slide, choose **This slide**, **Filtered slides**, **Failed slides** or **QC warnings** in the slide details and click **Revise…**. Check **Rerun from**, the processing settings and the new output folder, then click **Run revision**. Completed selections that all have image QC default to rerunning image QC and later exports.
+
+- **First changed or unfinished stage** reuses the sequence of verified checkpoints before the first changed option or unfinished stage. If nothing changed, the slide can finish entirely by reuse.
+- Choosing a specific stage forces that stage and everything after it to run again. An earlier change moves the restart back to the affected step. Every selected slide must have the chosen stage in its revised plan.
+- **Entire slide** starts the selected slides from their first input. Use this when the original file contents changed at the same path.
+- **Include copies of other completed slides** includes the other completed slides in the revised cohort. Other unselected slides remain in the parent. Allow space for independent copies of all retained checkpoint files.
+
+Copies include the sealed results only. Added exports, notes and human approvals stay with the parent. Inspect the H&E fits again in the revised cohort. Checks include source hashes, stage parameters, the prior checkpoint chain and the contents of copied files. A mismatch stops reuse. The parent must remain available during copying, and the source images are still needed for virtual reads.
+
+For example, increase QC sampling for S02-B in a completed Batch24 queue while preserving the other 23 fields. This runs the image QC and story stages for S02-B. All completed earlier steps can be reused.
+
+```python
+import batch_revision
+
+plan = batch_revision.select("results", ["S02-B"])
+plan["slides"][0]["image_qc"]["grid"] = 3
+result = batch_revision.run(
+    plan, "results-qc3", source="results", keep_complete=True
+)
+print(result["revision"]["reused"]["S02-B"])
+```
+
+For an existing saved queue, `batch_revision.select("results", "failed")` selects errors. Use `"flagged"` for all slides with QC warnings, including incidental warnings. You can request a forced restart with `restart="segment"`, `"quant"`, `"append-001"`, `"histology"`, `"image_qc"`, `"story"`, `"ome"` or `"all"`. Resume a saved revision with `batch.run(None, "results-qc3")`. Its `batch.json` records the parent directory, manifest digest, selected IDs and copied stages.
 
 ## H&E in a queue
 

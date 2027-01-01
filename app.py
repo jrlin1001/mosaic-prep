@@ -215,12 +215,19 @@ def start(task, d):
                     raise ValueError("Choose a batch output directory.")
                 if not d.get("resume") and not d.get("manifest"):
                     raise ValueError("Add a slide or choose a JSON manifest.")
+                extra = {}
+                if not d.get("resume") and d.get("revision"):
+                    from batch_revision import run as run_batch
+                    rev = d["revision"]
+                    extra = dict(source=rev["source"], restart=rev.get("restart","auto"),
+                                 keep_complete=rev.get("keep_complete") is True)
                 result = run_batch(
                     None if d.get("resume") else d["manifest"],
                     output,
                     log=report,
                     stop=batch_pause.is_set,
                     schedule=d.get("schedule"),
+                    **extra,
                 )
                 with lock:
                     state["batch"] = result
@@ -554,6 +561,18 @@ def api(task, d):
         from batch_manager import request
 
         return request(task, d)
+    if task in ("batchDecision", "batchStory"):
+        from batch_decisions import request
+        return request(task, d)
+    if task == "batchResources":
+        import batch_resources
+        return batch_resources.snapshot(d["output"])
+    if task == "batchSelect":
+        from batch_revision import select
+        return select(d["output"], d["ids"])
+    if task in ("gpuStatus", "gpuInstall", "gpuCancel"):
+        import gpu_runtime
+        return gpu_runtime.request(task, d)
     if task == "batchpause":
         with lock:
             if state.get("task") != "batchrun" or not state["running"]:
@@ -598,7 +617,13 @@ def api(task, d):
     if task == "hardware":
         from accelerate import capabilities
 
-        return capabilities()
+        import gpu_runtime
+        info = capabilities()
+        setup = gpu_runtime.status()
+        if setup["bundled"] and not info["cuda"]:
+            info["reason"] = setup.get("reason") or info["reason"]
+        info["automatic"] = bool(info["cuda"] and setup.get("active"))
+        return info
     if task == "qcsuggest":
         from registration_qc import _auto
 
@@ -821,6 +846,10 @@ class Handler(BaseHTTPRequestHandler):
             prefix + "pairview.js",
             prefix + "qc.js",
             prefix + "qc.css",
+            prefix + "gpu.js",
+            prefix + "gpu.css",
+            prefix + "resources.css",
+            prefix + "resources.js",
             prefix + "batch.js",
             prefix + "batch.css",
             prefix + "quality.js",

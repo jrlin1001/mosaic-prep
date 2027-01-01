@@ -25,7 +25,13 @@ handles = [
     os.add_dll_directory(str(d)) for d in [java / "bin", java / "bin" / "server"]
 ]
 if __name__ == "__main__":
-    if sys.argv[1:] == ["--check"]:
+    import gpu_runtime
+    gpu_runtime.bootstrap(any(a == "--device=cpu" or a=="--device" and
+                             sys.argv[i+1:i+2]==["cpu"] for i,a in enumerate(sys.argv)))
+    if sys.argv[1:] == ["--gpu-status"]:
+        import json, accelerate
+        print(json.dumps(dict(setup=gpu_runtime.status(), torch=accelerate.capabilities())))
+    elif sys.argv[1:] == ["--check"]:
         import tkinter, torch, stitch, basicpy, app as prep, cellpose, quant, review
         import orion, registration_qc, accelerate
         import adaptive, batch, local_registration, tissue_loss
@@ -33,6 +39,7 @@ if __name__ == "__main__":
         import paired, multimodal, modality_io, revisit
         import desk, importdesk, pairview
         import batch_inputs, batch_manager, batch_histology
+        import batch_resources, batch_revision, batch_decisions
         from cellpose import models
 
         for asset in (
@@ -43,7 +50,7 @@ if __name__ == "__main__":
             "WORKSPACE.md",
             "qc.js",
             "qc.css",
-            "batch.js", "batch.css",
+            "batch.js", "batch.css", "resources.js", "resources.css", "gpu.js", "gpu.css",
             "quality.js",
             "comparison.js",
             "followup.js",
@@ -61,6 +68,6 @@ if __name__ == "__main__":
 
         for model in ["nuclei", "cyto3"]:
             assert Path(models.model_path(model)).parent == root / "models"
-        print("Mosaic Prep 1.9.0 · runtime imports OK")
+        print("Mosaic Prep 2.0.0-beta.1 · runtime imports OK")
     else:
         runpy.run_path(str(app / "app.py"), run_name="__main__")

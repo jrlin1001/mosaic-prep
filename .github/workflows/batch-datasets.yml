@@ -2,7 +2,7 @@ name: Batch24 and Quick50 regression
 on:
   pull_request:
   push:
-    branches: [main, batch-manager-v1.9]
+    branches: [main, batch-manager-v1.9, windows-gpu-v2.0-beta]
   workflow_dispatch:
 permissions:
   contents: read

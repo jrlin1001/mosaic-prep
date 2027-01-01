@@ -1,8 +1,19 @@
 # GPU processing
 
-Mosaic Prep defaults to CPU. An NVIDIA GPU can run the PyTorch operations listed below when you launch the source edition in a CUDA-enabled environment. The standalone Windows build and default setup scripts install CPU PyTorch. Keep those installations separate.
+## Windows standalone 2.0 beta
 
-On Windows with 64-bit Python 3.12 and an appropriate NVIDIA driver, the source launcher **Start Mosaic Prep CUDA.cmd** installs PyTorch 2.7.1 with CUDA 12.6 in a separate .venv-cuda and checks GPU availability before starting. Allow several GB for installation. Choose CUDA explicitly in Prep. The standalone ZIP remains CPU-only.
+Extract the whole Windows package. Launch **Start Mosaic Prep.exe** and open **GPU setup** in the toolbar. CPU mode works offline. The app checks the first visible NVIDIA device using the system driver. You can use CPU indefinitely. No image files are sent to the download service.
+
+1. If a compatible driver and card are found, choose **Download CUDA runtime**. Allow 12 GB free on the user profile volume. The optional Windows PyTorch 2.7.1 download is 2.72 GB for CUDA 12.6, or 3.27 GB for CUDA 12.8 on Blackwell. The conservative selection rule requires a driver exposing at least that CUDA API version. Actual kernel support is checked separately. There is no fixed VRAM threshold.
+2. Prep verifies the pinned SHA-256 and file size, extracts into temporary storage and tests multiplication, FFT and convolution in an isolated process. Wait for confirmation and close the app and console. Restart to use the verified add-on. The original bundled CPU runtime is unchanged.
+3. Check the device menu and **Cell analysis → Inference device**. With a working add-on the initial selection is **CUDA GPU**. CPU remains selectable. One GPU slide can run at a time. The launcher checks CUDA again on startup and uses CPU if detection or initialization fails. A runtime error after work starts is reported. Prep does not silently change numerical methods during a stage. Use a new CPU revision to retry failed work.
+4. From the extracted folder run `"Start Mosaic Prep.exe" --gpu-status` to show the detected card, selected runtime, path and test status. To bypass the add-on run `"Start Mosaic Prep.exe" --device cpu`. If an add-on is damaged, close Prep and move its version folder shown under GPU setup out of the cache before downloading again. The cache is per user under `%LOCALAPPDATA%\MosaicPrep\runtimes`.
+
+The [runtime verification workflow](.github/workflows/gpu-runtime.yml) downloads and imports both real Windows builds and exercises CPU fallback. Testing the kernels requires NVIDIA hardware. The earlier Colab timings below describe the 1.0 source edition.
+
+## Earlier Windows versions and source installation
+
+The v1.9 stable ZIP uses CPU. The source edition uses the installed PyTorch environment. On Windows with 64-bit Python 3.12 and an appropriate NVIDIA driver, the source launcher **Start Mosaic Prep CUDA.cmd** installs PyTorch 2.7.1 with CUDA 12.6 in a separate .venv-cuda and checks GPU availability before starting. Allow several GB for installation. Choose CUDA explicitly in Prep.
 
 ## Full-slide benchmark in 1.0
 

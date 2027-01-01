@@ -14,6 +14,44 @@ from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parents[2]
 
 
+def exercise_approval(p, wait):
+    """Simulate a reviewer on one synthetic field. Release the approval afterwards."""
+    form = p.locator("#bDetail .bm-decision")
+    export = form.get_by_role("button", name="Export paired story")
+    save = form.get_by_role("button", name="Save review")
+    qc = form.get_by_label("Slide QC", exact=True)
+    fit = form.get_by_label("H&E fit", exact=True)
+    assert export.is_disabled()
+    form.get_by_role("button", name="Inspect crop").click()
+    wait("document.querySelectorAll('.bm-overlay img').length===2")
+    form.get_by_label("H&E opacity").fill("70")
+    qc.select_option("approved")
+    fit.select_option("approved")
+    assert save.is_disabled()
+    form.locator("input[type=checkbox]").check()
+    form.locator("textarea").fill("Synthetic UI test")
+    save.click()
+    wait("document.querySelector('#bDetail .bm-action')?.disabled===false")
+    p.select_option("#bFilter", "approved")
+    assert p.locator(".bm-card").count() == 1
+    export.click()
+    wait(
+        "document.querySelector('.bm-story-path')?.textContent.endsWith('paired.html')",
+        90000,
+    )
+    path = Path(form.locator(".bm-story-path").text_content().removeprefix("Saved "))
+    assert path.is_file() and path.stat().st_size > 1000
+    p.select_option("#bFilter", "he")
+    qc.select_option("pending")
+    fit.select_option("pending")
+    form.locator("textarea").fill("")
+    save.click()
+    wait(
+        "document.querySelector('#bDetail .bm-decision')?.textContent.includes('revision 2')"
+    )
+    assert export.is_disabled()
+
+
 def exercise(p, args):
     base = args.output.resolve()
     base.mkdir(parents=True, exist_ok=True)
@@ -142,6 +180,7 @@ def exercise(p, args):
     p.fill("#bSearch", "02")
     assert p.locator(".bm-card").count() == 1
     assert "awaiting review" in p.inner_text("#bDetail").lower()
+    exercise_approval(p, wait)
     p.fill("#bSearch", "")
     download("#bDownloadHTML", "report.html")
     download("#bDownloadCSV", "cohort.csv")
@@ -183,6 +222,7 @@ def exercise(p, args):
         reused=sum(len(s["skipped"]) for s in state["slides"]),
         pilot="Orion-02",
         thumbnails=8,
+        paired_story_after_review=True,
         layouts=[390, 1024, 1366],
         browser=p.context.browser.version,
         exemplar_reopened=bool(args.exemplar),

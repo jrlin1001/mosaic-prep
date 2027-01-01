@@ -1,0 +1,29 @@
+/* The monitor reads system counters separately from the stage progress bars. */
+#batchDialog #bResources{
+  display:flex;align-items:center;gap:18px;margin:0 0 12px;padding:8px 12px;
+  background:#10131b;border-radius:8px;font-variant-numeric:tabular-nums;
+  color:var(--faint);font-size:12px;line-height:1.35
+}
+#batchDialog .br-meters{display:flex;gap:18px;flex:1 1 auto}
+#batchDialog .br-meters>div{flex:1 1 auto;display:grid;grid-template-columns:auto auto;gap:5px;white-space:nowrap}
+#batchDialog .br-meters b{color:#e3e7fa;text-align:right}
+#batchDialog .br-meters>div>div{height:4px;grid-column:1/-1;background:#343b50;border-radius:3px;overflow:hidden}
+#batchDialog .br-meters i{display:block;background:#72d8c2;height:100%}
+#batchDialog #bResources small{max-width:31%;text-wrap:pretty}
+#batchDialog #bResources small:only-child{max-width:100%}
+@media(max-width:1000px){
+ #batchDialog #bResources{display:block;font-size:11px}
+ #batchDialog .br-meters{gap:10px}
+ #batchDialog #bResources small{max-width:none;display:block;font-size:11px}
+ #batchDialog .br-meters+small{margin-top:4px}
+}
+@media(max-width:550px){
+ #batchDialog #bResources{margin-bottom:8px;padding:6px}
+ #batchDialog .br-meters{gap:4px}
+ #batchDialog .br-meters>div{display:block}
+ #batchDialog .br-meters b{display:block;text-align:left}
+ #batchDialog .br-meters>div>div{margin-top:3px}
+}
+@media(max-height:630px){
+ #batchDialog .bm-top{max-height:36dvh;overflow:auto}
+}

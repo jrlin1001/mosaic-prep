@@ -1,8 +1,14 @@
-# Mosaic Prep 1.9.0
+# Mosaic Prep 2.0.0-beta.1
 
 Process multiplexed tissue images locally, from raw fields or a prestitched slide to a registered image, cell table, Mosaic story and a Mosaic Data review. A virtual assembly reads just the requested regions. The full stitched OME-TIFF is optional.
 
 [Windows x64 download](#windows-x64-standalone) · [Interactive tutorial](https://jrlin1001.github.io/mosaic-prep/) · [Build and test logs](https://github.com/jrlin1001/mosaic-prep/actions/workflows/windows.yml) · [Mosaic suite](https://jrlin1001.github.io/mosaic/)
+
+## Windows GPU beta and Batch Manager updates
+
+The 2.0 beta [Windows builds](https://github.com/jrlin1001/mosaic-prep/actions/workflows/windows.yml?query=branch%3Awindows-gpu-v2.0-beta) include offline CPU processing. Open **GPU setup** to detect NVIDIA hardware and optionally install a verified per-user CUDA runtime. [Setup, fallback and diagnostics](GPU.md)
+
+The v1.9.1 batch changes ship in this beta. Review and approve slides and H&E fits, export linked paired stories, inspect system usage and estimates, and select **Revise** to reprocess a subset or change settings. [Batch guide](BATCH_MANAGER.md)
 
 ## Batch Manager in v1.9
 
@@ -91,6 +97,8 @@ Choose **Runtime → Change runtime type → GPU**, then **Run all**. The notebo
 [![Exemplar-002 after appending two cycles](docs/assets/prep.png)](https://jrlin1001.github.io/mosaic-prep/#append)
 
 ## Windows x64 standalone
+
+The download below is the stable 1.9 release. For the 2.0 beta use the workflow artifacts above.
 
 [Download Windows x64 v1.9.0 (CPU)](https://github.com/jrlin1001/mosaic-prep/releases/download/v1.9.0/Mosaic-Prep-1.9.0-Windows-x64.zip) · [SHA-256](https://github.com/jrlin1001/mosaic-prep/releases/download/v1.9.0/Mosaic-Prep-1.9.0-Windows-x64.zip.sha256)
 

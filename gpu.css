@@ -1,0 +1,18 @@
+#gpuSetup{font-size:12px;color:#a7ebde;border-color:#366060;background:#192d32;white-space:nowrap}
+#gpuPanel{width:min(490px,94vw);padding:22px;max-height:90dvh;overflow:auto}
+#gpuPanel h2{font-size:19px;margin:0}
+#gpuPanel .gpuCard{padding:16px;border-radius:10px;margin:18px 0 12px;background:#182e30;color:#a0eadc;border:1px solid #335354}
+#gpuMemory{font-size:13px;margin-top:4px}
+#gpuPanel p,#gpuState{font-size:13px;line-height:1.5;color:#c9cedf}
+#gpuPanel #gpuState:not(:empty){color:#7ee2ca;margin-bottom:12px}
+#gpuPanel #gpuState.gpuError{color:#ffad9e}
+#gpuProgress{width:100%;margin-bottom:14px;accent-color:#61e6c3}
+#gpuExtra{margin-top:15px;font-size:13px;overflow-wrap:anywhere}
+#gpuExtra summary{cursor:pointer;color:#bfb5f8}
+#gpuPath{user-select:text}
+#batchDialog #bRev{padding:12px;margin:8px 0;border:1px solid #515372;border-radius:9px;background:#222339}
+#batchDialog #bRev small{overflow-wrap:anywhere;margin:5px auto 9px}
+#batchDialog #bRev select{width:100%;margin-bottom:7px}
+#batchDialog .revisionRow{display:flex;gap:6px;margin-top:14px;flex-wrap:wrap}
+#batchDialog .revisionRow select{min-width:0;max-width:100%;flex:1 1 125px}
+@media(max-width:580px){#gpuSetup{padding:6px 7px}header #device{max-width:82px}header .brand{gap:5px}}
