@@ -1,0 +1,108 @@
+/* The review rail stays independent of the full registration editor. */
+#qcDesk {
+  padding: 14px 16px 22px;
+  border: 0;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  --qd-amber: #ffcb8b;
+  --qd-line: #34394c;
+}
+#qcDesk :is(button, select, textarea) {
+  font-size: 12px;
+  padding: 7px 9px;
+  min-width: 0;
+}
+#qcDesk button { flex: none }
+#qcDesk select { flex: 1; width: 0 }
+#qcDesk textarea { resize: vertical; display: block; margin: 7px 0; line-height: 1.35 }
+#qcDesk :is(p, small, #qdSaved, #qdXY) {
+  font-size: 12px;
+  line-height: 1.4;
+  color: #b3bbd0;
+}
+#qcDesk p { margin: 6px 0 0 }
+#qcDesk :is(.qdLine, #qdBusy, #qdCategories button) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+#qcDesk #qdTools { margin: 8px 0 0 }
+#qcDesk #qdBusy {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #1b2c36;
+  color: var(--mint);
+  padding: 8px;
+  margin-top: 8px;
+  border-radius: 6px;
+  font-size: 12px;
+}
+#qcDesk #qdError { color: #ffadbc }
+#qcDesk .qdCounts {
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  background: #121621;
+  margin: 10px 0 8px;
+  padding: 8px 0;
+  border-radius: 8px;
+  text-align: center;
+  font-size: 11px;
+  color: #b8bfd4;
+  font-variant-numeric: tabular-nums;
+}
+#qcDesk .qdCounts button {
+  background: transparent;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  font-size: inherit;
+  color: inherit;
+}
+#qcDesk .qdCounts button + button { border-left: 1px solid var(--qd-line) }
+#qcDesk .qdCounts button:hover { color: var(--mint) }
+#qcDesk .qdCounts button:disabled { opacity: .8 }
+#qcDesk .qdCounts b { display: block; font-size: 16px; color: #f3f4fc }
+#qcDesk :is(#qdNF,#qdWarn,.qdWarn), #qdStatus[data-status="revisit"] { color: var(--qd-amber) }
+#qcDesk .qdActions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 6px }
+#qcDesk #qdNext { color: #d8ceff; border-color: #5f557e; background: #332e4a }
+#qcDesk #qdCard {
+  border: 1px solid #484e68;
+  border-radius: 10px;
+  background: #202536;
+  padding: 11px;
+  margin-top: 12px;
+  scroll-margin: 10px;
+}
+#qcDesk #qdCard strong { font-size: 14px }
+#qcDesk #qdStatus {
+  font-size: 11px;
+  background: #151925;
+  border-radius: 5px;
+  padding: 3px 7px;
+}
+#qcDesk #qdStatus[data-status="accepted"] { color: var(--mint) }
+#qcDesk #qdLocation { margin-top: 6px }
+#qcDesk :is(#qdEdit,#qdPending,#qdRegionNext) {
+  color: #cbbcff;
+  border: none;
+  background: transparent;
+  padding: 2px 0;
+}
+#qcDesk #qdAccept { color: #111722; background: var(--mint); border-color: transparent; font-weight: 650 }
+#qcDesk #qdRevisit { color: #ffd39b; border-color: #775f44; background: #362f2c }
+#qcDesk :is(#qdHistory,#qdTissue) { border-top: 1px solid var(--qd-line); margin-top: 14px; padding-top: 12px }
+#qcDesk #qdCycle { max-width: 115px; padding: 5px 8px }
+#qcDesk #qdCategories { display: grid; gap: 4px; margin-top: 8px }
+#qcDesk #qdCategories button { width: 100%; padding: 6px 9px; text-align: left }
+#qcDesk #qdCategories button:disabled { opacity: .8; background: transparent; border-color: var(--qd-line) }
+#qcDesk #qdCategories button span { font-variant-numeric: tabular-nums; font-weight: 600 }
+#qcDesk #qdCandidate:enabled span { color: #ff99ab }
+#qcDesk #qdUncovered:enabled span { color: #abc3ff }
+#qcDesk #qdUncertain:enabled span { color: var(--qd-amber) }
+#qcDesk #qdRegions { margin-top: 10px }
+#qcDesk #qdRegion { width: 100%; margin-top: 5px }
+#qcDesk #qdImpact { border-left: 2px solid #8172ab; padding-left: 9px; margin-top: 10px }
+#qcDesk #qdEvents div { border-bottom: 1px solid var(--qd-line); padding: 10px 0; font-size: 12px }
+#qcDesk #qdEvents small { display: block; margin: 3px 0 }

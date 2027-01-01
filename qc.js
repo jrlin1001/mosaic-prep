@@ -107,8 +107,8 @@
    finally{if(token===seq)progress()}
  }
  function offsets(x=0,y=0){$('qDX').value=x;$('qDY').value=y}
- function change(){
-   center=row=report=meta=lossLayer=null;show('qTissue',false);$('qLoss').checked=false
+ function change(point=null){
+   center=point;row=report=meta=lossLayer=null;show('qTissue',false);$('qLoss').checked=false
    $('qKeep').checked=false;clearPoints();ctx.clearRect(0,0,canvas.width,canvas.height)
    offsets();$('qScope').value='cycle'
    show('qList',false);show('qReport',false);txt('qDetails','')
@@ -161,7 +161,7 @@
      }while(state.running)
      if(state.error)throw Error(state.error)
      if(save){dlg.close();loadView(state.view);$('info').click();txt('heading','Revision saved · recheck registration')}
-     else{report=state.qc;row=null;clearPoints();txt('qDetails','');offsets();$('qScope').value='cycle';table()}
+     else{report=state.qc;window.QCDesk?.record(v,report);row=null;clearPoints();txt('qDetails','');offsets();$('qScope').value='cycle';table()}
    }finally{waiting=false;$('qbody').inert=false;dlg.classList.remove('busy');progress();controls()}
    if(!save)await render()
  }
@@ -170,12 +170,15 @@
    if($('qMix').disabled)blink=setInterval(()=>{frame++;draw()},550)
    draw()
  }
- $('qcOpen').onclick=action(()=>{
+ function openQC(request){
    for(const k of ['qRef','qMov'])$(k).replaceChildren(...v.names.map((n,i)=>new Option(v.cycles[i]+' · '+n,i)))
-   $('qRef').value=v.anchors[0];$('qMov').value=v.anchors.length>1?v.anchors.at(-1):(v.anchor===0?1:0)
+   $('qRef').value=request?.reference ?? v.anchors[0]
+   $('qMov').value=request?.moving ?? (v.anchors.length>1?v.anchors.at(-1):(v.anchor===0?1:0))
    txt('qTitle',v.title);txt('qDevice',v.device.toUpperCase());$('qMode').value='overlay';$('qMix').value=50
-   dlg.showModal();mode();change()
- })
+   dlg.showModal();mode();change(request?.point)
+ }
+ $('qcOpen').onclick=action(()=>openQC())
+ window.openRegistrationQC=request=>action(()=>openQC(request))()
  $('qClose').onclick=()=>dlg.close()
  dlg.oncancel=e=>{if(waiting)e.preventDefault()}
  dlg.onclose=()=>{++seq;clearInterval(blink);clearTimeout(timer);meta=ref=mov=null}

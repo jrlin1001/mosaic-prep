@@ -25,6 +25,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
+import desk
 from project import build, overview
 from story import PALETTE, make_story
 from virtual import VirtualImage, display
@@ -117,6 +118,7 @@ def reopen(folder, device=None):
     from paired import history
 
     summary = dict(
+        survey=desk.image_report(v),
         pairs=history(v),
         parent=bool(v.meta.get("appended_to")),
         optional_models=availability(),
@@ -279,6 +281,7 @@ def start(task, d):
                     log=report,
                 )
                 with lock:
+                    state["view"]["survey"] = desk.image_report(active)
                     state["imageqc"] = dict(
                         url=dest.name + "/index.html",
                         **{
@@ -310,6 +313,7 @@ def start(task, d):
                         log=report,
                     )
                     qc["loss"] = dict(loss, folder=str(out))
+                desk.save_scan(active, qc)
                 with lock:
                     state["qc"] = qc
             elif task == "qcrevise":
@@ -453,7 +457,10 @@ def start(task, d):
 
 
 @lru_cache(maxsize=32)
-def layer(v, ch, x, y, w, h, s, corrected):
+def layer(v, ch, x, y, w, h, s, corrected, locked=False):
+    if locked and (x, y, w, h) != (0, 0, v.w, v.h):
+        _, limits = layer(v, ch, *desk.geometry(v, {}), corrected)
+        return display(v.read(ch, x, y, w, h, s, corrected), limits)
     # Use native pyramid levels only for display, never for the mask or table.
     j, c = v.channels[ch]
     if (
@@ -474,25 +481,18 @@ def render(d):
     if v is None or d["folder"] != str(v.folder):
         raise ValueError("Reload this page to see the active project.")
     v.verify()
-    if d.get("point"):
-        w, h = min(v.w, 960), min(v.h, 800)
-        x, y = [
-            max(0, min(n - k, int(a) - k // 2))
-            for n, k, a in zip((v.w, v.h), (w, h), d["point"])
-        ]
-        scale = 1
-    else:
-        x = y = 0
-        w, h = v.w, v.h
-        scale = 2 ** min(7, max(0, math.ceil(math.log2(max(w, h) / 1152))))
-    channels = d["channels"]
-    if not 1 <= len(channels) <= 4:
-        raise ValueError("Select 1 to 4 channels.")
+    x, y, w, h, scale = desk.geometry(v, d)
+    markers = desk.styles(v, d, PALETTE)
     rgb = np.zeros((math.ceil(h / scale), math.ceil(w / scale), 3), np.uint16)
     limits = []
-    for ch, color in zip(channels, PALETTE):
-        a, lim = layer(v, ch, x, y, w, h, scale, d["corrected"])
+    for ch, color, gain in markers:
+        if d.get("lock") and (x, y, w, h) != (0, 0, v.w, v.h):
+            a, lim = layer(v, ch, x, y, w, h, scale, d["corrected"], True)
+        else:
+            a, lim = layer(v, ch, x, y, w, h, scale, d["corrected"])
         limits.append(lim)
+        if gain != 1:
+            a = (a.astype(np.float32) * gain).clip(0, 255).astype("uint8")
         rgb += (
             a.astype("uint16")[:, :, None]
             * np.array(list(bytes.fromhex(color)), np.uint16)
@@ -529,6 +529,23 @@ def api(task, d):
     if task == "status":
         with lock:
             return dict(state, root=str(root), palette=PALETTE)
+    if task == "detectInput":
+        from importdesk import detect
+
+        return detect(d["path"])
+    if task in ("deskReview", "deskPresets", "pairPreview"):
+        with lock:
+            v = active
+            if state["running"] or not v or str(v.folder) != d.get("folder"):
+                raise ValueError("Wait for processing or reopen the current project.")
+            v.verify()
+            if task == "deskReview":
+                return desk.review(v, d)
+            if task == "deskPresets":
+                return desk.presets(v, d)
+        from pairview import preview as pair_preview
+
+        return pair_preview(v, d)
     if task == "batchpause":
         with lock:
             if state.get("task") != "batchrun" or not state["running"]:
@@ -786,6 +803,14 @@ class Handler(BaseHTTPRequestHandler):
                 shutil.copyfileobj(f, self.wfile)
             return
         if self.path in (
+            prefix + "desk.css",
+            prefix + "desk.js",
+            prefix + "importdesk.css",
+            prefix + "importdesk.js",
+            prefix + "qcdesk.css",
+            prefix + "qcdesk.js",
+            prefix + "pairview.css",
+            prefix + "pairview.js",
             prefix + "qc.js",
             prefix + "qc.css",
             prefix + "batch.js",
@@ -796,6 +821,11 @@ class Handler(BaseHTTPRequestHandler):
         ):
             path = Path(__file__).with_name(self.path[len(prefix) :])
             mime = "text/javascript" if path.suffix == ".js" else "text/css"
+        elif self.path in (prefix + "400Regular.woff", prefix + "700Bold.woff"):
+            path = (
+                Path(__file__).parent / "mosaic_data" / "src" / self.path[len(prefix) :]
+            )
+            mime = "font/woff"
         elif self.path == prefix:
             path = Path(__file__).with_name("gui.html")
         elif (self.path == prefix + "download" and state["story"]) or (

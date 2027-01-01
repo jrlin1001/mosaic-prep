@@ -1,0 +1,56 @@
+/* Import uses the same slate surface and mint/lilac controls as slide review. */
+#landing {
+  place-self:center;
+  width:min(840px,94vw);
+  margin:0 auto;
+  max-height:100%;
+  overflow:auto;
+  padding:clamp(18px,3.3vw,36px);
+  background:radial-gradient(ellipse at top right,#302a49,transparent 65%),#181c28;
+  border:1px solid #383e54;
+  border-radius:16px;
+  box-shadow:0 20px 72px #04061155;
+}
+#landing p{max-width:630px;font-size:14px;line-height:1.55;margin:6px 0;color:#bbc2d7}
+#landing h1{font-size:clamp(23px,3vw,31px);letter-spacing:-.85px}
+#landing .intake-top,#landing .intake-browse,#landing .intake-actions,
+#landing .intake-manual{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+#landing .intake-top,#landing .intake-manual{justify-content:space-between}
+#landing .intake-top h3{color:var(--mint)}
+#landing .intake-top h3::before{display:inline-block;content:"";width:7px;height:7px;background:currentColor;border-radius:50%;margin-right:9px}
+#landing .intake-intro{margin:10px 0 24px}
+#landing #importBox{padding:20px;border:1px solid #393f54;background:#11141e;border-radius:11px}
+#landing #importBox.over{border-color:var(--mint)}
+#landing #importBox label{color:#d7dcec;font-weight:600;font-size:13px}
+#landing .intake-input{display:flex;align-items:stretch;gap:9px;margin:8px 0 12px}
+#landing #importPath{min-width:0;padding:11px 12px;background:#1a1e2b;border-color:#434961}
+#landing #importPath::placeholder{color:#a1a9c0}
+#landing .primary{flex:0 0 auto;padding-inline:16px;white-space:nowrap;color:#102125;background:var(--mint);font-weight:650}
+#landing .intake-browse svg{width:16px;height:16px;stroke:currentColor;stroke-width:1.5;fill:none;stroke-linejoin:round}
+#landing .intake-browse button{display:flex;align-items:center;gap:6px;padding:7px 10px}
+#landing .intake-browse small{margin-left:auto}
+#landing #importPreview,#landing #importStatus{overflow-wrap:anywhere;border-top:1px solid #353b50;padding-top:14px;margin-top:17px}
+#landing #importType,#landing #importStatus{color:var(--mint);font-weight:600}
+#landing #importStatus.problem{color:#ffb8a5;font-weight:450}
+#landing #importFacts{font-size:13px;color:#e6e9f3;margin-top:5px}
+#landing #importAdvice{font-size:13px;max-width:100%}
+#landing .intake-actions{margin-top:12px}
+#landing .intake-manual{margin:20px 0 10px}
+#landing #demo,#landing #importBack{padding:5px 0;background:transparent;color:#c7b2ff;border:none;font-size:13px}
+#landing #importBack{max-width:60%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#landing #demo:hover,#landing #importBack:hover{text-decoration:underline}
+#landing #manualImport{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+#landing #manualImport button{padding:13px;text-align:left;background:#212636;border:1px solid #363d50;color:#edf1f8;font-weight:600;height:100%}
+#landing #manualImport button:hover{border-color:var(--accent)}
+#landing #manualImport small{display:block;font-size:12px;font-weight:400;margin-top:4px;color:#aeb7cd}
+@media(max-width:865px){
+  #landing{margin:18px auto;max-height:none}
+  #landing #manualImport{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:520px){
+  #landing #importBox{padding:14px}
+  #landing .intake-input{flex-direction:column}
+  #landing .intake-browse small{margin-left:0}
+  #landing .intake-browse button{font-size:12px;padding:7px}
+  #landing #manualImport button{padding:10px}
+}
