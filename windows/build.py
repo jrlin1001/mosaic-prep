@@ -17,7 +17,8 @@ runtime = dest / "runtime"
 site = runtime / "Lib" / "site-packages"
 models = dest / "models"
 exe = dest / "Start Mosaic Prep.exe"
-archive = out / "Mosaic-Prep-0.9.0-Windows-x64.zip"
+VERSION = "0.9.0"
+archive = out / f"Mosaic-Prep-{VERSION}-Windows-x64.zip"
 
 
 def run(*args):
@@ -129,6 +130,11 @@ for p in [
             raise RuntimeError("Expected Windows binary: " + str(p))
 app = dest / "app"
 app.mkdir(exist_ok=True)
+if not (src / "README.md").read_text(encoding="utf8").startswith(f"# Mosaic Prep {VERSION}\n"):
+    raise ValueError("The bundled README must match the Windows build version.")
+for required in ["README.md", "orion-pair.json", "orion_control.py", "results.json"]:
+    if not (src / "validation" / "v09" / required).is_file():
+        raise FileNotFoundError(required)
 for f in [
     *src.glob("*.py"),
     *src.glob("*.html"),

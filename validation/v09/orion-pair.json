@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "slides": [
+    {
+      "id": "Orion-pair",
+      "kind": "stitched",
+      "path": "round1.ome.tiff",
+      "options": {"anchor": 0},
+      "append": [
+        {"path": "round2.ome.tiff", "stitched_input": true, "moving_anchor": 0}
+      ]
+    }
+  ]
+}

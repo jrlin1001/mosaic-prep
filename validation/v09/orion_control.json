@@ -1,0 +1,38 @@
+{
+  "dataset": "LSP19257 \u00b7 simulated repeat of a single Orion scan",
+  "simulation": "Horizontal shift 11 px plus sinusoid (amplitude 1.8 px, period 5500 px), vertical shift -7 px. Blank 350x350 px patch. No independent second acquisition.",
+  "automatic_landmarks": 25,
+  "radius_px": 1536,
+  "global_only": {
+    "fields": 32,
+    "flagged": 12,
+    "median_qc_shift_px": 0.9185577396190144,
+    "supported_sites": 7309,
+    "median_position_error_px": 0.9907042866580014,
+    "p95_position_error_px": 2.5880315545023223,
+    "inside_candidate_and_total": [
+      3982,
+      4624
+    ],
+    "outside_candidate_and_total": [
+      0,
+      466485
+    ]
+  },
+  "local": {
+    "fields": 32,
+    "flagged": 6,
+    "median_qc_shift_px": 0.11223433795110518,
+    "supported_sites": 7309,
+    "median_position_error_px": 0.17346243772080025,
+    "p95_position_error_px": 0.4282602046288097,
+    "inside_candidate_and_total": [
+      4003,
+      4624
+    ],
+    "outside_candidate_and_total": [
+      0,
+      466485
+    ]
+  }
+}

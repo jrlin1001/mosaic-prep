@@ -28,7 +28,7 @@ Automatic alignment estimates one translation for the entire incoming acquisitio
 
 With a known offset, select **Use a known translation**. A positive X shifts the incoming image right. A positive Y shifts it down. Enter zero in both boxes for images that already share their pixel coordinates. Manual placement bypasses automatic acceptance and adds a warning. Integer shifts preserve the sampled intensities. Fractional shifts use bilinear interpolation. The reference canvas stays fixed, clipping outside pixels and filling uncovered areas with zero. Check coverage before comparing cells near the edges.
 
-Each append creates a separate revision. Reusing a mask keeps the original cell IDs and measures the added channels. A stained section that has rotated, deformed, changed scale or lost tissue may require external registration or fresh segmentation. This workflow does not correct those changes or perform spectral unmixing.
+Each append creates a separate revision. Reusing a mask keeps the original cell IDs and measures the added channels. After the initial translation, review the [tissue map](LOSS.md) and use [local landmarks](LOCAL.md) for limited, smooth residual shifts. Large rotations, changes of scale and severe deformation can require external registration. Missing tissue cannot be reconstructed. Spectral unmixing remains upstream of Prep. [Check two independent acquisitions locally](validation/v09/README.md#two-orion-acquisitions).
 
 ## Command line
 

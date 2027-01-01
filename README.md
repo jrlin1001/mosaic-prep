@@ -1,4 +1,4 @@
-# Mosaic Prep 0.7.0
+# Mosaic Prep 0.9.0
 
 [Interactive tutorial](https://jrlin1001.github.io/mosaic-prep/) · [Windows releases](https://github.com/jrlin1001/mosaic-prep/releases) · [Build and test logs](https://github.com/jrlin1001/mosaic-prep/actions/workflows/windows.yml) · [Mosaic suite](https://jrlin1001.github.io/mosaic/)
 
@@ -6,7 +6,18 @@ Process multiplexed tissue images locally, from raw fields or a prestitched slid
 
 [Try the interactive DNA registration example](https://jrlin1001.github.io/mosaic-prep/#qc) · [Check a prestitched Orion slide](https://jrlin1001.github.io/mosaic-prep/#orion)
 
-## What changed in v0.6 and v0.7
+## What changed in v0.8 and v0.9
+
+- [Adaptive cycling](ADAPTIVE.md) lets a lab add acquisitions after reviewing an earlier result. With a fixed reference mask and measured parent, Prep retains previous values and quantifies the new channels. A new report lists the regions to review.
+- [Tissue support](LOSS.md) distinguishes possible signal loss, missing coverage and uncertain regions. The optional review table blanks affected marker values for candidate loss and missing coverage. The analysis table stays intact.
+- [Local registration](LOCAL.md) applies a smooth, bounded correction to the moving acquisition. Inspect suggested landmarks or add a point manually. A new revision can remeasure just that acquisition on a fixed mask.
+- [Resumable batches](BATCH.md) accept existing projects, raw fields or prestitched images. Use the Batch dialog or a JSON manifest. Pause after a stage, close Prep, then resume from the same output directory. Processing failures are tracked separately for each slide.
+
+[Exemplar-002 validation](validation/v09/) compared a paused, restarted 8 → 9 → 10 cycle run against a single ten-cycle run. Before local correction, all 1,727,000 means agreed exactly with the fixed 43,175-nucleus mask. A cycle-10 correction preserved all 1,554,300 earlier values. These are consistency checks on a single sample.
+
+[![Exemplar-002 registration QC and tissue support overlay](docs/assets/adaptive.png)](https://jrlin1001.github.io/mosaic-prep/#adaptive)
+
+## Registration, import and acceleration
 
 - [Interactive registration QC](QC.md) compares a repeated channel in two acquisitions. Overlay, split or blink the images, inspect a flagged field and preview a shift. Save the result as a new project to preserve the original analysis.
 - [Prestitched Orion import and append](ORION.md) reads fluorescence OME-TIFFs and folders of single-channel TIFFs. Register later stitched acquisitions by translation using a marker such as Hoechst. Keep the raw fields or the original prestitched images available for virtual reads.
@@ -17,7 +28,7 @@ Process multiplexed tissue images locally, from raw fields or a prestitched slid
 
 ## Windows x64 standalone
 
-[Download Windows x64 preview (v0.7.0, CPU, 494 MB)](https://github.com/jrlin1001/mosaic-prep/releases/download/v0.7.0/Mosaic-Prep-0.7.0-Windows-x64.zip) · [SHA-256](https://github.com/jrlin1001/mosaic-prep/releases/download/v0.7.0/Mosaic-Prep-0.7.0-Windows-x64.zip.sha256) · [Exemplar-002 results](validation/v07/windows-results.json)
+[Windows x64 research previews and SHA-256 checksums](https://github.com/jrlin1001/mosaic-prep/releases) · [Windows validation](https://github.com/jrlin1001/mosaic-prep/actions/workflows/windows.yml)
 
 Check the downloaded ZIP against the published SHA-256. Extract the entire folder to a short writable path and double-click **Start Mosaic Prep.exe**. Keep the console open. The unsigned CPU preview includes Python, Java, both Cellpose models and the Mosaic Data review interface. The GitHub-generated source archives require the installation steps below.
 
@@ -54,7 +65,7 @@ Use Python 3.12 in the activated application environment. The two anchor indices
 
 ```sh
 python stitched.py import old.ome.tif base --anchor 0 --mask labels.tif --table cells.csv --kind nuclei
-python workflow.py append base --new-cycles later --destination extended --moving-anchor 0 --correction auto
+python adaptive.py base later extended --moving-anchor 0 --correction auto
 python review.py extended --scale 4
 python review.py extended --native
 python review.py extended/Review-YYYYMMDD-HHMMSS-id --resume
@@ -91,7 +102,7 @@ Open the parent project, then choose **Append cycles**. Select either a folder o
 
 **Create extended project** creates a sibling run and leaves the original untouched. The reference canvas and all original positions stay fixed. New cycles use the saved reference geometry and ASHLAR's layer alignment. With reuse enabled, the new project gets a copy of the latest mask. If the parent has a table, the program checks the mask, prior marker order and CSV integrity, then computes only the new columns. If the parent only has a mask, select **Quantify the current mask** afterwards. To rerun segmentation on a new stain, disable reuse. IDs are stable only when the original mask is reused.
 
-Raw-tile projects need their original source files. To start instead from a previously stitched slide, use Open stitched / Orion. A portable story cannot serve as a quantitative reference. A v0.2 tiled project lacking the saved affine model must reproduce its original reference positions before append can continue. The reference frame clips new tissue outside its bounds. Inspect each added cycle for image shifts, missing tissue and deformation before using inherited masks. No automatic tissue-loss exclusion is applied.
+Raw-tile projects need their original source files. To start instead from a previously stitched slide, use Open stitched / Orion. A portable story cannot serve as a quantitative reference. A v0.2 tiled project lacking the saved affine model must reproduce its original reference positions before append can continue. The reference frame clips new tissue outside its bounds. Inspect each added cycle for image shifts, missing tissue and deformation before using inherited masks. Quantitative measurements include uncovered pixels as zero. The separate adaptive review table uses blanks for candidate loss and uncovered labels.
 
 ## Command line
 

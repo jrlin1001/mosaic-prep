@@ -4,6 +4,8 @@ Mosaic Prep 0.9.0 | Windows x64 CPU edition
 2. Double-click Start Mosaic Prep.exe. Keep its console open while using the local browser interface. Close it with Ctrl+C.
 3. Choose Try synthetic demo, New assembly or Open stitched / Orion. See app/README.md for the complete reference and https://jrlin1001.github.io/mosaic-prep/ for the tutorial.
 
+4. To add new acquisitions, open app/ADAPTIVE.md. See app/LOCAL.md for landmark corrections, app/LOSS.md for interpretation and app/BATCH.md for saved queues. The paired Orion template is in app/validation/v09/orion-pair.json. Copy it beside the images before editing the paths.
+
 This portable research build is unsigned. Verify the SHA-256 against the release. No separate Python, Java, Cellpose or Mosaic Data installation is required. Both model files are included. Choose CPU. Use a current 64-bit Windows PC with a modern browser. Use trusted local projects only and protect the local session URL.
 
 The Python runtime, packages, model files and bundled viewer retain their respective notices and terms. See runtime/LICENSE.txt, the package metadata and licenses in runtime/Lib/site-packages, app/mosaic_data/NOTICE.md, and app/README.md. Sources include github.com/MouseLand/cellpose, github.com/labsyspharm/ashlar, github.com/peng-lab/BaSiCPy, github.com/jrlin1001/mosaic-data and github.com/jrlin1001/mosaic-viewer.
