@@ -78,6 +78,7 @@
           <ol>
             <li><a href="#start">Run the built-in demo</a></li>
             <li class="aside-demo"><a href="#append-demo">Try the append demo</a></li>
+            <li class="aside-demo"><a href="#colab">Test CUDA in Colab</a></li>
             <li><a href="#assemble">Assemble raw tiles</a></li>
             <li><a href="#orion">Open an Orion slide</a></li>
             <li><a href="#qc">Check registration</a></li>
@@ -118,6 +119,7 @@
           <div class="actions">
             <a class="button primary" href="https://github.com/jrlin1001/mosaic-prep/releases/download/v0.9.0/Mosaic_Prep_Append_Demo.zip"><svg aria-hidden="true"><use href="#download"/></svg>Download demo ZIP · 25.5 MiB</a>
             <a class="button" href="https://github.com/jrlin1001/mosaic-prep/tree/main/validation/append_demo">Demo guide <svg aria-hidden="true"><use href="#external"/></svg></a>
+            <a class="button" href="#colab">Test on a Colab GPU <svg aria-hidden="true" class="down"><use href="#right"/></svg></a>
           </div>
           <figure id="appendExample" hidden>
             <div class="appendLab">
@@ -162,6 +164,24 @@
             <p>Compare the ZIP against its <a href="https://github.com/jrlin1001/mosaic-prep/releases/download/v0.9.0/Mosaic_Prep_Append_Demo.zip.sha256">SHA-256 checksum</a> or see the <a href="https://github.com/jrlin1001/mosaic-prep/actions/workflows/append-demo.yml">automated regression results</a>.</p>
           </details>
         </section>
+        <section id="colab">
+          <div class="colabHead">
+            <div>
+              <p class="eyebrow">Optional · Google Colab</p>
+              <h2>Compare CPU and CUDA</h2>
+            </div>
+            <a class="button" target="_blank" rel="noopener noreferrer" href="https://colab.research.google.com/github/jrlin1001/mosaic-prep/blob/main/notebooks/Mosaic_Prep_Colab_GPU.ipynb">
+              <svg class="colabMark" viewBox="0 0 34 20" aria-hidden="true"><path stroke="#ffd064" d="M14 5a7 7 0 1 0 0 10"/><circle stroke="#f79c33" cx="24" cy="10" r="7"/></svg>
+              Open in Colab <svg aria-hidden="true"><use href="#external"/></svg>
+            </a>
+          </div>
+          <p>The notebook runs <strong>eight CUDA tests</strong> and processes the <a href="#append-demo">three-cycle append demo</a> on both CPU and GPU. It downloads the public inputs automatically. Do not upload clinical data.</p>
+          <ol>
+            <li>Choose <strong>Runtime → Change runtime type</strong>, select an NVIDIA GPU and save. The notebook requires a GPU.</li>
+            <li>For an optional ninth test, check <code>INCLUDE_EXEMPLAR</code> in the first cell. This adds a registration check on public Exemplar-002 images (about 1.1 GB).</li>
+            <li>Choose <strong>Runtime → Run all</strong>. The final cell starts the download of <code>Mosaic_Prep_GPU_results.zip</code>. Save it before disconnecting to keep the hardware details, timings, checks and logs.</li>
+          </ol>
+        </section>
         <section id="assemble">
           <p class="eyebrow">02 · Registration</p>
           <h2>Build a virtual slide from raw tiles</h2>
@@ -172,7 +192,11 @@
             <li>Select supplied flat and dark fields when available. To estimate a flat field, choose <strong>Fit flat fields with BaSiCPy</strong> and use at least four fields. Choose <strong>Off</strong> if your inputs are already corrected.</li>
             <li>Click <strong>Build virtual assembly</strong>. Inspect the <strong>Tile map</strong> and look at native crops near field boundaries. With correction enabled, use <strong>Raw</strong> to compare intensities before and after correction.</li>
           </ol>
-          <details id="gpu"><summary>Can I use an NVIDIA GPU?</summary><p>The standalone Windows download uses CPU PyTorch. For CUDA, follow the <a href="https://github.com/jrlin1001/mosaic-prep/blob/main/GPU.md">GPU setup guide</a> for a separate source installation. Choose <strong>CUDA GPU</strong> at the top of the app and confirm the Cellpose inference device. If CUDA is disabled, check <strong>Details</strong> for the detected runtime.</p><p>Registration, tile correction, inference and intensity reduction include CUDA paths. File decoding, some registration decisions and morphology remain on the CPU. Hardware speed and accuracy still require verification on an NVIDIA system.</p></details>
+          <details id="gpu"><summary>Can I use an NVIDIA GPU?</summary>
+            <p>To test CUDA on the synthetic slide without installing Prep locally, <a href="#colab">run the Colab notebook</a>. It uses the supplied mask and skips Cellpose inference.</p>
+            <p>The standalone Windows download uses CPU PyTorch. For local CUDA, follow the <a href="https://github.com/jrlin1001/mosaic-prep/blob/main/GPU.md">GPU setup guide</a> for a separate source installation. Choose <strong>CUDA GPU</strong> at the top of the app and confirm the Cellpose inference device. If CUDA is disabled, check <strong>Details</strong> for the detected runtime.</p>
+            <p>Registration, tile correction, inference and intensity reduction include CUDA paths. File decoding, some registration decisions and morphology remain on the CPU. Compare timings and accuracy on your own hardware.</p>
+          </details>
           <details>
             <summary>How should I organize the input files?</summary>
             <p>For an MCMICRO sample, select the folder containing <code>raw/</code>. Each acquisition cycle is one multi-series OME-TIFF with stage coordinates. A matching <code>markers.csv</code> has one <code>marker_name</code> row per channel, in acquisition order.</p>

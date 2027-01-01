@@ -1,6 +1,19 @@
-# Local GPU processing
+# GPU processing
 
 Mosaic Prep defaults to CPU. An NVIDIA GPU can run the PyTorch operations listed below when you launch the source edition in a CUDA-enabled environment. The standalone Windows build and default setup scripts install CPU PyTorch. Keep those installations separate.
+
+## Run in Google Colab
+
+[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/jrlin1001/mosaic-prep/blob/main/notebooks/Mosaic_Prep_Colab_GPU.ipynb) · [Read the notebook](notebooks/Mosaic_Prep_Colab_GPU.ipynb) · [View the synthetic slide](https://jrlin1001.github.io/mosaic-prep/#append-demo)
+
+1. Sign in to Colab and select an NVIDIA GPU under **Runtime → Change runtime type**. Availability varies. The first cell displays the GPU, total device memory and driver. If the GPU cannot run CUDA, the notebook stops.
+2. For a full run, enable `INCLUDE_EXEMPLAR` in the first cell. This adds about 1.1 GB of public Exemplar-002 inputs. Leave it off for the eight standalone CUDA tests and the three-cycle demo.
+3. Choose **Runtime → Run all**. Colab downloads a pinned [Mosaic Prep revision](https://github.com/jrlin1001/mosaic-prep/commit/e0edeb79d4a28d1c04f601bd9ddd2b55ba7e3469), builds an isolated Python 3.12 environment and runs the checks. Only simulated and public data are used. No Drive mount or local image upload is needed.
+4. Save `Mosaic_Prep_GPU_results.zip` before disconnecting. If the automatic download is blocked, open the file browser in Colab and use the path printed by the last cell.
+
+Read `summary.json` first. Check the GPU name, `exemplar_requested` and `selected_checks_passed`. The logs show individual tests. The CPU and CUDA reports record the processing device, time, registration errors, measurements and QC calls. Inspect `marker-differences.csv` and the number of QC disagreements even on a passing run. Each device is checked against the synthetic ground truth. Interpolation can produce small differences between devices.
+
+The ninth CUDA test uses the cycle 1 DNA reference and raw cycles 9 and 10 of Exemplar-002 to compare registration with OpenCV and ASHLAR. It omits unrelated cycles and markers. The notebook uses a provided mask and skips Cellpose inference and BaSiCPy fitting. Single-run timings include I/O and export, so use them as a diagnostic. For a separate workstation comparison, see the [benchmark procedure](#compare-a-local-nvidia-workstation-with-cpu).
 
 ## Set up the source edition
 

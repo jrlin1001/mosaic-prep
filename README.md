@@ -14,6 +14,12 @@ Extract the ZIP and open **Batch → JSON manifest**. Choose `AppendDemo/batch.j
 
 In cycle 3 a square of simulated signal loss covers 103 nuclei completely. Compare DNA_1 and DNA_3 in **Registration QC** to see which cells need review. The [automated regression](https://github.com/jrlin1001/mosaic-prep/actions/workflows/append-demo.yml) also checks tile positions, all 33,360 cell means and recovery after a pause. Run it from source with `python -m unittest -v test_append_demo`.
 
+## Compare CPU and GPU results in Google Colab
+
+[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/jrlin1001/mosaic-prep/blob/main/notebooks/Mosaic_Prep_Colab_GPU.ipynb) · [Notebook source](notebooks/Mosaic_Prep_Colab_GPU.ipynb) · [GPU test guide](GPU.md#run-in-google-colab)
+
+Choose **Runtime → Change runtime type → GPU**, then **Run all**. The notebook runs eight CUDA tests and processes the same synthetic slide on both devices. To add the ninth test on public Exemplar-002 images, enable `INCLUDE_EXEMPLAR` in the first cell before starting. The notebook uses the source edition of Mosaic Prep 0.9.0 and requires no local installation.
+
 ## What changed in v0.8 and v0.9
 
 - [Adaptive cycling](ADAPTIVE.md) lets a lab add acquisitions after reviewing an earlier result. With a fixed reference mask and measured parent, Prep retains previous values and quantifies the new channels. A new report lists the regions to review.
