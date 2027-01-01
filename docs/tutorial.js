@@ -103,3 +103,43 @@ async function practice() {
   render();
 }
 practice().catch(() => { byId('fallback').hidden = false; byId('lab').hidden = true; });
+
+// The two nuclear channels are unshifted native QC previews. Only the view is translated.
+async function registrationExample() {
+  const lab=byId('shiftLab'), board=byId('shiftView'), pen=board.getContext('2d');
+  const x=byId('moveX'), y=byId('moveY');
+  const [fixed,moving]=await Promise.all([1,10].map(async (channel) => {
+    const im=new Image();
+    im.src='assets/qc-DNA_'+channel+'.png';
+    await im.decode();
+    const plane=document.createElement('canvas');
+    plane.width=im.width; plane.height=im.height;
+    const g=plane.getContext('2d');
+    g.drawImage(im,0,0);
+    g.globalCompositeOperation='multiply';
+    g.fillStyle=channel===1?'#00d9ff':'#ff407d';
+    g.fillRect(0,0,plane.width,plane.height);
+    return plane;
+  }));
+  function draw(){
+    const dx=4+Number(x.value),dy=-3+Number(y.value);
+    pen.globalCompositeOperation='source-over';
+    pen.drawImage(fixed,-16,-16);
+    pen.globalCompositeOperation='lighter';
+    pen.drawImage(moving,dx-16,dy-16);
+    pen.globalCompositeOperation='source-over';
+    pen.fillStyle='#080917c9';pen.fillRect(10,board.height-37,94,30);
+    pen.fillStyle='#fff';pen.font='bold 12px system-ui';
+    pen.fillText('50 µm',20,board.height-22);
+    pen.fillRect(20,board.height-17,50/0.65,3);
+    byId('valX').textContent=Number(x.value).toFixed(2)+' px';
+    byId('valY').textContent=Number(y.value).toFixed(2)+' px';
+    byId('residual').textContent=Math.hypot(dx,dy).toFixed(2)+' px from original';
+  }
+  x.oninput=y.oninput=draw;
+  byId('estimate').onclick=()=>{x.value=-3.95;y.value=2.88;draw();};
+  byId('displace').onclick=()=>{x.value=0;y.value=0;draw();};
+  lab.hidden=false;byId('shiftNote').hidden=false;
+  draw();trackSection();
+}
+registrationExample().catch(()=>{byId('shiftLab').hidden=true;});

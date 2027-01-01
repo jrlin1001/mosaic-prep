@@ -4,6 +4,8 @@
 
 Process multiplexed tissue images locally, from raw fields or a prestitched slide to a registered image, cell table, Mosaic story and a Mosaic Data review. A virtual assembly reads just the requested regions. The full stitched OME-TIFF is optional.
 
+[Try the interactive DNA registration example](https://jrlin1001.github.io/mosaic-prep/#qc) · [Check a prestitched Orion slide](https://jrlin1001.github.io/mosaic-prep/#orion)
+
 ## What changed in v0.6 and v0.7
 
 - [Interactive registration QC](QC.md) compares a repeated channel in two acquisitions. Overlay, split or blink the images, inspect a flagged field and preview a shift. Save the result as a new project to preserve the original analysis.
@@ -15,7 +17,7 @@ Process multiplexed tissue images locally, from raw fields or a prestitched slid
 
 ## Windows x64 standalone
 
-[Previous Windows x64 preview (v0.5.0)](https://github.com/jrlin1001/mosaic-prep/releases/download/v0.5.0/Mosaic-Prep-0.5.0-Windows-x64.zip) · [SHA-256](https://github.com/jrlin1001/mosaic-prep/releases/download/v0.5.0/Mosaic-Prep-0.5.0-Windows-x64.zip.sha256) · [Exemplar-002 results](validation/v05/windows-results.json)
+[Download Windows x64 preview (v0.7.0, CPU, 494 MB)](https://github.com/jrlin1001/mosaic-prep/releases/download/v0.7.0/Mosaic-Prep-0.7.0-Windows-x64.zip) · [SHA-256](https://github.com/jrlin1001/mosaic-prep/releases/download/v0.7.0/Mosaic-Prep-0.7.0-Windows-x64.zip.sha256) · [Exemplar-002 results](validation/v07/windows-results.json)
 
 Check the downloaded ZIP against the published SHA-256. Extract the entire folder to a short writable path and double-click **Start Mosaic Prep.exe**. Keep the console open. The unsigned CPU preview includes Python, Java, both Cellpose models and the Mosaic Data review interface. The GitHub-generated source archives require the installation steps below.
 
@@ -105,6 +107,8 @@ python workflow.py quant run2 --basic --round 2
 The CLI uses zero-based channel indices. Use `--model cyto3 --channel 1 --secondary 0` for two input channels or `--device cuda` in a compatible environment. `analysis.json` points to the latest completed Cells folder. Prior snapshots are preserved. Only open projects from trusted sources. A failed analysis can leave an unreferenced partial Cells folder.
 
 ## Reproduce the Exemplar-002 test
+
+For the paired comparison with the MCMICRO components on both acquisitions, see [v0.7 validation](validation/v07/README.md). Download the smaller six-field example with `python get_example.py --sample 001 exemplar-001`.
 
 From the extracted application directory, after first setup, activate the environment using `.venv\Scripts\activate.bat` in Windows Command Prompt or `. .venv/bin/activate` on Linux. Pick a fresh project location for each run. The optional download is about 3.6 GiB. The script checks all 31 files against the SHA-256 values measured in the test.
 

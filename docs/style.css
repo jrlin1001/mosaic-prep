@@ -141,3 +141,19 @@ dialog button{position:absolute;right:10px;top:9px;background:#141424;border:1px
 }
 @media(max-width:365px){.repo{display:none}.actions .button svg{display:none}.button{padding:0 10px}.links{margin-right:5px}}
 @media print{.hero,header,aside,footer,.skip,dialog{display:none}.guide{display:block;width:100%;padding-top:20px}section+section{padding-top:24px;margin-top:20px}h2{break-after:avoid}figure,table{break-inside:avoid}}
+#shiftLab{background:#191b2c;border-radius:15px;color:#eef0ff;overflow:hidden;margin-top:18px}
+#shiftLab strong{color:#fafaff}
+.shiftTop,.shiftButtons,#shiftLab label{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.shiftTop{padding:14px 20px;font-size:14px}
+.shiftTop strong{margin-right:auto}
+.shiftTop span:first-of-type{color:#72e6ff}.shiftTop span:last-of-type{color:#ff9bc5}
+#shiftView{width:100%;background:#060712}
+.shiftBody{padding:18px 22px 20px;font-size:14px}
+#shiftLab label{margin-top:8px;font-weight:700}
+#shiftLab label input{flex:1;min-width:60px;accent-color:#c1adff}
+#shiftLab label span{min-width:79px;font-weight:400;text-align:right;font-variant-numeric:tabular-nums}
+.shiftButtons{gap:10px;margin-top:15px}
+.shiftButtons button{border:1px solid #525571;background:#292a40;border-radius:7px;padding:8px 13px;color:#fff;font-size:13px;font-weight:700}
+#estimate{background:var(--lavender);color:#1e1b32;border-color:transparent}
+#residual{margin-left:auto;font-size:13px;color:#97f4d8;font-variant-numeric:tabular-nums}
+@media(max-width:530px){#residual{margin:0;width:100%}.shiftTop{gap:10px}.shiftBody{padding:14px}}
