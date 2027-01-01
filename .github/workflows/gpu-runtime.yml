@@ -2,7 +2,7 @@ name: Windows CUDA add-on verification
 on:
   workflow_dispatch:
   push:
-    branches: [main, windows-gpu-v2.0-beta]
+    branches: [main, windows-gpu-v2.0-beta, release-v2.0.0]
     paths: ['gpu_runtime.py', 'windows/build.py', 'validation/v20/test_driver.py', '.github/workflows/gpu-runtime.yml']
 permissions:
   contents: read

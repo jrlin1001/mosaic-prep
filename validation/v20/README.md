@@ -1,8 +1,8 @@
 # Mosaic Prep 2.0 validation
 
-[RC1 downloads and Windows reports](https://github.com/jrlin1001/mosaic-prep/releases/tag/v2.0.0-rc.1) · [T4 results on the beta engine](colab-t4/) · [Repeat the full comparison in Colab](https://colab.research.google.com/github/jrlin1001/mosaic-prep/blob/v2.0.0-rc.1/notebooks/Mosaic_Prep_v2_Benchmark.ipynb)
+[Stable downloads and Windows reports](https://github.com/jrlin1001/mosaic-prep/releases/tag/v2.0.0) · [T4 results on the beta engine](colab-t4/) · [Repeat the full comparison in Colab](https://colab.research.google.com/github/jrlin1001/mosaic-prep/blob/v2.0.0/notebooks/Mosaic_Prep_v2_Benchmark.ipynb)
 
-The Windows CPU checks cover the extracted executable, demo workflows and CPU fallback. The Linux GPU tests below cover registration, segmentation and quantification. End-to-end GPU execution on Windows remains unverified.
+The Windows CPU checks cover the extracted executable, demo workflows and CPU fallback. The Linux GPU tests below cover registration, segmentation and quantification. The [Windows RC1 check on a GeForce RTX 3060](windows-rtx3060/) exercised the bundled launcher, CUDA Cellpose inference, measurement and both complete queues.
 
 ## Earlier beta runs
 
@@ -10,8 +10,8 @@ The [Windows build](https://github.com/jrlin1001/mosaic-prep/actions/runs/531624
 
 ## Run on an NVIDIA Windows workstation
 
-1. Extract Windows RC1. Open **GPU setup**, choose the optional download and restart after verification.
-2. Extract [the matching RC1 source](https://github.com/jrlin1001/mosaic-prep/archive/refs/tags/v2.0.0-rc.1.zip) to a separate folder. The checkout contains the validation scripts and both synthetic cohorts.
+1. Extract Windows 2.0.0. Open **GPU setup**, choose the optional download and restart after verification.
+2. Extract [the matching 2.0.0 source](https://github.com/jrlin1001/mosaic-prep/archive/refs/tags/v2.0.0.zip) to a separate folder. The checkout contains the validation scripts and both synthetic cohorts.
 3. In Command Prompt, from the extracted folder containing **Start Mosaic Prep.exe**, replace the first path below with the path to the checkout. Use a fresh result folder.
 
 ~~~bat
@@ -45,7 +45,7 @@ python -I validation/v20/check_revisions.py results/ex results/batches results/r
 
 ## Optional CUDA validation on Linux or Colab
 
-[Open the pinned test notebook in Colab](https://colab.research.google.com/github/jrlin1001/mosaic-prep/blob/v2.0.0-rc.1/notebooks/Mosaic_Prep_v2_GPU.ipynb). Select a T4 runtime, run all cells and save the report. Disconnect the runtime afterwards.
+[Open the pinned test notebook in Colab](https://colab.research.google.com/github/jrlin1001/mosaic-prep/blob/v2.0.0/notebooks/Mosaic_Prep_v2_GPU.ipynb). Select a T4 runtime, run all cells and save the report. Disconnect the runtime afterwards.
 
 Use a fresh GPU runtime with Python 3.12 in the source checkout. The Windows
 runtime installer has separate tests. In Colab, run these shell commands in a

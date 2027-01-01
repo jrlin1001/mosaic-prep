@@ -1,8 +1,8 @@
 # Mosaic Prep 2.0.0-beta.1 • CPU and T4 comparison
 
-[Full comparison in Colab](https://colab.research.google.com/github/jrlin1001/mosaic-prep/blob/v2.0.0-rc.1/notebooks/Mosaic_Prep_v2_Benchmark.ipynb) - [Results archive](https://github.com/jrlin1001/mosaic-prep/releases/download/v2.0.0-rc.1/Mosaic_Prep_v2_Colab_Benchmark.zip) - [Interactive guide](https://jrlin1001.github.io/mosaic-prep/benchmark-v2.html)
+[Full comparison in Colab](https://colab.research.google.com/github/jrlin1001/mosaic-prep/blob/v2.0.0/notebooks/Mosaic_Prep_v2_Benchmark.ipynb) - [Results archive](https://github.com/jrlin1001/mosaic-prep/releases/download/v2.0.0/Mosaic_Prep_v2_Colab_Benchmark.zip) - [Interactive guide](https://jrlin1001.github.io/mosaic-prep/benchmark-v2.html)
 
-The test ran on the pinned 2.0.0-beta.1 source. These data are included with RC1 as evidence for the Linux processing engine.
+The test ran on the pinned 2.0.0-beta.1 source. These data are included with 2.0.0 as evidence for the Linux processing engine.
 
 Google Colab, January 1, 2027 · Linux · 2 Intel Xeon vCPUs at 2.00 GHz · NVIDIA Tesla T4 · Python 3.12.3 · PyTorch 2.7.1+cu126 · CUDA 12.6
 
@@ -21,7 +21,7 @@ Cellpose accounted for 94% of the time saved on Exemplar-002. The small syntheti
 | Batch24, 24 images | 54.26 | 52.64 | 1.03× |
 | Quick50, 50 images | 8.54 | 8.91 | 0.96× |
 
-Each Exemplar-002 stage ran once per device. Both used a common prestitched first cycle and nine additional raw cycles. The timer excluded setup, downloads, preparation of that reference and verification. The three-stage total excludes QC, story generation and full-resolution image export. The source engine ran on Linux. A Windows GPU workstation and the standalone launcher still require hardware testing. Results depend on workload, CPU allocation and hardware. All comparisons measure technical agreement. They do not establish segmentation accuracy against manually annotated tissue.
+Each Exemplar-002 stage ran once per device. Both used a common prestitched first cycle and nine additional raw cycles. The timer excluded setup, downloads, preparation of that reference and verification. The three-stage total excludes QC, story generation and full-resolution image export. The source engine ran on Linux. See the [separate Windows RC1 hardware test](../windows-rtx3060/) for CUDA execution on a GeForce RTX 3060. Results depend on workload, CPU allocation and hardware. All comparisons measure technical agreement. They do not establish segmentation accuracy against manually annotated tissue.
 
 ## Numerical checks
 

@@ -20,9 +20,9 @@ from segment import sha
 from virtual import VirtualImage
 from workflow import analyze, copy_mask, current, key, publish
 
-VERSION = "2.0.0-rc.1"
+VERSION = "2.0.0"
 # The workspace update retains the v1.6 checkpoint format and processing engine.
-COMPATIBLE_QUEUES = ("1.6.0", "1.8.0", "1.9.0-dev", "1.9.0", "2.0.0-beta.1", VERSION)
+COMPATIBLE_QUEUES = ("1.6.0", "1.8.0", "1.9.0-dev", "1.9.0", "2.0.0-beta.1", "2.0.0-rc.1", VERSION)
 LOCK = ".prep-batch.lock"
 RECEIPT = ".checkpoint.json"
 

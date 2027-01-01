@@ -4,8 +4,8 @@ Both datasets are entirely synthetic. [Try the tutorial](https://jrlin1001.githu
 
 | Download | Purpose | First plan |
 | --- | --- | --- |
-| [Batch24 · 46.5 MB](https://github.com/jrlin1001/mosaic-prep/releases/download/v2.0.0-rc.1/Mosaic_Prep_v1.9_Batch24.zip) | Two fields from each of 12 simulated specimens, with two IF acquisitions, a mask and paired H&E per field | `Batch24/Inputs/pilot4.json` for four fields or `Batch24/Inputs/batch.json` for all 24 |
-| [Quick50 · 4.4 MB](https://github.com/jrlin1001/mosaic-prep/releases/download/v2.0.0-rc.1/Mosaic_Prep_v1.9_Quick50.zip) | Fifty small DAPI and CD45 images with alternating marker order and five clipping controls | `Mosaic_Quick50/batch.json` |
+| [Batch24 · 46.5 MB](https://github.com/jrlin1001/mosaic-prep/releases/download/v2.0.0/Mosaic_Prep_v1.9_Batch24.zip) | Two fields from each of 12 simulated specimens, with two IF acquisitions, a mask and paired H&E per field | `Batch24/Inputs/pilot4.json` for four fields or `Batch24/Inputs/batch.json` for all 24 |
+| [Quick50 · 4.4 MB](https://github.com/jrlin1001/mosaic-prep/releases/download/v2.0.0/Mosaic_Prep_v1.9_Quick50.zip) | Fifty small DAPI and CD45 images with alternating marker order and five clipping controls | `Mosaic_Quick50/batch.json` |
 
 Extract the ZIP. In **Batch → JSON manifest**, open the plan, keep **Use slide settings from JSON** and choose a new output folder outside the example. Click **Check inputs → Start batch**. Inspect all H&E fits before accepting them.
 

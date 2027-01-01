@@ -1,0 +1,92 @@
+{
+  "requested_version": "2.0.0-rc.1",
+  "hardware_test": "PASS",
+  "manual_observations": {
+    "gpu_ready_in_app": "yes"
+  },
+  "stage": "Complete",
+  "launcher": {
+    "bundled": true,
+    "active": true,
+    "installed": true,
+    "name": "NVIDIA GeForce RTX 3060",
+    "driver_api": 13030,
+    "build": "cu126",
+    "capability": "8.6",
+    "memory_mb": 12287,
+    "torch_cuda": true
+  },
+  "results": {
+    "version": "2.0.0-rc.1",
+    "platform": "Windows",
+    "torch": "2.7.1+cu126",
+    "device": "cuda",
+    "cuda_runtime": "12.6",
+    "passed": true,
+    "cuda_validated": true,
+    "exemplar002": {
+      "raw_cycles": [
+        9,
+        10
+      ],
+      "fields": [
+        0,
+        10,
+        17,
+        27
+      ],
+      "max_shift_difference_px": 3.814698175119702e-07,
+      "max_error_difference": 7.993659303734413e-05,
+      "cellpose_crop_yx": [
+        512,
+        512
+      ],
+      "field": 0,
+      "cycle": 9,
+      "objects": 179,
+      "model_device": "cuda:0",
+      "cuda_forward_batches": 1,
+      "means_checked": 716,
+      "cuda_reduction_batches": 1,
+      "peak_torch_allocated_bytes": 615578624,
+      "check_seconds": 18.398
+    },
+    "batch24": {
+      "objects": 9992,
+      "means_checked": 79936,
+      "max_abs_mean_error": 0.0,
+      "labels_preserved": true,
+      "qc_targets": 6,
+      "cycle_max_error_px": 0.0,
+      "he_probe_count": 840,
+      "he_mean_error_px": 0.013833472420864964,
+      "he_max_error_px": 0.06808373380031472,
+      "fits_awaiting_review": 24,
+      "slides": 24,
+      "pilot": false,
+      "device": "cuda",
+      "cuda_reduction_batches": 48,
+      "reused_stages": 144,
+      "peak_torch_allocated_bytes": 28705280,
+      "check_seconds": 82.751
+    },
+    "quick50": {
+      "planes_checked": 100,
+      "clipping": [
+        "Case-010",
+        "Case-020",
+        "Case-030",
+        "Case-040",
+        "Case-050"
+      ],
+      "slides": 50,
+      "pilot": false,
+      "device": "cuda",
+      "means_checked": 400,
+      "cuda_reduction_batches": 50,
+      "reused_stages": 150,
+      "peak_torch_allocated_bytes": 8864256,
+      "check_seconds": 52.278
+    }
+  }
+}

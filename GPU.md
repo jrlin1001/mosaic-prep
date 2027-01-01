@@ -1,8 +1,8 @@
 # GPU processing
 
-## Windows standalone 2.0 RC1
+## Windows standalone 2.0.0
 
-[Windows x64 RC1](https://github.com/jrlin1001/mosaic-prep/releases/download/v2.0.0-rc.1/Mosaic-Prep-2.0.0-rc.1-Windows-x64.zip) · [SHA-256](https://github.com/jrlin1001/mosaic-prep/releases/download/v2.0.0-rc.1/Mosaic-Prep-2.0.0-rc.1-Windows-x64.zip.sha256) · [Stable v1.9.0](https://github.com/jrlin1001/mosaic-prep/releases/tag/v1.9.0)
+[Windows x64 2.0.0](https://github.com/jrlin1001/mosaic-prep/releases/download/v2.0.0/Mosaic-Prep-2.0.0-Windows-x64.zip) · [SHA-256](https://github.com/jrlin1001/mosaic-prep/releases/download/v2.0.0/Mosaic-Prep-2.0.0-Windows-x64.zip.sha256) · [Previous v1.9.0](https://github.com/jrlin1001/mosaic-prep/releases/tag/v1.9.0)
 
 Extract the whole Windows package. Launch **Start Mosaic Prep.exe** and open **GPU setup** in the toolbar. CPU mode works offline. The app checks the first visible NVIDIA device using the system driver. You can use CPU indefinitely. No image files are sent to the download service.
 
@@ -13,15 +13,19 @@ Extract the whole Windows package. Launch **Start Mosaic Prep.exe** and open **G
 
 The [runtime verification workflow](.github/workflows/gpu-runtime.yml) downloads and imports both real Windows builds and exercises CPU fallback. Testing the kernels requires NVIDIA hardware. The older 1.0 and 0.9 results are retained for comparison.
 
-## Exemplar-002, Batch24 and Quick50 on a Tesla T4
+## Windows GPU validation and Colab benchmarks
 
-On a two-vCPU Colab host the 2.0 beta processed the three timed stages of Exemplar-002 in **103.58 s on a T4 and 1,139.54 s on CPU**. Cellpose accounted for most of the difference. Batch24 took 52.64 s and 54.26 s, respectively. Quick50 took 8.91 s and 8.54 s. These measurements describe Linux and the tested beta revision. Native Windows CUDA execution still needs hardware validation.
+The [Windows validation report](https://github.com/jrlin1001/mosaic-prep/blob/v2.0.0/validation/v20/windows-rtx3060/report.json) records the **GeForce RTX 3060** run on 2.0.0-rc.1 with PyTorch 2.7.1 and CUDA 12.6. Cellpose detected 179 nuclei on a 512 × 512 crop. The checks covered four field pairs from Exemplar-002 cycles 9 and 10 and all 74 synthetic inputs. Batch24 reproduced 79,936 means exactly. [Interpret the results](https://jrlin1001.github.io/mosaic-prep/benchmark-v2.html#windows)
 
-[View timings and agreement](https://jrlin1001.github.io/mosaic-prep/benchmark-v2.html) · [Reproduce in Colab](https://colab.research.google.com/github/jrlin1001/mosaic-prep/blob/v2.0.0-rc.1/notebooks/Mosaic_Prep_v2_Benchmark.ipynb) · [Download measurements and scripts](https://github.com/jrlin1001/mosaic-prep/releases/download/v2.0.0-rc.1/Mosaic_Prep_v2_Colab_Benchmark.zip) · [Methods and records](validation/v20/colab-t4/)
+### Exemplar-002, Batch24 and Quick50 on a Tesla T4
+
+On a two-vCPU Colab host the 2.0 beta processed the three timed stages of Exemplar-002 in **103.58 s on a T4 and 1,139.54 s on CPU**. Cellpose accounted for most of the difference. Batch24 took 52.64 s and 54.26 s, respectively. Quick50 took 8.91 s and 8.54 s. These measurements describe Linux and the tested beta revision. The [Windows RTX 3060 check](validation/v20/windows-rtx3060/) confirmed CUDA execution in the standalone RC1 package. It used a smaller Exemplar-002 input and included validation overhead.
+
+[View timings and agreement](https://jrlin1001.github.io/mosaic-prep/benchmark-v2.html) · [Reproduce in Colab](https://colab.research.google.com/github/jrlin1001/mosaic-prep/blob/v2.0.0/notebooks/Mosaic_Prep_v2_Benchmark.ipynb) · [Download measurements and scripts](https://github.com/jrlin1001/mosaic-prep/releases/download/v2.0.0/Mosaic_Prep_v2_Colab_Benchmark.zip) · [Methods and records](validation/v20/colab-t4/)
 
 ## Earlier Windows versions and source installation
 
-The v1.9 stable ZIP uses CPU. The source edition uses the installed PyTorch environment. On Windows with 64-bit Python 3.12 and an appropriate NVIDIA driver, the source launcher **Start Mosaic Prep CUDA.cmd** installs PyTorch 2.7.1 with CUDA 12.6 in a separate .venv-cuda and checks GPU availability before starting. Allow several GB for installation. Choose CUDA explicitly in Prep.
+The older v1.9 ZIP uses CPU. The source edition uses the installed PyTorch environment. On Windows with 64-bit Python 3.12 and an appropriate NVIDIA driver, the source launcher **Start Mosaic Prep CUDA.cmd** installs PyTorch 2.7.1 with CUDA 12.6 in a separate .venv-cuda and checks GPU availability before starting. Allow several GB for installation. Choose CUDA explicitly in Prep.
 
 ## Full-slide benchmark in 1.0
 
