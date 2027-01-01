@@ -1,0 +1,63 @@
+/* Registered companion comparison on the IF canvas. */
+#pairControls {
+  display:flex; flex-wrap:wrap; align-items:center; gap:5px;
+  position:absolute; top:12px; left:12px; z-index:4; max-width:calc(100% - 24px);
+  padding:4px; border:1px solid #414553; border-radius:9px;
+  background:#121624ee; box-shadow:0 2px 12px #0003; cursor:default;
+}
+#pairControls:empty {display:none}
+#pairControls select,#pairControls button {width:auto; max-width:100%; font-size:12px; padding:5px 8px}
+#pairControls select {max-width:min(215px,48vw); overflow:hidden; text-overflow:ellipsis; border-color:transparent; background:#1a1c29}
+#pairControls button[aria-pressed=true] {color:#83efd5; background:#183f38; border-color:#347365}
+#pairControls button[aria-pressed=false] {color:#ffe4ad; background:#3e2e1a; border-color:#795b33}
+#pairControls small {font-size:11px; padding:0 5px; color:#ffe4ad}
+
+/* The dialog shows one task at a time. The current fit, points and export
+   options remain mounted when the user returns to an earlier step. */
+#modal:has(#pairPage:not([hidden])) {padding:17px 20px; width:min(1120px,96vw); max-height:95dvh}
+#modal:has(#pairPage[data-pane=inputs]:not([hidden])) {width:min(720px,96vw)}
+#modal:has(#pairPage[data-pane=check]:not([hidden]) #pairFiles[open]) {width:min(1360px,96vw)}
+#pairPage:not([data-pane=inputs]) #pairInputs,
+#pairPage:not([data-pane=match]) #pairWork,
+#pairPage:not([data-pane=check]) #pairReview {display:none}
+#pairPage .pairSteps {display:flex; gap:5px; align-items:center; border-bottom:1px solid var(--edge); margin-top:7px; padding-bottom:10px}
+#pairPage .pairSteps small {margin-left:8px; text-align:right}
+#pairPage .pairSteps button {background:none; border-color:transparent; color:#bcc2d6; padding:6px 10px}
+#pairPage .pairSteps button[aria-pressed=true] {color:#e1d7ff; background:#39324f; border-color:#61527a}
+#pairPage :is(button,select,input:not([type=checkbox])) {padding:7px 10px}
+#pairPage #pairWork,#pairPage #pairReview {margin-top:0; border:0; padding-top:10px}
+#pairPage .pairViews {margin:8px 0; gap:10px}
+#pairPage .pairViews figcaption {padding:6px 10px}
+#pairPage .pairViews canvas {max-height:clamp(175px, calc(95dvh - 391px), 54vh)}
+#pairPage .pairViews figure {padding-bottom:6px}
+#pairPage #pairWarnings,#pairPage #pairHint,#pairPage #transformPath {margin:7px 0; font-size:12px}
+#pairPage #transformPath {overflow:hidden; white-space:nowrap; text-overflow:ellipsis; color:var(--light)}
+#pairPage #comparePairSlide {color:#86efd6; background:#183830; border-color:#346257}
+#pairPage #pairFiles {border:1px solid var(--edge); background:#141723; border-radius:8px; padding:10px 12px; margin-top:10px}
+#pairPage #pairFiles summary {font-size:13px; color:#d6c7ff}
+#pairPage #pairFiles p {font-size:12px; margin:8px 0}
+#pairPage #pairFiles :is(input:not([type=checkbox]),button,select) {padding:5px 8px}
+#pairPage #pairFiles label {margin:7px 0 3px}
+#pairPage #pairFiles .row {gap:6px; margin-top:5px}
+#pairPage #pairFiles .row label {margin:0}
+#pairPage #pairFiles .row:has(#reviewPair) {margin:13px 0; display:grid; grid-template-columns:auto 1fr}
+@media(min-width:990px) {
+  #pairPage[data-pane=check] #pairReview:has(#pairFiles[open]) {
+    display:grid; grid-template-columns:minmax(0,1fr) clamp(340px,32vw,450px);
+    grid-template-rows:auto auto auto auto auto 1fr; column-gap:16px;
+    align-items:start;
+  }
+  #pairPage[data-pane=check] #pairReview:has(#pairFiles[open]) > * {grid-column:1}
+  #pairPage[data-pane=check] #pairReview #pairFiles[open] {grid-column:2; grid-row:1/7; margin:0; max-height:calc(95dvh - 155px); overflow:auto}
+}
+@media(max-width:760px) {
+  #pairPage .pairSteps small {display:none}
+  #pairPage .pairSteps {flex-wrap:wrap}
+  #pairPage .pairSteps button {padding:5px 7px}
+  #pairPage .pairViews figcaption {font-size:11px}
+  #pairPage #pairInputs .row input {min-width:145px}
+}
+@media(max-width:530px) {
+  #pairPage > div > .row > b.grow,#pairPage #pairMetrics {flex-basis:100%}
+  #pairPage :is(#comparePairSlide,#mapPair) {padding:6px 8px; font-size:12px}
+}

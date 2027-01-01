@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mosaic Prep</title>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mosaic Prep</title><link rel="icon" href="data:,">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#0c0e15;color:#f3f4fc;font:14px/1.45 "Segoe UI",Arial,sans-serif;--edge:#303240;--light:#a2a7bc;--mint:#6de5c9;--accent:#b9a3ff;color-scheme:dark}
 header,.row,.bar,footer,.brand{display:flex;align-items:center;gap:10px}.grow{flex:1;min-width:0}
@@ -54,27 +54,103 @@ details{margin-top:15px}summary{color:#d0c2ff}
 #compareSetup .row{margin-top:8px}
 dialog:has(#comparePage:not([hidden])){width:min(1160px,96vw)}
 </style><link rel="stylesheet" href="qc.css"><link rel="stylesheet" href="followup.css">
+<link rel="stylesheet" href="desk.css"><link rel="stylesheet" href="importdesk.css"><link rel="stylesheet" href="qcdesk.css"><link rel="stylesheet" href="pairview.css">
 <header>
-<div class="brand"><svg width="33" height="34" viewBox="0 0 32 32" fill="none" stroke-width="2.5" stroke-linejoin="round"><path d="M2 21l14 8 14-8" stroke="#61e6c3"/><path d="M2 15l14 8 14-8" stroke="#ff6998"/><path d="M2 9l14 8 14-8-14-7z" stroke="#b9a3ff" fill="#3c3356"/></svg><div>Mosaic <span>Prep</span></div></div><span class="tag wide">v1.6.0</span>
+<div class="brand"><svg width="33" height="34" viewBox="0 0 32 32" fill="none" stroke-width="2.5" stroke-linejoin="round"><path d="M2 21l14 8 14-8" stroke="#61e6c3"/><path d="M2 15l14 8 14-8" stroke="#ff6998"/><path d="M2 9l14 8 14-8-14-7z" stroke="#b9a3ff" fill="#3c3356"/></svg><div>Mosaic <span>Prep</span></div></div><span class="tag wide">v1.8.0</span>
+<span class="pipe" id="namePipe" hidden></span><b id="name" class="clip" hidden></b>
 <div class="grow"></div><select id="device" aria-label="Compute device" title="Local processing"><option value="cpu">CPU</option><option disabled value="cuda">CUDA GPU</option></select>
-<button id="batchOpen" class="activeBtn">Batch</button><button class="ghost" id="open">Open project</button><button id="stitched">Open stitched / Orion</button><button id="new">+ New assembly</button><button id="append" disabled>Append cycles</button><button id="analyze" disabled>Cell analysis</button><button class="primary" id="export" disabled>Export</button></header>
+<div id="projectNav" hidden>
+<button id="goImport"><svg viewBox="0 0 24 24"><path d="M3 7V5a1 1 0 0 1 1-1h6l2 3h8v3M3 7v12h16l3-9H6l-3 9"/></svg>Import</button>
+<details id="assemble"><summary>Assemble</summary>
+<div id="toolsMenu">
+<button id="append" disabled>Append cycles</button>
+<button id="pairOpen">Pair H&amp;E / IHC</button>
+<button id="bgOpen">Background</button>
+<button id="revisitOpen">Revisit regions</button>
+<button id="goBatch">Batch processing</button>
+</div></details>
+<button id="jumpShare" class="primary">Share <svg viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></svg></button>
+</div></header>
 <main>
 <div id="landing" hidden>
-<svg width="150" height="126" viewBox="0 0 150 126" style="float:right" class="wide"><g transform="translate(72 15) scale(1 .56) rotate(45)" stroke-width="2"><rect width="88" height="88" rx="6" transform="translate(30 30)" fill="#193b41" stroke="#6de5c9"/><rect width="88" height="88" rx="6" transform="translate(15 15)" fill="#512b4c" stroke="#ff6998"/><g fill="#504477" stroke="#c3b1ff"><rect width="42" height="42" rx="4"/><rect x="46" width="42" height="42" rx="4"/><rect y="46" width="42" height="42" rx="4"/><rect x="46" y="46" width="42" height="42" rx="4"/></g></g></svg>
-<h3 style="color:var(--mint);margin-bottom:12px">Virtual assembly</h3><h1>From image to single cells</h1><p>Align cycles, segment cells and measure every marker directly from tiles or a stitched OME-TIFF. Add later cycles or share a portable Mosaic story.</p>
-<div class="row"><button id="choose" class="primary">Choose images</button><button id="demo">Try synthetic demo</button></div>
-<div style="margin-top:32px;border-top:1px solid #383949;padding-top:16px"><small>Local processing &nbsp; · &nbsp; ASHLAR registration &nbsp; · &nbsp; BaSiCPy correction &nbsp; · &nbsp; Cellpose</small></div></div>
+<div id="importDesk"></div>
+<div id="manualImport"><button id="new">New assembly</button><button id="stitched">Open stitched / Orion</button><button id="open">Open project</button><button id="demo">Try synthetic demo</button><button id="batchOpen">Batch</button></div>
+<button id="choose" hidden>Choose images</button>
+</div>
 <div id="desk" hidden>
-<div class="bar"><button id="fit">Fit slide</button><button id="grid">Tile map</button><button id="raw">Raw</button><button id="pinPoint" title="Save the current crop center for segmentation comparison">Pin crop</button><button id="revisitOpen">Revisit</button><button id="pairOpen" class="activeBtn">Pair H&amp;E / IHC</button><button id="bgOpen">Background</button><button id="iqOpen">Image QC</button><button id="qcOpen" class="activeBtn">Registration QC</button><button id="refreshQC" hidden>Refresh cycle QC</button><a id="cycleReport" hidden class="link" href="adaptive/index.html" target="_blank" rel="noreferrer">Cycle report</a><button id="mask" hidden>Mask</button><div class="grow"></div><label class="row">Brightness <input type="range" min="0.4" max="3" step=".05" value="1" id="gain" style="width:92px;padding:0;accent-color:#b9a3ff"></label></div>
-<div id="stage"><div id="frame" hidden><img id="photo" alt="Virtual fluorescence composite"><svg id="map"></svg></div><div id="wait" hidden>Rendering tiles…</div></div>
+<div class="bar">
+<div class="modes" aria-label="Slide view">
+<button id="ifMode" aria-pressed="true" title="Fluorescence composite">IF</button>
+<button id="cycleMode" title="Compare two markers in the same field">Compare</button>
+<button id="heMode" title="Compare fluorescence with a saved histology fit">H&amp;E / IHC</button>
+</div>
+<button id="grid" title="Show field boundaries">Tiles</button><button id="mask" hidden>Mask</button><button id="raw">Raw</button>
+<div class="grow"></div>
+<div class="zoomTools"><button id="zoomOut" aria-label="Zoom out">−</button><output id="zoomPct" title="Relative to fit slide">100%</output><button id="zoomIn" aria-label="Zoom in">+</button>
+<button id="fit">Fit slide</button></div>
+</div>
+<div id="stage" tabindex="0" aria-label="Slide. Drag to pan. Scroll or press plus and minus to zoom. Press F to fit.">
+<div id="frame" hidden><img id="photo" alt="Virtual fluorescence composite" draggable="false">
+<img id="comparisonPhoto" alt="Matched image comparison" draggable="false" hidden><svg id="map"></svg></div>
+<div id="cycleControls" hidden><select id="leftMarker" aria-label="Left marker"></select><button id="flipMarkers" aria-label="Swap markers">⇄</button><select id="rightMarker" aria-label="Right marker"></select><button id="localContrast" aria-pressed="false" title="Stretch each visible marker to this crop. Turn off to restore overview contrast.">Local contrast</button></div>
+<div id="pairControls" hidden></div>
+<div id="focusRing" hidden></div>
+<button id="divider" hidden role="slider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-label="Drag to compare the left and right images"><span>‹ ›</span></button>
+<div id="keybar" hidden></div><div id="ruler" hidden><span></span><i></i></div>
+<button id="miniMap" aria-label="Click overview to recenter" hidden><img alt="" draggable="false"><span></span></button>
+<div id="wait" role="status" hidden>Rendering tiles…</div></div>
 <div id="quality" hidden></div>
 <footer><span id="coords"></span><span class="grow"></span><span id="hint"></span></footer></div>
 <aside id="side" hidden>
-<section><div class="row"><h3 class="grow">Assembly</h3><button id="info" class="ghost" style="padding:0">Details</button></div><h2 class="clip" id="name" style="margin:6px 0"></h2><small id="dim"></small><div id="method" style="color:#78e3c8;font-size:12px;margin-top:7px"></div></section>
-<section id="cellcard" hidden style="padding:12px 20px;background:#202535"><div class="row"><b id="objectCount" class="grow"></b><button id="results" style="padding:4px 9px">Results</button></div><small id="dataStatus"></small><button style="width:100%;margin-top:10px;color:#71ecd1;border-color:#367267" id="data">Open in Mosaic Data</button></section>
-<section style="padding-bottom:12px"><div class="row"><h2 class="grow">Channels</h2><small id="count"></small><button class="ghost" style="padding:3px" id="reset">Reset</button></div><input id="search" type="search" placeholder="Filter markers" style="margin-top:12px" aria-label="Filter channels"></section>
-<div id="list"></div><section style="border-top:1px solid var(--edge);padding:12px 20px"><small>Up to four channels · Contrast adapts to the current view.</small></section>
+<div id="slideMeta">
+<div class="row"><strong class="grow" id="slideStats"></strong><button id="info" class="ghost">Details</button></div><small id="dim"></small>
+<div id="method"></div>
+</div>
+<nav id="railnav" aria-label="Slide tools">
+<button data-rail="channels" aria-pressed="true">Channels</button><button data-rail="review">Review</button><button data-rail="measure">Measure</button><button data-rail="share">Share</button>
+</nav>
+<div id="channelsPane" class="railPane">
+<div class="pad markerTop">
+<div class="row"><input class="grow" id="search" type="search" placeholder="Filter markers" aria-label="Filter channels"><small id="count"></small><button class="ghost" id="reset">Reset</button></div>
+<div class="row"><select id="groupPick" class="grow" aria-label="Saved channel groups"><option>Channel groups</option></select><button id="groupSave">Save group</button></div>
+</div>
+<div id="list"></div>
+<div class="pad markerBottom">
+<label class="row"><input type="checkbox" id="lockView" checked> Lock contrast to slide overview</label>
+<label class="row">Brightness <input type="range" class="grow" min="0.4" max="3" step=".05" value="1" id="gain"><output id="brightPct">100%</output></label>
+<small>Show up to four markers. Display settings affect this preview only.</small>
+</div>
+</div>
+<div id="reviewPane" class="railPane" hidden>
+<div class="qcActions"><button id="qcOpen">Registration QC</button><button id="iqOpen">Image QC</button><button id="refreshQC" hidden>Refresh cycle QC</button><a id="cycleReport" hidden class="link" href="adaptive/index.html" target="_blank" rel="noreferrer">Cycle report</a></div>
+<details id="lastSurvey" hidden><summary id="lastSurveySummary"></summary>
+<p id="surveyStats"></p><div class="row"><select id="surveyMarker" aria-label="Marker to inspect"></select><button id="surveyJump">View</button></div>
+<small>View the representative tissue crop used in the report. Flags summarize all sampled windows.</small>
+<a id="surveyLink" target="_blank" rel="noreferrer">Open image QC report ↗</a>
+</details><section id="qcDesk"></section>
+</div>
+<div id="measurePane" class="railPane" hidden>
+<section><h3>Segmentation</h3><h2>Test a region first</h2>
+<p>Zoom into the tissue and pin up to six regions. Compare settings before segmenting the slide.</p>
+<div class="row"><button id="pinPoint">Pin crop</button><button id="analyze" class="primary grow" disabled>Cell analysis</button></div></section>
+<section id="cellcard" hidden><h3>Latest analysis</h3><div class="row"><h2 id="objectCount" class="grow"></h2><button id="results">Results</button></div><small id="dataStatus"></small>
+<p id="methodSummary"></p><button id="measureData">Open in Mosaic Data</button></section>
+</div>
+<div id="sharePane" class="railPane" hidden>
+<section><h3>Image</h3><h2>Share your slide</h2><p>Create an offline Mosaic Viewer story or write all channels to a full-resolution OME-TIFF.</p><div id="shareChannels"></div>
+<button id="export" class="primary" disabled>Export image</button></section>
+<section><h3>Cell measurements</h3><h2>Mosaic Data</h2><p id="handoffInfo"></p><div id="impactSummary"></div><button id="data">Open in Mosaic Data</button>
+<button id="goMeasure">Set up cell analysis</button></section>
+<section id="reviewSummary"><h3>Reviewer decisions</h3><p id="decisionCount"></p>
+<small>Notes stay in this project. They do not change the QC rules or the cell table.</small></section>
+</div>
+<div class="pad" id="nextStep"><button id="advance"></button></div>
 </aside></main>
+<dialog id="groupDialog"><form id="groupForm">
+<h2>Save channel group</h2><p>Save this combination of markers, colors, gains and contrast mode in the current project.</p>
+<label for="groupName">Group name</label><input id="groupName" required maxlength="60" placeholder="Immune panel">
+<p id="groupMessage" role="status"></p>
+<div class="row end"><button type="button" id="groupDelete" hidden>Remove</button><div class="grow"></div><button id="groupCancel" type="button">Cancel</button><button class="primary" id="groupCommit">Save</button></div></form></dialog>
 <dialog id="modal"><div class="row"><h2 id="heading" class="grow"></h2><button class="ghost" id="close">Close</button></div>
 <div id="pick"><button id="incoming" hidden>Find new cycles</button><button id="addOrion" class="activeBtn" style="margin-top:12px" hidden>Append stitched / Orion image</button>
 <p id="pickHint"></p><input id="path" placeholder="Paste a local path" aria-label="Image or project path">
@@ -244,7 +320,7 @@ dialog:has(#comparePage:not([hidden])){width:min(1160px,96vw)}
 <div id="msg" role="alert"></div></dialog><button id="err" hidden></button>
 <script>
 const $=id=>document.getElementById(id),txt=(id,t)=>$(id).textContent=t,show=(id,value=true)=>$(id).hidden=!value
-let extending=false,outlines=false;let state,v,source,selected=[],point=null,raw=false,grid=false,opening=false,seq=0,rect,activePage,defaultCh
+let extending=false,outlines=false;let state,v,source,selected=[],point=null,raw=false,grid=false,opening=false,rect,activePage,defaultCh
 function fail(e){if($('modal').open&&activePage!=='progress'){txt('msg',e.message);return}
 $('modal').close();txt('err',e.message+'   ×');show('err')}
 $('err').onclick=()=>show('err',false)
@@ -257,7 +333,7 @@ async function api(task,d={}){
 function modal(page,title){
  activePage=page;show('err',false);txt('msg','')
  for(let k of ['revisitPage','pairPage','comparePage','bgPage','iqPage','iqReady','base','reviewReady','omeReady','pick','setup','extend','cells','trial','cellResults','publish','progress','saved','details'])show(k,k===page)
- show('close',page!=='progress');txt('heading',title);if(!$('modal').open)$('modal').showModal()
+ show('close',page!=='progress');txt('heading',title);if(!$('modal').open)$('modal').showModal();$('modal').scrollTop=0
 }
 $('close').onclick=()=>$('modal').close()
 $('modal').oncancel=e=>{if(activePage==='progress')e.preventDefault()}
@@ -291,7 +367,7 @@ async function inspect(demo,path){
  setReference('tile')
  $('reuse').checked=!!v.cells;$('reuse').disabled=!v.cells
  return}
- document.querySelector("details").open=false;let s=source;modal('setup','Assembly settings');txt('pathLabel',s.path)
+ $('setup').querySelector('details').open=false;let s=source;modal('setup','Assembly settings');txt('pathLabel',s.path)
  txt('stat',s.fields.length+' cycles  ·  '+s.fields.reduce((a,b)=>a+b)+' fields  ·  '+s.names.length+' channels  ·  '+s.dtype)
  $('names').value=s.names.join('\n');$('pixel').value=s.pixel?Number(s.pixel.toPrecision(6)):'';$('overlap').disabled=!s.grid
  $('overlap').value=25;$('shift').value=30;$('samples').value=16
@@ -317,18 +393,18 @@ async function job(task,d){
  if(state.running)await new Promise(r=>setTimeout(r,500))}while(state.running)
  $('modal').close()
  if(task&&state.error){if(task==='background')modal('bgPage','Background correction');if(task==='imageqc')modal('iqPage','Image QC');if(task==='stitched')modal('base','Open stitched TIFF');if(task==='append')modal(d.options?.stitched_input?'base':'extend','Append cycles');if(task==='analyze'||task==='preview'||task==='compare')modal('cells','Cell analysis');if(task==='build')modal('setup','Assembly settings');if(task==='export'||task==='review')publish(task==='review');throw Error(state.error)}
- if(!v||state.view?.folder!==v.folder||task==='analyze'||task==='open')loadView(state.view)
+ if(!v||state.view?.folder!==v.folder||task==='analyze'||task==='refreshqc'||task==='open')loadView(state.view)
  if(task==='review'){v=state.view;modal('reviewReady','Review in Mosaic Data');txt('reviewPath',state.review.path);describeReview(state.review);$('goData').href=state.review.url}
  if(task==='ome'){modal('omeReady','OME-TIFF exported');txt('omePath',state.ome)}
  if(task==='analyze')cellResults()
  if(task==='compare')showComparison(state.comparison)
- if(task==='imageqc')showImageQC(state.imageqc)
+ if(task==='imageqc'){v.survey=state.view.survey;PrepView.survey();showImageQC(state.imageqc)}
  if(task==='preview'){modal('trial','Test crop');let t=state.trial;txt('trialCount',t.objects+' objects · '+t.rect[2]+' × '+t.rect[3]+' px · x '+t.rect[0]+'  y '+t.rect[1]);$('trialImage').src='data:image/png;base64,'+t.data}
  if(state.story&&task==='export'){
  let a=state.story;modal('saved','Story saved');txt('result',a.channels.length+' channels · '+a.width+' × '+a.height+' px · '+(a.bytes/1e6).toFixed(1)+' MB · '+(a.reused_planes||0)+' cached planes');txt('savedPath',a.path)}
 }
 function loadView(obj){
- v=obj;show('landing',!v);show('side',v);show('desk',v);$('export').disabled=!v
+ v=obj;PrepView.shell(!!v);ImportDesk.load(v);$('export').disabled=!v
  $('analyze').disabled=!v;$('append').disabled=!v
  if(!v)return
  setupMethods(v);txt('bgOpen',v.background.length?'Background · '+v.background.length:'Background');$('bgOpen').disabled=v.anchors.length===v.names.length;show('refreshQC',v.can_refresh&&!v.adaptive);show('cycleReport',!!v.adaptive)
@@ -339,36 +415,16 @@ function loadView(obj){
  if(v.cells){txt('objectCount',v.cells.count.toLocaleString()+(v.cells.kind.endsWith('nuclei')?' nuclei':' cells'));txt('dataStatus',v.cells.table?v.names.length+' markers quantified':'Mask ready')}
  txt('name',v.title);txt('dim',v.w+' × '+v.h+' px  ·  '+Number(v.pixel.toPrecision(6))+' µm/px  ·  '+Math.max(...v.cycles)+(v.cycles.at(-1)===1?' cycle':' cycles'))
  txt('method',({none:'Uncorrected',supplied:'Supplied profiles',fit:'BaSiCPy flat fields'})[v.correction]+'  ·  '+(v.edges?'ASHLAR':'Single field'))
- if(v.stitched){txt('dim',v.w+' × '+v.h+' px · '+Number(v.pixel.toPrecision(6))+' µm/px');txt('method','Stitched reference · '+(v.cycles.at(-1)-1)+' appended cycles')}
+ if(v.stitched){txt('dim',v.w+' × '+v.h+' px · '+Number(v.pixel.toPrecision(6))+' µm/px');txt('method','Stitched reference · '+(v.cycles.at(-1)-1)+' appended cycle'+(v.cycles.at(-1)===2?'':'s'))}
  txt('quality',v.warnings.join(' '));show('quality',!!v.warnings.length)
  defaultCh=['DNA_1','KERATIN','CD45','SMA'].map(n=>v.names.indexOf(n)).filter(i=>i>=0)
  if(defaultCh.length<3)defaultCh=[v.anchor,...v.names.map((n,i)=>i).filter(i=>i!==v.anchor&&!/^DNA/i.test(v.names[i])).slice(0,3)]
- point=null;raw=false;grid=false;$('gain').value=1;$('gain').oninput();$('reset').click()
+ PrepView.load(v)
 }
 $('info').onclick=()=>{modal('details','Assembly details');txt('facts',(v.edges?v.accepted+' of '+v.edges+' reference edges accepted · ':'')+v.positions.length+' reference fields · '+v.seconds+' s. '+v.warnings.join(' '));if(v.stitched||v.matches.length){
  $('facts').style.whiteSpace='pre-line'
  txt('facts',['Fixed reference · '+v.names[v.anchor],...v.matches,...v.warnings].join('\n'))}
  txt('location',v.folder)}
-$('reset').onclick=()=>{selected=defaultCh.slice();$('search').value='';redraw()}
-$('search').oninput=channels
-function channels(){
- let list=$('list'),prev=0,scroll=list.scrollTop;list.replaceChildren();txt('count',selected.length+' / '+v.names.length)
- v.names.forEach((n,i)=>{
- if(!n.toLowerCase().includes($('search').value.toLowerCase()))return
- if(v.cycles[i]!==prev){let h=document.createElement('h3');prev=v.cycles[i];h.textContent=(v.kinds[prev-1]==='stitched'?'Stitched ':'Cycle ')+String(prev).padStart(2,'0');list.append(h)}
- let b=document.createElement('button'),on=selected.indexOf(i);b.className='item'+(on>=0?' active':'')
- b.innerHTML='<i></i><span class="grow clip"></span><small></small>';b.children[1].textContent=n;b.title=n
- if(on>=0){b.firstChild.style.background='#'+state.palette[on];b.lastChild.textContent='On'}
- b.onclick=()=>{if(on>=0&&selected.length===1)return;if(on<0&&selected.length===4){fail(Error('Turn off a channel to add another.'));return}
- if(on>=0)selected.splice(on,1);else selected.push(i);redraw()};list.append(b)
- });list.scrollTop=scroll
-}
-function layout(){
- if(!rect)return
- let [, ,w,h]=rect,k=Math.min($('stage').clientWidth/w,$('stage').clientHeight/h)
- $('frame').style.width=k*w+'px';$('frame').style.height=k*h+'px'
-}
-new ResizeObserver(layout).observe($('stage'))
 function drawMap(){
  $('grid').classList.toggle('activeBtn',grid);$('map').style.display=grid?'block':'none'
  if(!rect)return
@@ -376,22 +432,7 @@ function drawMap(){
  $('map').setAttribute('viewBox',rect.join(' '))
  $('map').innerHTML=v.positions.map(([a,b],i)=>'<rect x="'+Number(b)+'" y="'+Number(a)+'" width="'+tw+'" height="'+th+'" fill="none" stroke="#86e7ed" stroke-opacity=".7" vector-effect="non-scaling-stroke"/><text x="'+(Number(b)+tw/2)+'" y="'+(Number(a)+th/2)+'" fill="white" stroke="#000" paint-order="stroke" stroke-width="'+w/300+'" font-size="'+w/50+'">'+(i+1)+'</text>').join('')
 }
-async function redraw(){
- $('mask').classList.toggle('activeBtn',outlines);let token=++seq;show('err',false);channels();show('wait');show('frame',false)
- $('raw').classList.toggle('activeBtn',raw);$('raw').disabled=!v.can_raw;$('fit').classList.toggle('activeBtn',!point)
- try{
- let a=await api('render',{folder:v.folder,channels:selected,point,corrected:!raw,outlines});if(token!==seq)return
- $('photo').src='data:image/jpeg;base64,'+a.data;await $('photo').decode();if(token!==seq)return
- rect=a.rect;layout();drawMap();show('frame')
- txt('coords',point?'Native crop  ·  x '+rect[0]+'  y '+rect[1]:'Overview  ·  1 : '+a.scale)
- txt('hint',point?'Click to recenter · Fit slide to return':'Click tissue for a native crop')
- }finally{if(token===seq)show('wait',false)}
-}
-$('grid').onclick=()=>{grid=!grid;drawMap()}
-$('raw').onclick=()=>{raw=!raw;redraw()}
-$('fit').onclick=()=>{point=null;redraw()}
-$('gain').oninput=()=>$('photo').style.filter='brightness('+$('gain').value+')'
-$('frame').onclick=e=>{let b=$('frame').getBoundingClientRect();point=[rect[0]+rect[2]*(e.clientX-b.left)/b.width,rect[1]+rect[3]*(e.clientY-b.top)/b.height];redraw()}
+function redraw(){return PrepView.draw()}
 let reviewing=false
 function publish(data=false){
  reviewing=data===true
@@ -558,4 +599,5 @@ window.onerror=m=>fail(Error(m));window.addEventListener('DOMContentLoaded',()=>
 </div></div><div id="qError" role="alert" hidden></div>
 </dialog>
 
-<script src="qc.js"></script><script src="batch.js"></script><script src="quality.js"></script><script src="comparison.js"></script><script src="followup.js"></script></html>
+<script src="qc.js"></script><script src="batch.js"></script><script src="quality.js"></script><script src="comparison.js"></script><script src="followup.js"></script><script src="importdesk.js"></script><script src="pairview.js"></script><script src="qcdesk.js"></script><script src="desk.js"></script>
+</html>

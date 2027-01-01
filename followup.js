@@ -138,6 +138,35 @@ function referenceOptions(tag){
 
   // A pair is identified by the source stamps and a digest of the exact fitted transform.
   let pair=null, images={}, points=[[],[]], detail=null, detailToken=0
+  // Keep the current overlay in view when opening the transfer options.
+  const pairPage=$('pairPage'),inputs=document.createElement('div')
+  inputs.id='pairInputs'
+  for(const child of Array.from(pairPage.children)){
+    if(child===$('pairWork'))break
+    inputs.append(child)
+  }
+  const steps=document.createElement('div')
+  steps.className='pairSteps'
+  steps.innerHTML='<button data-pane="inputs">1 · Images</button><button data-pane="match">2 · Match</button><button data-pane="check">3 · Review</button><small class="clip grow"></small>'
+  pairPage.prepend(steps,inputs)
+  function step(name){
+    pairPage.dataset.pane=name
+    for(const el of steps.querySelectorAll('button')){
+      const id=el.dataset.pane
+      el.disabled=(id==='match'&&!pair)||(id==='check'&&!pair?.id)
+      el.setAttribute('aria-pressed',id===name)
+    }
+    const context=steps.querySelector('small')
+    context.textContent=pair?[pair.marker,$('pairKind').value,$('pairSection').selectedOptions[0].textContent,pair.source.path.split(/[\\/]/).pop()].join(' · '):''
+    context.title=context.textContent
+    $('modal').scrollTop=0
+  }
+  for(const el of steps.querySelectorAll('button'))el.onclick=()=>step(el.dataset.pane)
+  const onSlide=document.createElement('button')
+  onSlide.id='comparePairSlide'
+  onSlide.textContent='Compare on slide'
+  onSlide.onclick=()=>{$('modal').close();window.PrepView.comparePair()}
+  $('mapPair').after(onSlide)
   const image=async src=>{const item=new Image();item.src=src;await item.decode();return item}
   const canvasNames=['fixedCanvas','movingCanvas']
   function unlock(){ $('reviewPair').checked=false;$('writePair').disabled=true;txt('pairResult','') }
@@ -146,6 +175,7 @@ function referenceOptions(tag){
     if(pair)pair.id=null
     show('pairReview',false)
     $('pairFiles').open=false
+    step(!pair?'inputs':pairPage.dataset.pane==='check'?'match':pairPage.dataset.pane)
     unlock()
   }
   function resetInputs(){
@@ -212,9 +242,12 @@ function referenceOptions(tag){
       txt('pairMetrics',f.method+' · r '+f.score.toFixed(3)+' · '+(100*f.overlap_fraction).toFixed(1)+'% overlap'+(f.landmark_rms_px===null?'':' · '+result.matches+' pairs · RMS '+f.landmark_rms_px.toFixed(2)+' thumbnail px'))
       txt('pairWarnings',f.warnings.join(' ')+' Local correlation is a review aid. Zero includes unsupported areas.')
       txt('transformPath',result.path)
+      $('transformPath').title=result.path
       paintReview()
-      requestAnimationFrame(()=>$('pairReview').scrollIntoView({block:'start'}))
+      window.PairView.load(v,result.id)
+      window.PrepView.refreshPair()
     }
+    step(result.fit?'check':'match')
     landmarks()
   }
   function paint(id,base,over=null){

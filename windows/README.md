@@ -1,10 +1,10 @@
-Mosaic Prep 1.6.0 | Windows x64 CPU edition
+Mosaic Prep 1.8.0 | Windows x64 CPU edition
 
 1. Extract the entire ZIP to a short local path, for example C:\Mosaic.
 2. Double-click Start Mosaic Prep.exe. Keep its console open while using the local browser interface. Close it with Ctrl+C.
-3. Choose Try synthetic demo, New assembly or Open stitched / Orion. See app/README.md for the complete reference and https://jrlin1001.github.io/mosaic-prep/ for the tutorial.
+3. Choose Try synthetic demo, check an input path or browse to a slide. See app/WORKSPACE.md for the new controls. See app/README.md for the complete reference and https://jrlin1001.github.io/mosaic-prep/ for the tutorial.
 
-4. Use Background and Image QC to review calibrated intensities. See app/QUALITY.md. Select Pin crop and Cell analysis to compare segmentation settings. See app/SEGMENTATION.md. The included Cellpose and watershed options can run offline. Mesmer and UnMICST require separate installations.
+4. Use Assemble > Background and Review > Image QC to review calibrated intensities. See app/QUALITY.md. Select Measure > Pin crop and Cell analysis to compare segmentation settings. See app/SEGMENTATION.md. The included Cellpose and watershed options can run offline. Mesmer and UnMICST require separate installations.
 
 5. To add new acquisitions, open app/ADAPTIVE.md. See app/LOCAL.md for landmark corrections, app/LOSS.md for interpretation and app/BATCH.md for saved queues. The paired Orion template is in app/validation/v09/orion-pair.json. Copy it beside the images before editing the paths.
 

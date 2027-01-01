@@ -128,7 +128,18 @@ def launch(work, source):
                 if line.startswith(b"http://127.0.0.1:") and line.endswith(b"/"):
                     client = Client(line.decode("ascii"))
                     require(
-                        b"Open stitched / Orion" in client.request("", html=True),
+                        b"v1.8.0" in client.request("", html=True)
+                        and all(
+                            client.request(asset, html=True)
+                            for asset in (
+                                "desk.js",
+                                "qcdesk.js",
+                                "importdesk.js",
+                                "pairview.js",
+                                "400Regular.woff",
+                                "700Bold.woff",
+                            )
+                        ),
                         "Prep UI missing",
                     )
                     require(

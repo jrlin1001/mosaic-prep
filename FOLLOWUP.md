@@ -8,7 +8,7 @@ Use a copy of your project for evaluation. Keep the original tiles and any previ
 
 ### Try a three-cycle experiment
 
-1. Download the [synthetic adaptive example](https://github.com/jrlin1001/mosaic-prep/releases/download/v1.6.0/Mosaic_Prep_Append_Demo.zip) and extract it. Under **Open stitched / Orion**, choose the reference OME-TIFF in the reference folder. Include the nuclei mask and cell CSV. Check the DNA marker and create the project.
+1. Download the [synthetic adaptive example](https://github.com/jrlin1001/mosaic-prep/releases/download/v1.8.0/Mosaic_Prep_Append_Demo.zip) and extract it. Under **Stitched / Orion**, choose the reference OME-TIFF in the reference folder. Include the nuclei mask and cell CSV. Check the DNA marker and create the project.
 2. Click a region in the IF image and choose **Pin crop**. Open **Revisit → Plan regions**. Set the crop size in native pixels and choose the repeated DNA marker. Enter extra markers if needed. Select the regions and save the plan.
 3. **Revisit → Find new cycles** lists the subfolders in the tiles folder. Inspect cycle 2, select the incoming DNA marker, set grid overlap to 25% and correction to **None** for this example. Leave reuse and adaptive cycling enabled. Create the extended project.
 4. Export a Mosaic story. In Mosaic Data, optionally make a gate and save it to the review CSV. Return to Prep. Scan the same tiles folder. Only cycle 3 should remain. Choose the DNA marker from cycle 2 as the earlier reference and the incoming DNA marker from cycle 3. Use 25% overlap again.
@@ -52,10 +52,10 @@ Story generation can reuse verified IF display planes in the project or its imme
 
 ### Try two synthetic Orion cycles with H&E
 
-1. Extract the [Orion-style demo ZIP](https://github.com/jrlin1001/mosaic-prep/releases/download/v1.6.0/Mosaic_Prep_Orion_Demo.zip) separately from the app. The images are synthetic. The companion H&E has a known transform.
+1. Extract the [Orion-style demo ZIP](https://github.com/jrlin1001/mosaic-prep/releases/download/v1.8.0/Mosaic_Prep_Orion_Demo.zip) separately from the app. The images are synthetic. The companion H&E has a known transform.
 2. Open **Batch** and load **OrionDemo/batch.json**. Choose a fresh output folder. Open the two-cycle project from the append step after processing completes.
-3. Click **Pair H&E / IHC**. Set the fixed channel to **DNA_1** and choose **HE.ome.tif** as the companion. Inspect the automatic fit and check several native crops in the blend view.
-4. Export the linked story and compare the stains side by side. See the [interactive walkthrough](https://jrlin1001.github.io/mosaic-prep/#pair) and the [Windows test report](https://github.com/jrlin1001/mosaic-prep/releases/download/v1.6.0/orion-demo.json).
+3. Click **Assemble → Pair H&E / IHC**. Set the fixed channel to **DNA_1** and choose **HE.ome.tif** as the companion. Inspect the automatic fit and check several native crops in the blend view.
+4. Export the linked story and compare the stains side by side. See the [interactive walkthrough](https://jrlin1001.github.io/mosaic-prep/#pair) and the [Windows test report](https://github.com/jrlin1001/mosaic-prep/releases/download/v1.8.0/orion-demo.json).
 
 ### Try the public example
 
@@ -65,7 +65,7 @@ Run this from the repository root in the activated Prep environment. The command
 python -m validation.v16.check --fetch --save-pair ../CRC33-demo --out ../CRC33-check.json
 ```
 
-Open **DNA.tif** with **Open stitched / Orion** and create a project. Choose **Pair H&E / IHC** and inspect **HE.tif**. The images are 32-fold downsampled views of the same pre-aligned Orion CRC33_01 section. Both have nominal spacing of 10.4 µm/px. Native detail in this example refers to the extracted image resolution. [Data sources, validation and limitations](validation/v16/)
+Open **DNA.tif** with **Stitched / Orion** and create a project. Choose **Assemble → Pair H&E / IHC** and inspect **HE.tif**. The images are 32-fold downsampled views of the same pre-aligned Orion CRC33_01 section. Both have nominal spacing of 10.4 µm/px. Native detail in this example refers to the extracted image resolution. [Data sources, validation and limitations](validation/v16/)
 
 ### Fit and review
 

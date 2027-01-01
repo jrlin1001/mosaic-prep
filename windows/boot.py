@@ -31,10 +31,15 @@ if __name__ == "__main__":
         import adaptive, batch, local_registration, tissue_loss
         import background, image_qc, classical, comparison, optional_models
         import paired, multimodal, modality_io, revisit
+        import desk, importdesk, pairview
         from cellpose import models
 
         for asset in (
             "gui.html",
+            "desk.js", "desk.css", "qcdesk.js", "qcdesk.css",
+            "importdesk.js", "importdesk.css", "pairview.js", "pairview.css",
+            "mosaic_data/src/400Regular.woff", "mosaic_data/src/700Bold.woff",
+            "WORKSPACE.md",
             "qc.js",
             "qc.css",
             "batch.js",
@@ -55,6 +60,6 @@ if __name__ == "__main__":
 
         for model in ["nuclei", "cyto3"]:
             assert Path(models.model_path(model)).parent == root / "models"
-        print("Mosaic Prep 1.6.0 · runtime imports OK")
+        print("Mosaic Prep 1.8.0 · runtime imports OK")
     else:
         runpy.run_path(str(app / "app.py"), run_name="__main__")

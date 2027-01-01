@@ -2,8 +2,8 @@ name: Windows standalone
 on:
   workflow_dispatch:
   push:
-    branches: [main, adaptive-multimodal-v1.6]
-    paths: ['windows/**', '.github/workflows/windows.yml','validation/v05/windows_exemplar.py', 'validation/append_demo/**', 'test_append_demo.py', 'validation/v16/**', 'test_*16.py', 'test_paired.py', 'test_revisit.py', 'test_adaptive15.py', 'test_multimodal.py', 'test_modality_io.py']
+    branches: [main, workspace-v1.8]
+    paths: ['windows/**', 'gui.html', '*.js', '*.css', 'app.py', 'desk.py', 'importdesk.py', 'pairview.py', 'test_desk.py', 'test_importdesk.py', 'test_pairview.py', '.github/workflows/windows.yml','validation/v05/windows_exemplar.py', 'validation/append_demo/**', 'test_append_demo.py', 'validation/v16/**', 'validation/v18/**', 'test_*16.py', 'test_paired.py', 'test_revisit.py', 'test_adaptive15.py', 'test_multimodal.py', 'test_modality_io.py']
 permissions:
   contents: read
 jobs:
@@ -12,6 +12,8 @@ jobs:
     if: github.event_name == 'workflow_dispatch' || github.ref != 'refs/heads/main' || !contains(github.event.head_commit.message, '[verified-windows]')
     runs-on: windows-2025
     timeout-minutes: 55
+    env:
+      PYTHONUTF8: '1'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -23,7 +25,7 @@ jobs:
         run: python windows/build.py --output D:\mp
       - name: Extract and check the actual archive
         run: |
-          7z x "D:\mp\Mosaic-Prep-1.6.0-Windows-x64.zip" -oD:\test -bso0
+          7z x "D:\mp\Mosaic-Prep-1.8.0-Windows-x64.zip" -oD:\test -bso0
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           Set-Location 'D:\test\Mosaic Prep'
           & '.\Start Mosaic Prep.exe' --check
@@ -34,7 +36,7 @@ jobs:
           OMP_NUM_THREADS: "1"
         run: |
           Set-Location 'D:\test\Mosaic Prep\app'
-          ..\runtime\python.exe -I -X utf8 -c "import sys,os,unittest; sys.path.insert(0,os.getcwd()); unittest.main(module=None,argv=['tests','-v','test_registration_qc','test_orion','test_accelerate','test_local_registration','test_tissue_loss','test_adaptive','test_batch','test_v04','test_registration_v10','test_quant_v10','test_segment_v10','test_io_v10','test_background','test_image_qc','test_review_qc','test_classical','test_optional_models','test_comparison','test_unmicst_adapter','test_adaptive15','test_revisit','test_multimodal','test_modality_io','test_story16','test_paired'])"
+          ..\runtime\python.exe -I -X utf8 -c "import sys,os,unittest; sys.path.insert(0,os.getcwd()); unittest.main(module=None,argv=['tests','-v','test_registration_qc','test_orion','test_accelerate','test_local_registration','test_tissue_loss','test_adaptive','test_batch','test_v04','test_registration_v10','test_quant_v10','test_segment_v10','test_io_v10','test_background','test_image_qc','test_review_qc','test_classical','test_optional_models','test_comparison','test_unmicst_adapter','test_adaptive15','test_revisit','test_multimodal','test_modality_io','test_story16','test_paired','test_desk','test_importdesk','test_pairview'])"
       - name: Test the published append demo with the extracted Windows runtime
         env:
           OPENBLAS_NUM_THREADS: '1'
@@ -51,10 +53,14 @@ jobs:
           Set-Location 'D:\test\Mosaic Prep'
           .\runtime\python.exe -I -B -X utf8 -u app\validation\append_demo\run.py D:\DemoInput\AppendDemo D:\DemoResult --report D:\mp\append-demo.json
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Fetch and verify the 31 original Exemplar-002 inputs for both checks
+        run: |
+          Set-Location 'D:\test\Mosaic Prep'
+          .\runtime\python.exe -I -X utf8 -u app\get_example.py D:\exemplar-002
       - name: Exercise adaptive append of Exemplar-002 cycles 9 and 10 including a Cellpose crop
         run: |
           Set-Location 'D:\test\Mosaic Prep'
-          .\runtime\python.exe -I -X utf8 -u app\validation\v05\windows_exemplar.py --cellpose --report D:\mp\exemplar.json
+          .\runtime\python.exe -I -X utf8 -u app\validation\v05\windows_exemplar.py --cache D:\exemplar-002 --cellpose --report D:\mp\exemplar.json
       - name: Run the synthetic two-cycle Orion and same-section H&E example in the extracted runtime
         env:
           OPENBLAS_NUM_THREADS: '1'
@@ -66,11 +72,22 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           .\runtime\python.exe -I -B -X utf8 -u app\validation\v16\windows_orion.py D:\mp\Mosaic_Prep_Orion_Demo.zip D:\mp\orion-demo.json
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          $filename = 'Mosaic-Prep-1.6.0-Windows-x64.zip'
+          $filename = 'Mosaic-Prep-1.8.0-Windows-x64.zip'
           $file = Get-Item "D:\mp\$filename"
           $sha = (Get-FileHash $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
           Write-Host "Windows archive · $($file.Length) bytes · $sha"
           Get-Content "D:\mp\orion-demo.json"
+      - name: Review all ten Exemplar-002 cycles and synthetic Orion in the Windows application
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python -m pip install playwright
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python -m playwright install chromium --only-shell
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Set-Location 'D:\test\Mosaic Prep'
+          python -X utf8 -u app\validation\v18\check_ui.py --standalone --orion D:\OrionResult\second --sample D:\exemplar-002 --report D:\mp\workspace.json
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Get-Content D:\mp\workspace.json
       - uses: actions/upload-artifact@v4
         with:
           name: Mosaic-Prep-Windows-x64
@@ -80,5 +97,6 @@ jobs:
             D:/mp/*.zip
             D:/mp/*.sha256
             D:/mp/exemplar.json
+            D:/mp/workspace.json
             D:/mp/append-demo.json
             D:/mp/orion-demo.json
