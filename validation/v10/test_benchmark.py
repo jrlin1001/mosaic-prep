@@ -41,8 +41,15 @@ class Benchmark(unittest.TestCase):
             a, b = report / "a", report / "b"
             a.mkdir()
             b.mkdir()
-            table = pd.DataFrame(dict(CellID=[1, 2], Area=[7, 4], X_centroid=[1, 2],
-                                      Y_centroid=[3, 4], DNA=[0.5, 2.0]))
+            table = pd.DataFrame(
+                dict(
+                    CellID=[1, 2],
+                    Area=[7, 4],
+                    X_centroid=[1, 2],
+                    Y_centroid=[3, 4],
+                    DNA=[0.5, 2.0],
+                )
+            )
             table.to_csv(a / "cells.csv", index=False)
             table.loc[1, "DNA"] += 0.5
             table.to_csv(b / "cells.csv", index=False)
