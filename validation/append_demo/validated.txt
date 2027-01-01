@@ -1,0 +1,17 @@
+Markers: DNA_1, PanCK, CD45, CD31 | DNA_2, CD3, CD8, Ki67 | DNA_3, CD20, CD68, SMA
+2780 labels, all original values retained. Mask pixel SHA-256 21d7085e15c8f99e1f224ace0fe7d9a30f1562f77b172e23910ff8400293bd9e
+Cycle 2: 20/20 direct matches, 0 estimated, max placement error 0.0015 px
+  DNA_2: mean absolute error 0.414 intensity units (0.003% of mean signal), max 13.379
+  CD3: mean absolute error 0.145 intensity units (0.005% of mean signal), max 8.074
+  CD8: mean absolute error 0.071 intensity units (0.005% of mean signal), max 11.021
+  Ki67: mean absolute error 0.048 intensity units (0.002% of mean signal), max 7.076
+Cycle 3: 20/20 direct matches, 0 estimated, max placement error 0.0221 px
+  DNA_3: mean absolute error 2.499 intensity units (0.013% of mean signal), max 32.464
+  CD20: mean absolute error 0.526 intensity units (0.033% of mean signal), max 45.247
+  CD68: mean absolute error 0.272 intensity units (0.017% of mean signal), max 45.198
+  SMA: mean absolute error 0.625 intensity units (0.034% of mean signal), max 29.899
+Cycle 2 QC: 0 candidates among 2780 labels
+Cycle 3 QC for 71 core labels: {'candidate': 71}
+  Fully blank labels: 84/103 true hits, 19 missed. Counts: {'candidate': 84, 'uncertain': 19}
+  Other labels: 0/2677 false hits. Partial overlap: {'uncertain': 9, 'retained': 8}
+PASS - AppendDemo checks completed.

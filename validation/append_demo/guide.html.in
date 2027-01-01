@@ -1,0 +1,75 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mosaic Prep · Synthetic append example</title>
+<style>
+:root{--ink:#181931;--mut:#555d74;--violet:#5a43b4;--line:#dfe1eb;--paper:#f7f8fc;color:var(--ink);background:var(--paper);font:15px/1.52 system-ui,Segoe UI,Arial,sans-serif}
+*{box-sizing:border-box}body,h1,h2,p,ol,figure{margin:0}main,header>div{width:min(1180px,93%);margin:auto}header{background:white;border-bottom:1px solid var(--line)}
+header>div,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header>div{padding:15px 0;justify-content:space-between}.logo{font-size:19px;font-weight:700;letter-spacing:-.6px}.logo b{color:var(--violet)}.mark{color:var(--violet);background:#efecff;border-radius:5px;padding:4px 9px;font-size:12px;font-weight:650}
+h1{font-size:clamp(26px,3.2vw,39px);line-height:1.18;letter-spacing:-1.4px;margin:30px 0 8px}h2{font-size:20px;letter-spacing:-.5px}p{color:var(--mut)}.lead{font-size:16px;margin-bottom:22px}.layout{display:grid;grid-template-columns:1.55fr 1fr;gap:22px;align-items:start}.layout>*{min-width:0}
+figure{padding:15px;background:#14172a;color:#fff;border-radius:16px;overflow:hidden}#tabs{display:flex;gap:4px;align-items:stretch;margin:0 0 13px}button{font:inherit;border:0;cursor:pointer;color:inherit;background:#252941;border-radius:8px;text-align:left;line-height:1.32;flex:1;padding:10px 13px;font-weight:600}button:hover{background:#393f5c}button[aria-pressed=true]{background:#dbd5ff;color:#241d51}button small{display:block;font-size:11px;font-weight:500;opacity:.85;margin-top:3px}button:focus-visible{outline:3px solid #64fce4}
+canvas{display:block;width:100%;height:auto;max-height:51vh;object-fit:contain;background:#050611;border-radius:7px}.controls{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:13px 2px 3px;font-size:13px}.controls label{cursor:pointer}input{accent-color:#ad99ff;vertical-align:middle;margin:0 4px 2px 0}#markers{display:flex;gap:11px;flex-wrap:wrap;font-weight:600}#markers span:before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor;margin-right:5px}figcaption{font-size:13px;color:#c1c6df;padding:12px 2px 0;margin-top:12px;border-top:1px solid #38394e;min-height:53px}
+.card,details{border:1px solid var(--line);background:white;border-radius:15px;padding:21px 23px}.kicker{font-size:11px;letter-spacing:1.5px;font-weight:750;color:var(--violet);margin-bottom:6px;text-transform:uppercase}ol{counter-reset:step;list-style:none;padding:0}li{position:relative;counter-increment:step;padding-left:35px;margin:16px 0 18px}li:before{content:counter(step);position:absolute;left:0;top:0;color:var(--violet);background:#eeeaff;border-radius:50%;font-size:13px;font-weight:680;width:24px;line-height:24px;text-align:center}li p{font-size:14px;margin-top:2px}
+code{font-family:ui-monospace,Consolas,monospace;color:#493691;background:#f0eef9;border-radius:4px;font-size:.93em;padding:1px 4px;overflow-wrap:anywhere}hr{border:none;border-bottom:1px solid var(--line);margin:17px 0}#stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:11px 0}#stats span{color:var(--mut);font-size:13px}#stats b{display:block;color:var(--ink);font-size:24px;letter-spacing:-.7px}
+.note{font-size:13px;line-height:1.55}summary{cursor:pointer;font-size:16px;font-weight:650}details{padding:16px 20px;margin-top:15px}details p{margin-top:10px}footer{margin:20px 0 30px;color:var(--mut);font-size:13px}a{color:var(--violet)}table{border-collapse:collapse;width:100%;font-size:14px;margin-top:12px}td,th{text-align:left;border-bottom:1px solid var(--line);padding:8px 6px}td{color:var(--mut)}.scroll{overflow:auto}
+@media(max-width:880px){.layout{grid-template-columns:1fr}canvas{max-height:none}.mark{font-size:11px}}@media(max-width:520px){.card,details{padding:16px}figure{padding:10px}button{font-size:13px;padding:9px 6px}button small{font-size:10px}header .logo{font-size:16px}.lead{font-size:14px}h1{margin-top:22px}.logo{gap:6px}header .mark{padding:4px 6px}}
+</style>
+<header><div><div class="row logo"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke-width="2.5" stroke-linejoin="round"><path d="M2 21l14 8 14-8" stroke="#138e80"/><path d="M2 15l14 8 14-8" stroke="#dd4979"/><path d="M2 9l14 8 14-8-14-7z" stroke="#654bba" fill="#eae4fe"/></svg><span>Mosaic <b>Prep</b></span></div><span class="mark">Synthetic example &nbsp; / &nbsp; v0.9.0</span></div></header>
+<main><h1>Append cycles to a stitched slide</h1>
+<p class="lead">Start with one four-channel OME-TIFF. Add two cycles of raw tiles and check the result against known positions and cell measurements.</p>
+<div class="layout">
+<figure><div id="tabs" role="group" aria-label="Show acquisition"><button aria-pressed="true">Cycle 1<small>Stitched reference</small></button><button aria-pressed="false">Cycle 2<small>Intact tissue</small></button><button aria-pressed="false">Cycle 3<small>Signal loss</small></button></div>
+<canvas width="768" height="624" id="plot" aria-label="Downsampled fluorescence composite of the selected cycle after assembly"></canvas>
+<div class="controls"><div id="markers"></div><div class="row"><label><input type="checkbox" id="grid">Tile grid</label><label><input type="checkbox" id="box">Loss area</label></div></div>
+<figcaption id="desc" aria-live="polite"></figcaption></figure>
+<div class="card"><div class="kicker">Quick start</div><h2>Run the example locally</h2>
+<ol>
+<li><strong>Extract the whole ZIP</strong><p>Keep the files together. Open Mosaic Prep and select <b>Batch</b>.</p></li>
+<li><strong>Choose the manifest</strong><p>Choose an empty output folder outside the example. Select <b>JSON manifest</b> and open <code>AppendDemo/batch.json</code>.</p></li>
+<li><strong>Click Start batch</strong><p>Prep imports the stitched slide, mask and cell table. It appends both rounds and writes a Mosaic story and a 12-channel OME-TIFF.</p></li>
+<li><strong>Inspect cycle 3</strong><p>Open the completed project. In <b>Registration QC</b>, compare DNA_1 with DNA_3, click <b>Scan pair</b> and enable <b>Tissue</b>.</p></li>
+</ol><hr><div class="kicker">Verified run &nbsp; / &nbsp; CPU</div>
+<div id="stats"><span><b>40 / 40</b>direct tile matches</span><span><b>2,780</b>nuclear IDs retained</span></div>
+<p class="note">The largest placement error was 0.0221 px. All 11,120 original marker means were preserved. The second cycle had no candidate loss flags.</p></div></div>
+<details><summary>Manual workflow and acquisition settings</summary><ol>
+<li>Choose <b>Open stitched / Orion</b> and select the file <code>reference/slide.ome.tiff</code>. Inspect it and use DNA_1. Import <code>reference/nuclei.tif</code> as nuclei and <code>reference/cells.csv</code> as the original measurements. Click <b>Create project</b>.</li>
+<li>Choose <b>Append cycles</b>. Select the <code>tiles</code> folder to add both rounds together. For separate revisions, select <code>tiles/cycle02</code> first, then repeat with <code>tiles/cycle03</code> from the extended project.</li>
+<li>Use the first channel of each new cycle for alignment. Set grid overlap to <b>25%</b> and correction to <b>None</b>. Enable adaptive cycling and mask reuse. Click <b>Create extended project</b>.</li></ol>
+<p>Each grid has 4 rows and 5 columns of 384 × 384 px fields at 0.5 µm per pixel. Each step is 288 px. The preview shows the actual registered output at half resolution. On cycle 1 the tile grid is the original reference layout. For cycles 2 and 3 it shows the expected tile footprints, including overlaps.</p></details>
+<details><summary>What to expect from registration and tissue QC</summary><div class="scroll"><table><thead><tr><th>Acquisition</th><th>Tile origins (X, Y)</th><th>Maximum position error</th><th>Candidate labels</th></tr></thead><tbody><tr><td>Cycle 1</td><td>Reference</td><td>—</td><td>—</td></tr><tr><td>Cycle 2</td><td>+12, −8 px</td><td>0.0015 px</td><td>0</td></tr><tr><td>Cycle 3</td><td>−9, +11 px</td><td>0.0221 px</td><td>84</td></tr></tbody></table></div>
+<p>Positions are measured from the upper left. The shifts are offsets to nominal tile origins in the reference frame. In cycle 3 all four channels are zero over a 224 × 224 px patch. Turn on <b>Loss area</b> and switch between cycles to inspect the same region.</p>
+<p>Of 103 nuclei fully inside that patch, Prep flagged 84 as possible loss and 19 as uncertain. All 71 nuclei wholly inside the central region, inset 18 px from the patch edges, were flagged. The 17 partially overlapped nuclei included 9 uncertain and 8 retained. All 2,660 nuclei outside the patch were retained.</p>
+<p>The signal-loss region is a software control. It does not demonstrate sensitivity to biological tissue loss. The status flags are stored separately from the original measurements.</p></details>
+<details><summary>Repeat the test after an update</summary><p>Use a fresh output folder for each version. From the extracted example directory, run <code>python check_run.py "PATH_TO_RESULTS"</code> with Python 3.10 or newer. The checker compares placements, labels, original values and newly measured channels with the supplied truth tables. See <code>README.txt</code> for the pause and resume commands.</p></details>
+<footer>Deterministic simulation · No patient images · <a href="https://jrlin1001.github.io/mosaic-prep/#append-demo">Mosaic Prep tutorial</a> · <a href="https://github.com/jrlin1001/mosaic-prep/releases/tag/v0.9.0">Windows preview</a></footer>
+</main>
+<script>
+const data=__PLANES__;
+const names=__NAMES__;
+const colors=['#92acff','#57e0bf','#ff709c','#ffc661'];
+const palettes=[[101,132,255],[57,232,183],[255,73,128],[255,192,66]];
+const captions=[
+ 'Reference · 1,536 × 1,248 px. The original cycle 1 tiles have been removed. Turn on Loss area to locate the region that will change in cycle 3.',
+ 'Cycle 2 · 20 raw tiles aligned to the reference. All 2,780 nuclei were retained. Enable Loss area to check the same region before signal removal.',
+ 'Cycle 3 · 20 raw tiles aligned to the reference. The dark square models lost signal in every channel. The tissue overlay flagged 84 nuclei for review.'];
+const plot=document.getElementById('plot'),ctx=plot.getContext('2d'),tabs=[...document.querySelectorAll('#tabs button')],grid=document.getElementById('grid'),box=document.getElementById('box');
+let selected=0,images=[];
+function render(){
+ const c=selected;
+ tabs.forEach((b,n)=>b.setAttribute('aria-pressed',String(n===c)));
+ document.getElementById('desc').textContent=captions[c];
+ const labels=document.getElementById('markers');labels.replaceChildren();
+ names[c].forEach((name,i)=>{let tag=document.createElement('span');tag.textContent=name;tag.style.color=colors[i];labels.append(tag)});
+ if(!images[c]){
+ const vals=atob(data[c]),buf=ctx.createImageData(768,624),n=768*624;
+ for(let i=0;i<n;i++){
+ let a=5,b=6,d=15;
+ for(let j=0;j<4;j++){const val=vals.charCodeAt(j*n+i)/255; a+=val*palettes[j][0];b+=val*palettes[j][1];d+=val*palettes[j][2]}
+ buf.data[i*4]=a;buf.data[i*4+1]=b;buf.data[i*4+2]=d;buf.data[i*4+3]=255
+ }
+ images[c]=buf;
+ }
+ ctx.putImageData(images[c],0,0);
+ if(grid.checked){const [dx,dy]=[[0,0],[12,-8],[-9,11]][c];ctx.strokeStyle='rgba(195,228,255,.44)';ctx.lineWidth=1;for(let row=0;row<4;row++)for(let col=0;col<5;col++){const x=col*144+dx/2,y=row*144+dy/2;ctx.strokeRect(x+.5,y+.5,192,192);ctx.fillStyle='#060a1dc9';ctx.fillRect(x+7,y+8,27,20);ctx.font='13px system-ui';ctx.fillStyle='#ffffff';ctx.fillText(String(1+row*5+col).padStart(2,'0'),x+12,y+23)}}
+ if(box.checked){ctx.lineWidth=2;ctx.strokeStyle='#ffffff';ctx.setLineDash([6,4]);ctx.strokeRect(392,250,112,112);ctx.setLineDash([])}
+ ctx.fillStyle='#fff';ctx.fillRect(641,594,100,4);ctx.font='16px system-ui';ctx.fillText('100 µm',677,583);
+}
+tabs.forEach((b,i)=>b.onclick=()=>{selected=i;render()});grid.onchange=box.onchange=render;render()
+</script></html>

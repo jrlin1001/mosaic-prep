@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "slides": [
+    {
+      "id": "Demo",
+      "kind": "stitched",
+      "path": "reference/slide.ome.tiff",
+      "options": {
+        "anchor": 0,
+        "mask": "reference/nuclei.tif",
+        "table": "reference/cells.csv",
+        "kind": "nuclei"
+      },
+      "append": [
+        {
+          "path": "tiles/cycle02",
+          "moving_anchor": 0,
+          "overlap": 25,
+          "correction": "none",
+          "reuse": true
+        },
+        {
+          "path": "tiles/cycle03",
+          "moving_anchor": 0,
+          "overlap": 25,
+          "correction": "none",
+          "reuse": true
+        }
+      ],
+      "story": {
+        "title": "Synthetic tissue \u00b7 3 cycles",
+        "scale": 2
+      },
+      "ome": true
+    }
+  ]
+}

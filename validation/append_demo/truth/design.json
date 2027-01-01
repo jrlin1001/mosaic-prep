@@ -1,0 +1,59 @@
+{
+  "seed": 20261231,
+  "size_xy": [
+    1536,
+    1248
+  ],
+  "microns_per_pixel": 0.5,
+  "channels": [
+    [
+      "DNA_1",
+      "PanCK",
+      "CD45",
+      "CD31"
+    ],
+    [
+      "DNA_2",
+      "CD3",
+      "CD8",
+      "Ki67"
+    ],
+    [
+      "DNA_3",
+      "CD20",
+      "CD68",
+      "SMA"
+    ]
+  ],
+  "grid_rows_cols": [
+    4,
+    5
+  ],
+  "tile_px": 384,
+  "overlap_percent": 25,
+  "offsets_xy_px": [
+    [
+      0,
+      0
+    ],
+    [
+      12,
+      -8
+    ],
+    [
+      -9,
+      11
+    ]
+  ],
+  "cycle3_blank_xyxy_half_open": [
+    784,
+    500,
+    1008,
+    724
+  ],
+  "core_inset_px": 18,
+  "nuclei": 2780,
+  "lost_core": 71,
+  "fully_in_patch": 103,
+  "partially_in_patch": 17
+}
