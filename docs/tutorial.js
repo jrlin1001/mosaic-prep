@@ -37,23 +37,6 @@ if (dialog.showModal) {
   dialog.addEventListener('click', () => dialog.close());
 }
 
-// The default link remains useful during a build or if GitHub rate-limits requests.
-async function linkWindows() {
-  const response = await fetch('https://api.github.com/repos/jrlin1001/mosaic-prep/releases/tags/v0.5.0',
-    {credentials:'omit',referrerPolicy:'no-referrer'});
-  if (!response.ok) return;
-  const release = await response.json();
-  const name = 'Mosaic-Prep-0.5.0-Windows-x64.zip';
-  if (!release.assets.some(a => a.name === name && a.state === 'uploaded' && a.size > 0)) return;
-  const install = byId("install").firstChild;
-  install.textContent = install.textContent.replace("Once the standalone ZIP is available, extract it", "Extract the standalone ZIP");
-  for (const a of all('[data-windows]')) {
-    a.href = 'https://github.com/jrlin1001/mosaic-prep/releases/download/v0.5.0/' + name;
-    a.querySelector('span').textContent = a.classList.contains('button') ? 'Windows ZIP' : 'Download Windows ZIP';
-  }
-}
-linkWindows().catch(() => {});
-
 // Unmodified display tiles from the 4× Exemplar-002 story, level 0, columns 1 and 2, row 0.
 // Markers 0, 2, 1 and 5 correspond to DNA_1, CD45, KERATIN and CD8A in this story.
 async function practice() {

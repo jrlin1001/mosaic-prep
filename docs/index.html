@@ -44,7 +44,7 @@
           <p class="lede">Assemble multiplex images on your computer. Segment cells, measure each marker and add new imaging cycles to a stitched slide, even if the original tiles are gone.</p>
           <div class="actions">
             <a href="#start" class="button primary">Start tutorial <svg aria-hidden="true" class="down"><use href="#right"/></svg></a>
-            <a class="button secondary" data-windows href="https://github.com/jrlin1001/mosaic-prep/releases"><svg aria-hidden="true"><use href="#download"/></svg><span>Windows releases</span></a>
+            <a class="button secondary" data-windows href="https://github.com/jrlin1001/mosaic-prep/releases/download/v0.5.0/Mosaic-Prep-0.5.0-Windows-x64.zip"><svg aria-hidden="true"><use href="#download"/></svg><span>Windows ZIP</span></a>
           </div>
           <a class="watch" href="#append">Already have an OME-TIFF? <svg aria-hidden="true"><use href="#right"/></svg></a>
         </div>
@@ -94,8 +94,8 @@
           <p>The built-in demo has two synthetic imaging cycles. Use it to check that registration works before trying a full slide. For a real specimen, compare the eight- and ten-cycle views <a href="#top">above</a> or follow the <a href="#validation">Exemplar-002 experiment</a>.</p>
           <div class="setup">
             <strong>Windows x64</strong>
-            <p id="install">Once the standalone ZIP is available, extract it to a writable folder. The release includes a SHA-256 checksum for the unsigned ZIP. The CPU build includes Python, Java and both Cellpose models. Keep its contents together and double-click <code>Start Mosaic Prep.exe</code>. You can also <a href="https://github.com/jrlin1001/mosaic-prep#readme">run from source</a> with Python 3.12.</p>
-            <a data-windows class="download" href="https://github.com/jrlin1001/mosaic-prep/releases"><svg aria-hidden="true"><use href="#download"/></svg><span>Check Windows release availability</span></a>
+            <p id="install">Extract the unsigned ZIP to a short, writable folder. Check it against the <a href="https://github.com/jrlin1001/mosaic-prep/releases/download/v0.5.0/Mosaic-Prep-0.5.0-Windows-x64.zip.sha256">SHA-256 checksum</a>. The CPU build includes Python, Java and both Cellpose models. Keep its contents together and double-click <code>Start Mosaic Prep.exe</code>. You can also <a href="https://github.com/jrlin1001/mosaic-prep#readme">run from source</a> with Python 3.12.</p>
+            <a data-windows class="download" href="https://github.com/jrlin1001/mosaic-prep/releases/download/v0.5.0/Mosaic-Prep-0.5.0-Windows-x64.zip"><svg aria-hidden="true"><use href="#download"/></svg><span>Download Windows ZIP</span></a>
           </div>
           <ol>
             <li>Keep the launcher open. Prep runs on your computer and opens a local browser tab.</li>
@@ -201,6 +201,14 @@ sample/markers.csv</code></pre>
             </tbody>
           </table>
           <p>All 1,727,000 nuclear means matched a separate calculation from the exported TIFF. These checks establish agreement on one sample. They do not establish segmentation accuracy or performance on other scanners.</p>
+          <h3>Windows standalone test</h3>
+          <p>The <a href="https://github.com/jrlin1001/mosaic-prep/actions/runs/53080802396">Windows Server 2025 test</a> launched the extracted executable, assembled cycle 9 and removed its raw files before adding cycle 10. All 30 incoming fields matched. The four original channels remained pixel-identical. A separate calculation verified all 70,256 means across 8,782 control regions and eight channels.</p>
+          <p>Cellpose detected 461 nuclei in a separate 512 × 512 crop. Prep also opened a local Mosaic Data session with a working copy of the CSV. <a href="https://github.com/jrlin1001/mosaic-prep/blob/main/validation/v05/windows-results.json">See the Windows results</a>.</p>
+          <details>
+            <summary>Repeat the two-cycle Windows test</summary>
+            <p>Open PowerShell in the extracted folder. This command downloads and verifies seven public files, starts the packaged application, tests the workflow and saves a JSON report. Allow several GB of temporary disk space.</p>
+            <pre><code>.\runtime\python.exe -I -X utf8 -u .\app\validation\v05\windows_exemplar.py --cellpose --report exemplar.json</code></pre>
+          </details>
           <details>
             <summary>Try the full Exemplar-002 sample</summary>
             <p>Allow about 3.6 GiB for the acquisition and additional space for output. In the standalone Windows folder, open PowerShell and run the included downloader.</p>

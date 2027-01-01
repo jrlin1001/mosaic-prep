@@ -10,7 +10,9 @@ This local research preview combines Cellpose segmentation (v0.3), a new MCQuant
 
 ## Windows x64 standalone
 
-Get the **Windows x64 ZIP** from [Releases](https://github.com/jrlin1001/mosaic-prep/releases). Check its SHA-256 against the accompanying checksum. Extract the entire folder to a short writable path and double-click **Start Mosaic Prep.exe**. Keep the console open. The unsigned CPU preview includes Python, Java, both Cellpose models and the Mosaic Data review interface. The GitHub-generated source archives require the installation steps below.
+[Download the Windows x64 ZIP](https://github.com/jrlin1001/mosaic-prep/releases/download/v0.5.0/Mosaic-Prep-0.5.0-Windows-x64.zip) · [SHA-256](https://github.com/jrlin1001/mosaic-prep/releases/download/v0.5.0/Mosaic-Prep-0.5.0-Windows-x64.zip.sha256) · [Exemplar-002 results](validation/v05/windows-results.json)
+
+Check the downloaded ZIP against the published SHA-256. Extract the entire folder to a short writable path and double-click **Start Mosaic Prep.exe**. Keep the console open. The unsigned CPU preview includes Python, Java, both Cellpose models and the Mosaic Data review interface. The GitHub-generated source archives require the installation steps below.
 
 Try the built-in synthetic slide or follow the [interactive Exemplar-002 example](https://jrlin1001.github.io/mosaic-prep/#append). For a quick offline check, launch `".\Start Mosaic Prep.exe" --check` from Command Prompt. To build from source, see the [Windows build guide](BUILD.md).
 
