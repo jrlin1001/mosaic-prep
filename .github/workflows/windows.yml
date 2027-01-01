@@ -1,0 +1,40 @@
+name: Windows standalone
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['windows/**', '.github/workflows/windows.yml','validation/v05/windows_exemplar.py']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-2025
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install build tools
+        run: python -m pip install uv ziglang==0.13.0
+      - name: Assemble self-contained Windows x64 package
+        run: python windows/build.py --output D:\mp
+      - name: Extract and check the actual archive
+        run: |
+          7z x "D:\mp\Mosaic-Prep-0.5.0-Windows-x64.zip" -oD:\test -bso0
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Set-Location 'D:\test\Mosaic Prep'
+          & '.\Start Mosaic Prep.exe' --check
+      - name: Exercise Exemplar-002 cycles 9 and 10 including a Cellpose crop
+        run: |
+          Set-Location 'D:\test\Mosaic Prep'
+          .\runtime\python.exe -I -X utf8 -u app\validation\v05\windows_exemplar.py --cellpose --report D:\mp\exemplar.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Mosaic-Prep-Windows-x64
+          retention-days: 5
+          compression-level: 0
+          path: |
+            D:/mp/*.zip
+            D:/mp/*.sha256
+            D:/mp/exemplar.json
