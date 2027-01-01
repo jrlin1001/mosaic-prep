@@ -2,12 +2,12 @@ name: Publish verified Windows preview
 on:
   push:
     branches: [main]
-    paths: ['release/v0.7.0.json']
+    paths: ['release/v0.9.0.json']
   workflow_dispatch:
 permissions:
   actions: read
   contents: write
-concurrency: windows-preview-v0.7.0
+concurrency: windows-preview-v0.9.0
 jobs:
   publish:
     runs-on: ubuntu-latest
@@ -23,29 +23,29 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          meta=release/v0.7.0.json
+          meta=release/v0.9.0.json
           build=$(jq -er '.run_id | numbers' "$meta")
           sha=$(jq -er .commit "$meta")
           expected_size=$(jq -er .windows_bytes "$meta")
           [[ "$sha" =~ ^[[:xdigit:]]{40}$ ]]
           git merge-base --is-ancestor "$sha" HEAD
           # Tag the release commit containing its provenance. The packaged code must match.
-          git diff --exit-code "$sha" HEAD -- '*.py' 'gui.html' 'viewer.html' 'qc.css' 'qc.js' 'mosaic_data/' 'windows/' 'requirements.txt' 'exemplar-*-sha256.json'
+          git diff --exit-code "$sha" HEAD -- '*.py' 'gui.html' 'viewer.html' 'qc.css' 'qc.js' 'batch.js' 'LOCAL.md' 'ADAPTIVE.md' 'BATCH.md' 'LOSS.md' 'mosaic_data/' 'windows/' 'requirements.txt' 'exemplar-*-sha256.json'
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$build" |
             jq -e --arg sha "$sha" '.head_sha==$sha and .head_branch=="main" and .path==".github/workflows/windows.yml" and .conclusion=="success" and (.event=="push" or .event=="workflow_dispatch")'
           gh run download "$build" -n Mosaic-Prep-Windows-x64 -D binaries
           cd binaries
-          f=Mosaic-Prep-0.7.0-Windows-x64.zip
+          f=Mosaic-Prep-0.9.0-Windows-x64.zip
           [[ "$(stat -c %s "$f")" == "$expected_size" ]]
           [[ "$(sha256sum "$f")" == "$(tr -d '\r' < "$f.sha256")" ]]
-          jq -e '.executable=="Start Mosaic Prep.exe" and .direct_matches==30 and .checked_input_hashes==7 and .unchanged_channels==4 and .means_checked==8*.control_regions and .control_regions>200 and .cellpose_preview.objects>0 and .registration_qc.regions==30 and .registration_qc.median_shift_px!=null and .review_api_version=="1.8.1"' exemplar.json
+          jq -e '.executable=="Start Mosaic Prep.exe" and .direct_matches==30 and .checked_input_hashes==7 and .unchanged_channels==4 and .means_checked==8*.control_regions and .control_regions>200 and .cellpose_preview.objects>0 and .registration_qc.regions==30 and .registration_qc.median_shift_px!=null and .adaptive.fields==30 and (.adaptive.cell_counts | [.[]] | add)==.control_regions and .adaptive.blanked_values==((.adaptive.cell_counts.candidate+.adaptive.cell_counts.uncovered)*4) and .review_api_version=="1.8.1"' exemplar.json
           echo "build_sha=$sha" >> "$GITHUB_ENV"
       - name: Publish the tested archive, SHA-256 checksum and Exemplar-002 report
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          gh release create v0.7.0 --prerelease --target "$GITHUB_SHA" \
-            --title 'Mosaic Prep 0.7.0 · Windows x64 research preview' \
-            --notes-file release/v0.7.0.md binaries/Mosaic-Prep-0.7.0-Windows-x64.zip \
-            binaries/Mosaic-Prep-0.7.0-Windows-x64.zip.sha256 binaries/exemplar.json
+          gh release create v0.9.0 --prerelease --target "$GITHUB_SHA" \
+            --title 'Mosaic Prep 0.9.0 · Windows x64 research preview' \
+            --notes-file release/v0.9.0.md binaries/Mosaic-Prep-0.9.0-Windows-x64.zip \
+            binaries/Mosaic-Prep-0.9.0-Windows-x64.zip.sha256 binaries/exemplar.json

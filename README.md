@@ -28,7 +28,7 @@ Process multiplexed tissue images locally, from raw fields or a prestitched slid
 
 ## Windows x64 standalone
 
-[Windows x64 research previews and SHA-256 checksums](https://github.com/jrlin1001/mosaic-prep/releases) · [Windows validation](https://github.com/jrlin1001/mosaic-prep/actions/workflows/windows.yml)
+[Download Windows x64 preview (v0.9.0, CPU)](https://github.com/jrlin1001/mosaic-prep/releases/download/v0.9.0/Mosaic-Prep-0.9.0-Windows-x64.zip) · [SHA-256](https://github.com/jrlin1001/mosaic-prep/releases/download/v0.9.0/Mosaic-Prep-0.9.0-Windows-x64.zip.sha256) · [Exemplar-002 results](validation/v09/windows-results.json)
 
 Check the downloaded ZIP against the published SHA-256. Extract the entire folder to a short writable path and double-click **Start Mosaic Prep.exe**. Keep the console open. The unsigned CPU preview includes Python, Java, both Cellpose models and the Mosaic Data review interface. The GitHub-generated source archives require the installation steps below.
 

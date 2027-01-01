@@ -1,0 +1,147 @@
+{
+  "dataset": "MCMICRO Exemplar-002",
+  "device": "cpu",
+  "batch": {
+    "first": {
+      "status": "paused",
+      "completed": 2,
+      "skipped": 0
+    },
+    "resume": {
+      "status": "complete",
+      "completed": 4,
+      "skipped": 2
+    },
+    "recheck": {
+      "status": "complete",
+      "completed": 4,
+      "skipped": 4
+    }
+  },
+  "cells": 43175,
+  "identical_mask_and_morphology": true,
+  "exact_match_to_one_pass_means": 1727000,
+  "review_tables_verified": true,
+  "append_9": {
+    "reused_channels": 32,
+    "measured_channels": 4,
+    "quantification_seconds": 11.466,
+    "blanked_values": 880,
+    "qc": {
+      "9": {
+        "fields": 30,
+        "reliable": 30,
+        "median_shift_px": 0.120722,
+        "median_ncc": 0.913688,
+        "review_fields": [
+          28
+        ],
+        "cells": {
+          "background": 22,
+          "retained": 41165,
+          "candidate": 220,
+          "uncovered": 0,
+          "uncertain": 1768
+        }
+      }
+    }
+  },
+  "append_10": {
+    "reused_channels": 36,
+    "measured_channels": 4,
+    "quantification_seconds": 11.325,
+    "blanked_values": 1812,
+    "qc": {
+      "9": {
+        "fields": 30,
+        "reliable": 30,
+        "median_shift_px": 0.120722,
+        "median_ncc": 0.913688,
+        "review_fields": [
+          28
+        ],
+        "cells": {
+          "background": 22,
+          "retained": 41165,
+          "candidate": 220,
+          "uncovered": 0,
+          "uncertain": 1768
+        }
+      },
+      "10": {
+        "fields": 30,
+        "reliable": 30,
+        "median_shift_px": 0.28053,
+        "median_ncc": 0.886514,
+        "review_fields": [
+          15,
+          23,
+          28
+        ],
+        "cells": {
+          "background": 22,
+          "retained": 40377,
+          "candidate": 233,
+          "uncovered": 0,
+          "uncertain": 2543
+        }
+      }
+    }
+  },
+  "corrected_10": {
+    "reused_channels": 36,
+    "measured_channels": 4,
+    "quantification_seconds": 25.487,
+    "blanked_values": 1820,
+    "qc": {
+      "9": {
+        "fields": 30,
+        "reliable": 30,
+        "median_shift_px": 0.120722,
+        "median_ncc": 0.913688,
+        "review_fields": [
+          28
+        ],
+        "cells": {
+          "background": 22,
+          "retained": 41165,
+          "candidate": 220,
+          "uncovered": 0,
+          "uncertain": 1768
+        }
+      },
+      "10": {
+        "fields": 30,
+        "reliable": 30,
+        "median_shift_px": 0.086223,
+        "median_ncc": 0.888952,
+        "review_fields": [
+          15,
+          23,
+          28
+        ],
+        "cells": {
+          "background": 22,
+          "retained": 40447,
+          "candidate": 235,
+          "uncovered": 0,
+          "uncertain": 2471
+        }
+      }
+    },
+    "landmarks": 27,
+    "radius_px": 1536,
+    "changed_means": 172040,
+    "changed_per_channel": {
+      "DNA_10": 43119,
+      "IBA1": 43093,
+      "CD1B": 42805,
+      "CD8A": 43023
+    },
+    "cells_with_changed_means": 43149,
+    "cells_with_changed_cycle10_status": 92,
+    "unchanged_means": 1554300,
+    "cycle9_flags_retained": true
+  },
+  "interpretation": "Registration uses the same windows used for landmark selection. Signal-loss flags are candidates, not confirmed tissue loss."
+}

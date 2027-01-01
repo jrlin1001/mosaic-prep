@@ -1,0 +1,61 @@
+{
+  "dataset": "MCMICRO Exemplar-002",
+  "cycles": [
+    9,
+    10
+  ],
+  "checked_input_hashes": 7,
+  "cellpose_preview": {
+    "rect_xywh": [
+      4388,
+      1300,
+      512,
+      512
+    ],
+    "objects": 461
+  },
+  "registration_qc": {
+    "regions": 30,
+    "median_shift_px": 0.041058170777996394,
+    "flagged": 0
+  },
+  "adaptive": {
+    "fields": 30,
+    "fractions": {
+      "retained": 0.9257251199537164,
+      "candidate": 0.0075430921542199185,
+      "uncovered": 0.0004768802181700796,
+      "uncertain": 0.06625490767389358
+    },
+    "cell_counts": {
+      "background": 0,
+      "retained": 8322,
+      "candidate": 64,
+      "uncovered": 13,
+      "uncertain": 383
+    },
+    "blanked_values": 308
+  },
+  "shape_yx": [
+    6227,
+    6192
+  ],
+  "channels": [
+    "DNA_9",
+    "CD4",
+    "KERATIN",
+    "CD14",
+    "DNA_10",
+    "IBA1",
+    "CD1B",
+    "CD8A"
+  ],
+  "direct_matches": 30,
+  "minimum_correlation": 0.7278696298599243,
+  "control_regions": 8782,
+  "means_checked": 70256,
+  "unchanged_channels": 4,
+  "review_api_version": "1.8.1",
+  "platform": "Windows-2025Server-10.0.26100-SP0",
+  "executable": "Start Mosaic Prep.exe"
+}

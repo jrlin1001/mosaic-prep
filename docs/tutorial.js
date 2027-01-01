@@ -143,3 +143,18 @@ async function registrationExample() {
   draw();trackSection();
 }
 registrationExample().catch(()=>{byId('shiftLab').hidden=true;});
+
+// Measured values from validation/v09/results.json, grouped by the last changed cycle.
+const savedCycles = {
+  '9': ['0.121 px', '220 labels', '1,768 labels', 'Prep retained 32 channels and measured 4. Field 28 was flagged. The batch paused after saving this stage.'],
+  '10': ['0.281 px', '233 labels', '2,543 labels', 'After restart, Prep retained 36 channels and measured 4. Fields 15, 23 and 28 were flagged.'],
+  'edit': ['0.086 px', '235 labels', '2,471 labels', 'With 27 landmarks, Prep remeasured cycle 10. The same three fields stayed flagged. All earlier measurements were unchanged.']
+};
+for (const button of all('[data-cycle]')) {
+  button.addEventListener('click', () => {
+    const saved = savedCycles[button.dataset.cycle];
+    all('[data-cycle]').forEach(b => b.setAttribute('aria-pressed', String(b === button)));
+    all('#cycleStats strong').forEach((el, i) => { el.textContent = saved[i]; });
+    byId('cycleText').textContent = saved[3];
+  });
+}

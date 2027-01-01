@@ -18,6 +18,10 @@ After correction, **1,554,300 earlier means** and all cycle-9 statuses were unch
 
 The measurement stage took 10.49 s for cycle 9, 11.73 s for cycle 10 and 29.69 s for corrected cycle 10. These single CPU observations exclude checkpoint hashing, registration, tissue mapping, segmentation, story generation and export. Background load and cache state were uncontrolled.
 
+A [second CPU run](repeat.json) from the same eight-cycle baseline used a new output directory after updating the incoming DNA channel selector. All recorded results matched except the stage timings, which were 11.47 s, 11.33 s and 25.49 s respectively. A separate browser run opened the nine-cycle parent, selected DNA_10, appended cycle 10, previewed and saved 27 suggested landmarks, and remeasured the moving cycle. The display and saved review agreed with the scripted run on the median residual, cell categories and 1,820 review blanks.
+
+A separate 16-field synthetic test moved the DNA marker from the first to the third channel of a new panel. The selected channel yielded identical tile positions within 0.000001 px. An out-of-bounds selection failed before the revision was written.
+
 ## Reproduce the Exemplar-002 run
 
 Use Linux, the source environment and the [v0.7 benchmark procedure](../v07/README.md) for Exemplar-002. Its working directory must contain the downloaded `source/`, a matching `analysis/` with segmentation metadata and labels, and `virtual.csv`. The archived mask has SHA-256 `0d03d8b09818af73c6dbaf43f154747cfe664d728709aa3a58b49bc5dc07458e`. Regenerating a mask can change the totals. Compare both workflows using the same mask. Start at the repository root, with writable space for project copies, raw data and a separate corrected project.
@@ -39,7 +43,7 @@ Keep Python assertions enabled. The preparation step uses hard links when possib
 
 ## Controls and browser tests
 
-From the repository root, run `python -m unittest discover -v`. The offline tests cover blank, dimmed, clipped and shifted image regions, fixed-mask reuse, corrupted files, staged writes, isolated slide failures and an interrupted subprocess. For optional image checks, set the variables below to local paths before running the suite.
+From the repository root, run `python -m unittest discover -v`. On Linux with all three image fixtures present, 68 tests passed and 9 hardware CUDA tests were skipped. The offline tests cover blank, dimmed, clipped and shifted image regions, fixed-mask reuse, corrupted files, staged writes, isolated slide failures and an interrupted subprocess. For optional image checks, set the variables below to local paths before running the suite.
 
 | Variable | Input |
 | --- | --- |
@@ -68,6 +72,10 @@ From the source root, after downloading the specified image and setting `ORION_S
 ```sh
 PYTHONPATH="$PWD" python validation/v09/orion_control.py "$ORION_SAMPLE" --out simulation.json
 ```
+
+## Windows x64
+
+The [native Windows test](https://github.com/jrlin1001/mosaic-prep/actions/runs/53088748533) used the executable extracted from the CPU ZIP. It assembled Exemplar-002 cycle 9 into a stitched reference, removed the starting raw files and added cycle 10. The [results](windows-results.json) cover 30 direct matches, 70,256 independently computed means and an audit of the adaptive CSV. The 8,782 measurement controls were synthetic. The separate Cellpose test identified 461 nuclei in a 512 × 512 crop. The ten-cycle Linux comparison above used a different mask and reference.
 
 ## Two Orion acquisitions
 
