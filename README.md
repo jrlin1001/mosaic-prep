@@ -1,12 +1,12 @@
-# Mosaic Prep 2.0.0
+# Mosaic Prep 2.1.0
 
 Process multiplexed tissue images locally, from raw fields or a prestitched slide to a registered image, cell table, Mosaic story and a Mosaic Data review. A virtual assembly reads just the requested regions. The full stitched OME-TIFF is optional.
 
 [Windows x64 download](#windows-x64-standalone) · [Interactive tutorial](https://jrlin1001.github.io/mosaic-prep/) · [Build and test logs](https://github.com/jrlin1001/mosaic-prep/actions/workflows/windows.yml) · [Mosaic suite](https://jrlin1001.github.io/mosaic/)
 
-## Development branch
+## Windows 2.1.0 test build
 
-[Check and correct cycle rotation, choose lossless full-resolution OME-TIFF compression and save compressed masks](ROTATION_EXPORTS.md). These source changes are separate from the Windows v2.0.0 release below.
+[Check and correct cycle rotation, choose lossless full-resolution OME-TIFF compression and save compressed masks](ROTATION_EXPORTS.md). These changes are included in the 2.1.0 build. The stable download below remains v2.0.0.
 
 ## Windows GPU support and Batch Manager updates
 

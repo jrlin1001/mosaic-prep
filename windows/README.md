@@ -1,6 +1,6 @@
-Mosaic Prep 2.0.0 | Windows x64 with optional NVIDIA acceleration
+Mosaic Prep 2.1.0 | Windows x64 with optional NVIDIA acceleration
 
-Stable version. CPU mode works offline. Windows CUDA execution was validated on a GeForce RTX 3060 with the RC1 package. See https://jrlin1001.github.io/mosaic-prep/benchmark-v2.html#windows for test scope.
+Test build. CPU mode works offline. See app/ROTATION_EXPORTS.md for cycle rotation, full-resolution OME-TIFF and mask compression. The earlier Windows CUDA validation used a GeForce RTX 3060 with the 2.0.0 RC1 package. See https://jrlin1001.github.io/mosaic-prep/benchmark-v2.html#windows for test scope.
 
 1. Extract the entire ZIP to a short local path, for example C:\Mosaic.
 2. Double-click Start Mosaic Prep.exe. Keep its console open while using the local browser interface. Close it with Ctrl+C.

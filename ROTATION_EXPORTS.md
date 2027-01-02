@@ -1,6 +1,6 @@
 # Cycle rotation and lossless TIFF export
 
-These features are available from source on this development branch. The Windows v2.0.0 download predates them.
+These features are included in the 2.1.0 test build. The Windows v2.0.0 download predates them.
 
 ## Check rotation before correcting a cycle
 
