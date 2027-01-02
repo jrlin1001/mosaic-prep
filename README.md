@@ -1,8 +1,14 @@
-# Mosaic Prep 2.1.0
+# Mosaic Prep 2.2.0-dev
 
 Process multiplexed tissue images locally, from raw fields or a prestitched slide to a registered image, cell table, Mosaic story and a Mosaic Data review. A virtual assembly reads just the requested regions. The full stitched OME-TIFF is optional.
 
 [Windows x64 download](#windows-x64-standalone) · [Interactive tutorial](https://jrlin1001.github.io/mosaic-prep/) · [Build and test logs](https://github.com/jrlin1001/mosaic-prep/actions/workflows/windows.yml) · [Mosaic suite](https://jrlin1001.github.io/mosaic/)
+
+## In development for 2.2
+
+Open **Review → General QC** to inspect registration, raw tile seams, channel quality and cell measurements together. Confident geometric seam corrections go into a separate project. **Share → Export image** now offers faster full-resolution OME-TIFF, pyramidal OME-TIFF and multiscale OME-Zarr. See the [guide and validation results](V22.md).
+
+Run this branch from source for these features. The stable Windows download and published tutorial cover v2.1.0.
 
 ## New in 2.1.0
 

@@ -171,7 +171,11 @@ def _csv(path, rows):
     with path.open("w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=list(rows[0]))
         writer.writeheader()
-        writer.writerows(rows)
+        for row in rows:
+            marker = row["marker"]
+            if marker.lstrip().startswith(("=", "+", "-", "@")):
+                row = dict(row, marker="'" + marker)
+            writer.writerow(row)
 
 
 def _fmt(n):
@@ -251,7 +255,9 @@ small{font-weight:400;color:#69637d}figcaption{font-size:13px;margin-bottom:5px;
 """
 
 
-def _html(result, cards, tissue):
+def _html(result, cards, tissue, overview=""):
+    title = "General QC" if overview else "Image QC"
+    heading = "Slide quality report" if overview else "Native image review"
     rows = []
     for s in result["channels"]:
         rows.append(f"""<tr><td><a href="#c{s["channel"]}">{escape(s["marker"])}</a></td>
@@ -260,10 +266,10 @@ def _html(result, cards, tissue):
 <td>{_fmt(s["max_stripe"])}</td><td>{_fmt(s["spatial_spread"])}</td><td>{s["flags"] or "—"}</td></tr>""")
     x, y, w, h = result["preview_xywh"]
     return f"""<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mosaic Prep · Image QC</title><style>{_STYLE}</style>
-<header><div><b>MOSAIC PREP / IMAGE QC</b><h1>Native image review</h1>
+<title>Mosaic Prep · {title}</title><style>{_STYLE}</style>
+<header><div><b>MOSAIC PREP / {title.upper()}</b><h1>{heading}</h1>
 <p>{len(rows)} channels · {result["sampled_windows"]} windows · {result["sampled_fraction"]:.2%} of the {result["width"]:,} × {result["height"]:,} canvas · {result["dtype"]}</p></div></header>
-<main><h2 id="summary">{result["flagged_channels"]} of {len(rows)} channels flagged for review</h2>
+<main>{overview}<h2 id="summary">{result["flagged_channels"]} of {len(rows)} channels flagged for review</h2>
 <p>Use these screening signals to choose regions for inspection. Sparse expression, biological gradients and uncovered areas can mimic artifacts. No cells or pixels have been removed.</p>
 <nav><a download href="channels.csv">Channel metrics</a><a download href="windows.csv">Window coordinates and metrics</a><a download href="summary.json">Run record</a></nav>
 <div class="table"><table><thead><tr><th>Channel</th><th>P1 – P99</th><th>Median</th><th>Zero</th><th>Saturated</th><th>Focus</th><th>Banding</th><th>Spread</th><th>Review</th></tr></thead><tbody>{"".join(rows)}</tbody></table></div>
@@ -279,7 +285,7 @@ def _html(result, cards, tissue):
 {"".join(cards)}</main></html>"""
 
 
-def scan(v, destination, *, anchor=None, grid=6, size=256, compare=True, log=print):
+def scan(v, destination, *, anchor=None, grid=6, size=256, compare=True, log=print, overview=None):
     """Generate a native-window report. Destination must not already exist."""
     if anchor is None:
         anchor = v.settings.get("anchor", 0)
@@ -382,7 +388,7 @@ def scan(v, destination, *, anchor=None, grid=6, size=256, compare=True, log=pri
         tissue = _map(
             windows[: len(boxes)], len(xs), "Reference support", "tissue_fraction"
         )
-        (dest / "index.html").write_text(_html(result, cards, tissue), encoding="utf8")
+        (dest / "index.html").write_text(_html(result, cards, tissue, overview(result) if overview else ""), encoding="utf8")
     except Exception:
         shutil.rmtree(dest, ignore_errors=True)
         raise

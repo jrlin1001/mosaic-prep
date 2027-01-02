@@ -9,10 +9,10 @@ import tifffile as tf
 from source import labels, save, stamp
 from orion import inspect_base, region  # noqa: F401
 from project import DEFAULT
-from tiff_storage import writer_options, PRESETS
+from tiff_storage import PRESETS
 from virtual import VirtualImage
 from segment import sha
-from prep_io import ordered_map, read_workers
+from multiscale import FORMATS, export as export_ome
 
 
 def import_cells(v, mask, table, kind, log):
@@ -186,63 +186,6 @@ def import_stitched(
     return VirtualImage(target)
 
 
-def export_ome(v, path, log=print, *, compression="fast"):
-    from workflow import key
-
-    target = Path(path)
-    if target.exists():
-        raise FileExistsError(target)
-    tmp = target.with_name("." + key() + ".ome.tif")
-
-    def coordinates():
-        for c in range(len(v.names)):
-            for y in range(0, v.h, 512):
-                for x in range(0, v.w, 512):
-                    yield c, x, y
-
-    def read_one(index):
-        c, x, y = index
-        return index, v.read(c, x, y, min(512, v.w - x), min(512, v.h - y))
-
-    def tiles():
-        readers = read_workers(v.settings)
-        # One TIFF writer owns all page offsets, regardless of read completion order.
-        for (c, x, y), tile in ordered_map(read_one, coordinates(), readers, readers * 2):
-            if not x and not y:
-                log("ome", f"{c + 1}/{len(v.names)} · {v.names[c]}")
-            yield tile
-
-    v.verify()
-    px = v.settings["pixel"]
-    try:
-        tf.imwrite(
-            tmp,
-            tiles(),
-            ome=True,
-            bigtiff=True,
-            shape=(len(v.names), v.h, v.w),
-            dtype=v.dtype,
-            photometric="minisblack",
-            tile=(512, 512),
-            predictor=2 if compression == "compact" else None,
-            **writer_options(compression),
-            maxworkers=2,
-            metadata={
-                "axes": "CYX",
-                "PhysicalSizeX": px,
-                "PhysicalSizeY": px,
-                "Channel": {"Name": v.names},
-            },
-        )
-        v.verify()
-        if target.exists():
-            raise FileExistsError(target)
-        tmp.rename(target)
-    finally:
-        tmp.unlink(missing_ok=True)
-    return target
-
-
 if __name__ == "__main__":
     a = argparse.ArgumentParser(description=__doc__)
     sub = a.add_subparsers(dest="cmd", required=True)
@@ -260,6 +203,7 @@ if __name__ == "__main__":
     e = sub.add_parser("export")
     e.add_argument("folder")
     e.add_argument("path")
+    e.add_argument("--format", choices=FORMATS, default="tiff")
     e.add_argument("--compression", choices=PRESETS, default="fast")
     e.add_argument("--device", choices=["cpu", "cuda"])
     args = vars(a.parse_args())
@@ -271,5 +215,6 @@ if __name__ == "__main__":
                 VirtualImage(args["folder"], device=args["device"]),
                 args["path"],
                 compression=args["compression"],
+                format=args["format"],
             )
         )

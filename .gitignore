@@ -20,3 +20,6 @@ Revision-*/
 .story-cache/
 Pair-*/
 Revisit-*/
+GeneralQC-*/
+Seams-*/
+*.ome.zarr/
