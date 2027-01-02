@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Windows RTX 3060 validation and Colab T4 benchmarks · Mosaic Prep 2.0.0</title>
+<title>Windows RTX 3060 validation and Colab T4 benchmarks · Mosaic Prep 2.1.0</title>
 <meta name="description" content="Check what the Windows standalone app ran on a GeForce RTX 3060, compare CPU and T4 timings on Colab, and reproduce both tests.">
 <link rel="icon" href="assets/mosaic.svg">
 <style>
@@ -48,21 +48,46 @@ footer{padding:0 0 38px}
 details{padding-top:16px;margin-top:18px;border-top:1px solid var(--rule)}
 summary{cursor:pointer;font-weight:700;color:var(--violet)}
 code{background:#f4f3fa;padding:1px 4px;overflow-wrap:anywhere}
-@media(max-width:690px){.jump{grid-template-columns:1fr;gap:10px}.jump a{padding:12px 14px}td,th{padding:10px 4px;font-size:13px}thead th{font-size:12px}#colab tr>:last-child,.key{display:none}.links{gap:10px 16px}header{padding-bottom:26px}.wrap{width:94%}nav{font-size:14px}.hardware{line-height:1.5}}
+@media(max-width:690px){.jump{grid-template-columns:1fr;gap:10px}.jump a{padding:12px 14px}td,th{padding:10px 4px;font-size:13px}thead th{font-size:12px}#v21 .bars,#colab tr>:last-child,.key{display:none}.links{gap:10px 16px}header{padding-bottom:26px}.wrap{width:94%}nav{font-size:14px}.hardware{line-height:1.5}}
 @media print{body,header,header p,.tag,header a{background:white;color:black}.jump,nav,footer{display:none}section{break-inside:avoid}#colab{break-before:page}}
 </style>
 </head>
 <body>
 <header><div class="wrap">
-<nav><a href="./#gpu-setup">← Mosaic Prep 2.0.0 tutorial</a><a href="https://github.com/jrlin1001/mosaic-prep/releases/tag/v2.0.0">Stable release</a></nav>
+<nav><a href="./#gpu-setup">← Mosaic Prep 2.1.0 tutorial</a><a href="https://github.com/jrlin1001/mosaic-prep/releases/tag/v2.1.0">Stable release</a></nav>
 <h1>GPU validation and benchmarks</h1>
-<p><span class="tag">1 January 2027</span> · The Windows test checked CUDA execution and numerical results. The Colab experiment measured how much time a GPU saved on the same host.</p>
+<p><span class="tag">1 January 2027</span> · The 2.1.0 benchmark covers all ten cycles with rotation checks and compact export. Earlier GPU tests are labeled with the version and platform used.</p>
 </div></header>
 <main class="wrap">
 <div class="jump">
-<a href="#windows"><b>Windows · GeForce RTX 3060 ↓</b><span>81,052 marker means checked across three datasets</span></a>
-<a href="#colab"><b>Colab · Tesla T4 ↓</b><span>11.00× faster across three Exemplar-002 stages</span></a>
+<a href="#v21" style="grid-column:1/-1"><b>2.1.0 · Full Exemplar-002 run ↓</b><span>40 channels, 43,083 nuclei and a compressed OME-TIFF in 5 min 40 s on a T4</span></a>
+<a href="#windows"><b>2.0 RC1 · Windows RTX 3060 ↓</b><span>81,052 marker means checked across three datasets</span></a>
+<a href="#colab"><b>2.0 beta · Colab T4 ↓</b><span>11.00× faster across three Exemplar-002 stages</span></a>
 </div>
+<section id="v21">
+<div class="label">Mosaic Prep 2.1.0 · Colab Linux · Tesla T4</div>
+<h2>Ten cycles from raw fields to a compressed slide</h2>
+<p class="hardware">Exemplar-002 · 300 fields · 40 channels · 6,192 × 6,225 pixels · Two virtual CPUs · PyTorch 2.7.1 · CUDA 12.6</p>
+<p>With automatic rotation and compact Deflate enabled, Prep measured 43,083 nuclei in <strong>220.792 seconds</strong>. Saving the full-resolution image took another 119.293 seconds. Skip that export if you only need the virtual project and cell measurements.</p>
+<table aria-label="Exemplar-002 T4 processing seconds">
+<thead><tr><th>Stage</th><th>2.0.0 (s)</th><th>2.1.0 (s)</th><th class="bars" style="width:29%">2.0 above · 2.1 below</th></tr></thead>
+<tbody><tr><th scope="row">Registration</th><td>57.835</td><td>60.963</td><td class="bars" aria-hidden="true"><i style="width:48.2%"></i><i style="width:50.8%"></i></td></tr>
+<tr><th scope="row">Segmentation</th><td>65.563</td><td>67.938</td><td class="bars" aria-hidden="true"><i style="width:54.6%"></i><i style="width:56.6%"></i></td></tr>
+<tr><th scope="row">Measurement</th><td>81.371</td><td>91.891</td><td class="bars" aria-hidden="true"><i style="width:67.8%"></i><i style="width:76.6%"></i></td></tr>
+<tr><th scope="row">TIFF export</th><td>71.487</td><td>119.293</td><td class="bars" aria-hidden="true"><i style="width:59.6%"></i><i style="width:99.4%"></i></td></tr>
+</tbody>
+<tfoot><tr class="total"><th scope="row">With export</th><td>276.256</td><td>340.085</td><td class="bars"></td></tr></tfoot>
+</table>
+<p class="hardware">One run per version in separate T4 sessions. Both used supplied illumination profiles and Cellpose 3 nuclei on DNA_1 at 17 px. Times include process startup and file I/O and exclude setup and validation. The 2.0 run used translation registration, raw labels, in-memory measurement and fast Deflate. The 2.1 run reopened compressed masks and checked their integrity. The timing differences combine these changes.</p>
+<h3>What changed with rotation?</h3>
+<p>Cycle 1 stayed fixed. Cycle 2 fell below the motion threshold. Prep corrected cycles 3–10 by 0.011° to 0.028° using CPU rotation estimation. All 270 moving fields registered directly. In 32 matched windows per moving cycle, median residual DNA displacement stayed at 0.224 px. The 95th percentile went from 0.539 to 0.525 px and the maximum rose from 1.265 to 1.300 px.</p>
+<p class="note"><strong>Inspect the seams.</strong> The first cycle contained two disconnected tile groups in both runs. Small residual shifts in tissue-rich windows cannot confirm correct placement between those groups.</p>
+<h3>How much space did compression save?</h3>
+<p>The mask shrank from 154.18 to <strong>1.93 MB</strong> with identical labels. The native TIFF used <strong>1.95 GB</strong>, down 1.36% from the earlier fast export. Registration also changed the image pixels. For routine work, start with fast image export and compact masks.</p>
+<p>Every one of the 1,541,808,000 decoded channel pixels matched the corrected virtual image. Independent CPU calculations reproduced all 1,723,320 GPU marker means exactly. These are numerical checks. Segmentation accuracy requires independent annotations.</p>
+<p>The <a href="https://github.com/jrlin1001/mosaic-prep/actions/runs/53231909911">2.1 Windows checks</a> ran on CPU. The Windows GPU evidence below covers the earlier 2.0 RC1.</p>
+<div class="links"><a href="https://github.com/jrlin1001/mosaic-prep/releases/download/v2.1.0/Mosaic_Prep_2.1.0_GPU_Results.zip">Results, labels and CSV</a><a href="https://github.com/jrlin1001/mosaic-prep/tree/v2.1.0/validation/v21">Per-cycle data</a><a href="https://colab.research.google.com/github/jrlin1001/mosaic-prep/blob/v2.1.0/notebooks/Mosaic_Prep_2.1.0_Exemplar002.ipynb">Repeat in Colab</a><a href="./#rotation">Rotation tutorial</a><a href="./#compression">Compression tutorial</a></div>
+</section>
 <section id="windows">
 <div class="label pass">Windows standalone · 2.0.0-rc.1 · Passed</div>
 <h2>Did the Windows app use the GPU?</h2>

@@ -1,8 +1,8 @@
 # GPU processing
 
-## Windows standalone 2.0.0
+## Windows standalone 2.1.0
 
-[Windows x64 2.0.0](https://github.com/jrlin1001/mosaic-prep/releases/download/v2.0.0/Mosaic-Prep-2.0.0-Windows-x64.zip) · [SHA-256](https://github.com/jrlin1001/mosaic-prep/releases/download/v2.0.0/Mosaic-Prep-2.0.0-Windows-x64.zip.sha256) · [Previous v1.9.0](https://github.com/jrlin1001/mosaic-prep/releases/tag/v1.9.0)
+[Windows x64 2.1.0](https://github.com/jrlin1001/mosaic-prep/releases/download/v2.1.0/Mosaic-Prep-2.1.0-Windows-x64.zip) · [SHA-256](https://github.com/jrlin1001/mosaic-prep/releases/download/v2.1.0/Mosaic-Prep-2.1.0-Windows-x64.zip.sha256) · [Previous v2.0.0](https://github.com/jrlin1001/mosaic-prep/releases/tag/v2.0.0)
 
 Extract the whole Windows package. Launch **Start Mosaic Prep.exe** and open **GPU setup** in the toolbar. CPU mode works offline. The app checks the first visible NVIDIA device using the system driver. You can use CPU indefinitely. No image files are sent to the download service.
 
@@ -21,7 +21,7 @@ The [Windows validation report](https://github.com/jrlin1001/mosaic-prep/blob/v2
 
 On a two-vCPU Colab host the 2.0 beta processed the three timed stages of Exemplar-002 in **103.58 s on a T4 and 1,139.54 s on CPU**. Cellpose accounted for most of the difference. Batch24 took 52.64 s and 54.26 s, respectively. Quick50 took 8.91 s and 8.54 s. These measurements describe Linux and the tested beta revision. The [Windows RTX 3060 check](validation/v20/windows-rtx3060/) confirmed CUDA execution in the standalone RC1 package. It used a smaller Exemplar-002 input and included validation overhead.
 
-[View timings and agreement](https://jrlin1001.github.io/mosaic-prep/benchmark-v2.html) · [Reproduce in Colab](https://colab.research.google.com/github/jrlin1001/mosaic-prep/blob/v2.0.0/notebooks/Mosaic_Prep_v2_Benchmark.ipynb) · [Download measurements and scripts](https://github.com/jrlin1001/mosaic-prep/releases/download/v2.0.0/Mosaic_Prep_v2_Colab_Benchmark.zip) · [Methods and records](validation/v20/colab-t4/)
+[View timings and agreement](https://jrlin1001.github.io/mosaic-prep/benchmark-v2.html) · [Reproduce in Colab](https://colab.research.google.com/github/jrlin1001/mosaic-prep/blob/v2.0.0/notebooks/Mosaic_Prep_v2_Benchmark.ipynb) · [Download measurements and scripts](https://github.com/jrlin1001/mosaic-prep/releases/download/v2.1.0/Mosaic_Prep_v2_Colab_Benchmark.zip) · [Methods and records](validation/v20/colab-t4/)
 
 ## Earlier Windows versions and source installation
 

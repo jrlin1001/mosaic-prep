@@ -11,7 +11,7 @@ from pathlib import Path
 
 import cv2
 import numpy as np
-import tifffile as tf
+from tiff_storage import mask_map
 
 from registration_qc import _pair, _structure
 from segment import sha
@@ -85,8 +85,25 @@ def _coverage(v, ch, rect):
         & (pos[:, 1] <= xs.max())
         & (pos[:, 1] + tw > xs.min())
     )
+    angle = v.angles[j] if hasattr(v, "angles") else 0
+    if angle:
+        from virtual import _rotated_weights
+
+        support = _rotated_weights(th, tw, angle) > 0
     for a, b in pos[keep]:
-        if warped and warped[j]:
+        if angle:
+            # Consult the same valid footprint as the virtual mosaic renderer.
+            if warped and warped[j]:
+                iy, ix = np.rint(ys - a).astype(int), np.rint(xs - b).astype(int)
+                hit = (ix >= 0) & (ix < tw) & (iy >= 0) & (iy < th)
+                mask[hit] |= support[iy[hit], ix[hit]]
+            else:
+                l, r = max(x, b), min(x + w, b + tw)
+                t, d = max(y, a), min(y + h, a + th)
+                mask[t - y : d - y, l - x : r - x] |= support[
+                    t - a : d - a, l - b : r - b
+                ]
+        elif warped and warped[j]:
             mask |= (xs >= b) & (xs <= b + tw - 1) & (ys >= a) & (ys <= a + th - 1)
         else:
             mask[
@@ -263,7 +280,7 @@ def _summarize(grid, stage, v):
 
 
 def _cells(labels, grid, stage, v, strict_channel=None):
-    mask = tf.memmap(labels, mode="r")
+    mask = mask_map(labels)
     try:
         if mask.shape != (v.h, v.w) or mask.dtype.kind != "u":
             raise ValueError("Use an unsigned native-size label TIFF.")

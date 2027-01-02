@@ -271,6 +271,9 @@ if __name__ == "__main__":
     p.add_argument("--basic", action="store_true")
     p.add_argument("--no-reuse", action="store_true")
     p.add_argument("--names", nargs="+")
+    from tiff_storage import PRESETS
+
+    p.add_argument("--mask-compression", choices=PRESETS, default="none")
     args = p.parse_args()
     v = VirtualImage(args.project, device=args.device)
     if args.mode == "append":
@@ -304,6 +307,7 @@ if __name__ == "__main__":
                     segmentation=dict(
                         model=args.model,
                         expansion=args.expansion,
+                        mask_compression=args.mask_compression,
                         device=args.device
                         or (
                             "cpu"

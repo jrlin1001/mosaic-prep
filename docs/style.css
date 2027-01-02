@@ -366,3 +366,12 @@ aside ol .aside-demo a:before{counter-increment:none;content:"";width:9px;height
 @media(min-width:941px) and (max-width:1070px){header nav{gap:20px}.links{gap:15px}.repo{padding-left:12px}}
 @media(min-width:1071px) and (max-width:1190px){header nav{gap:26px}.links{gap:19px}}
 @media(min-width:1191px) and (max-width:1300px){header nav{gap:33px}.links{gap:25px}}
+
+/* The walkthrough uses the same measured fields as validation/v21/rotation.csv. */
+.rotation-example{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:center;border:1px solid #dbd5f6;border-radius:12px;padding:18px;margin:22px 0;background:var(--wash)}
+.rotation-example label{font-weight:700;color:var(--ink)}
+.rotation-example select{padding:9px 14px;border-radius:7px;background:white;border:1px solid #9689cf;color:var(--violet);font:inherit;font-weight:700;cursor:pointer}
+.rotation-example p{grid-column:1/-1;margin:0;font-variant-numeric:tabular-nums}
+.intro .watch{display:flex;width:fit-content}
+.intro .watch+.watch{margin-top:9px}
+@media(max-width:550px){.rotation-example{grid-template-columns:1fr}}

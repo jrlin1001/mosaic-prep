@@ -64,7 +64,29 @@ class FastLayer(LayerRegistration, reg.LayerAligner):
         self.cycle_offset = thumbnail.calculate_cycle_offset(
             ref.reader, self.reader, scale=ref.reader.thumbnail_scale
         )
-        self.corrected_nominal_positions = self.metadata.positions + self.cycle_offset
+        self.pair(self.metadata.positions + self.cycle_offset)
+        mode = getattr(self, "rotation_mode", "off")
+        if mode == "off":
+            return
+        from cycle_rotation import check, rotate, centers
+
+        self.rotation = check(self)
+        if mode == "auto" and self.rotation["status"] == "detected":
+            angle = self.rotation["angle_deg"]
+            self.reader.thumbnail = rotate(self.reader.thumbnail, angle)
+            self.cycle_offset = thumbnail.calculate_cycle_offset(
+                ref.reader, self.reader, scale=ref.reader.thumbnail_scale
+            )
+            self.reader.angle = angle
+            self.reader.cached.cache_clear()
+            self.pair(centers(self, angle, self.cycle_offset))
+            self.rotation.update(applied_deg=angle, status="corrected")
+        else:
+            self.pair(self.metadata.positions + self.cycle_offset)
+
+    def pair(self, positions):
+        ref = self.reference_aligner
+        self.corrected_nominal_positions = positions
         pos = ref.metadata.positions
         tree = cKDTree(pos)
         dist, inds = tree.query(self.corrected_nominal_positions, k=2)
@@ -173,6 +195,7 @@ class Reader(reg.Reader):
         self.files = group["files"]
         self.group = group
         self.anchor = cfg["anchor"]
+        self.angle = 0.0
         capacity = max(
             2,
             int(
@@ -184,7 +207,12 @@ class Reader(reg.Reader):
         self.cached = lru_cache(maxsize=capacity)(self.load)
 
     def load(self, series, c):
-        return plane(self.group, series, c)
+        img = plane(self.group, series, c)
+        if self.angle:
+            from cycle_rotation import rotate
+
+            return rotate(img, self.angle)
+        return img
 
     def read(self, series, c):
         return self.cached(series, c) if c == self.anchor else self.load(series, c)
@@ -307,6 +335,7 @@ def align(groups, cfg, folder, log, parent=None, *, moving_anchor=None):
                 )
         else:
             a = FastLayer(reader, ref, **params)
+            a.rotation_mode = cfg.get("rotation", "off")
             a.workers = cfg["workers"]
             a.run()
             info.update(
@@ -314,6 +343,19 @@ def align(groups, cfg, folder, log, parent=None, *, moving_anchor=None):
                 predicted_tiles=int(a.discard.sum()),
                 estimated=np.flatnonzero(a.discard).tolist(),
             )
+            if a.rotation_mode != "off":
+                r = info["rotation"] = a.rotation
+                angle = r["angle_deg"]
+                detail = "" if angle is None else f" {angle:+.4f}°"
+                level = (
+                    "warning"
+                    if r["status"] in ("detected", "inconclusive")
+                    else "align"
+                )
+                log(
+                    level,
+                    f"{tag} · rotation {r['status']}{detail} · {r['valid']}/{r['sampled']} usable tiles",
+                )
             if a.discard.any():
                 log(
                     "warning",

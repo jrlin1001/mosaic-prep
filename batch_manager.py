@@ -10,6 +10,7 @@ from pathlib import Path
 from PIL import Image
 
 import batch
+from tiff_storage import PRESETS
 
 _LOCK = threading.Lock()
 DEFAULT = dict(
@@ -19,11 +20,17 @@ DEFAULT = dict(
     size=256,
     story=8,
     ome=False,
+    ome_compression="fast",
+    mask_compression="none",
+    rotation="input",
     correction="input",
     fit="input",
     image_qc=True,
 )
 _CHOICES = dict(
+    ome_compression=PRESETS,
+    mask_compression=PRESETS,
+    rotation=("input", "check", "auto", "off"),
     analysis=("off", "quant", "nuclei", "cyto3", "watershed"),
     correction=("input", "fit", "none", "supplied"),
     fit=("input", "off", "rigid", "similarity", "affine", "deformable"),
@@ -85,7 +92,9 @@ def configure(slides, settings=None, device="cpu"):
             opts["device"] = device
             if row["kind"] == "raw" and cfg["correction"] != "input":
                 opts["correction"] = cfg["correction"]
-            for name in ("analysis", "image_qc", "story", "ome"):
+            if row["kind"] == "raw" and cfg["rotation"] != "input":
+                opts["rotation"] = cfg["rotation"]
+            for name in ("analysis", "image_qc", "story", "ome", "ome_compression"):
                 row.pop(name, None)
             method = cfg["analysis"]
             if method == "quant":
@@ -95,12 +104,18 @@ def configure(slides, settings=None, device="cpu"):
                     mode="both",
                     segmentation=dict(model=method, diameter=cfg["diameter"]),
                 )
+                if cfg["mask_compression"] != "none":
+                    row["analysis"]["segmentation"]["mask_compression"] = cfg[
+                        "mask_compression"
+                    ]
             if cfg["image_qc"]:
                 row["image_qc"] = dict(grid=cfg["grid"], size=cfg["size"])
             if cfg["story"]:
                 row["story"] = dict(scale=cfg["story"])
             if cfg["ome"]:
                 row["ome"] = True
+                if cfg["ome_compression"] != "fast":
+                    row["ome_compression"] = cfg["ome_compression"]
             if cfg["fit"] == "off":
                 row.pop("histology", None)
             elif cfg["fit"] != "input" and "histology" in row:
