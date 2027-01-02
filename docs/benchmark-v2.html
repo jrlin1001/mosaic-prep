@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Windows RTX 3060 validation and Colab T4 benchmarks · Mosaic Prep 2.1.0</title>
-<meta name="description" content="Compare the Mosaic Prep 2.1.0 Windows RTX 3060 and Colab T4 runs on Exemplar-002, including stage timings, rotation, compression and segmentation agreement.">
+<title>Mosaic Prep 2.2.0 · Colab T4 benchmarks and earlier RTX 3060 validation</title>
+<meta name="description" content="Compare two versions on all ten Exemplar-002 cycles in Colab and review the earlier Windows RTX 3060 validation.">
 <link rel="icon" href="assets/mosaic.svg">
 <style>
 @font-face{font-family:Inter;src:url(assets/400Regular.woff);font-weight:400;font-display:swap}
@@ -61,17 +61,38 @@ code{background:#f4f3fa;padding:1px 4px;overflow-wrap:anywhere}
 </head>
 <body>
 <header><div class="wrap">
-<nav><a href="./#gpu-setup">← Mosaic Prep 2.1.0 tutorial</a><a href="https://github.com/jrlin1001/mosaic-prep/releases/tag/v2.1.0">Stable release</a></nav>
+<nav><a href="./#gpu-setup">← Mosaic Prep 2.2.0 tutorial</a><a href="https://github.com/jrlin1001/mosaic-prep/releases/tag/v2.2.0">Stable release</a></nav>
 <h1>GPU validation and benchmarks</h1>
-<p><span class="tag">2 January 2027</span> · The 2.1.0 benchmark covers all ten cycles with rotation checks and compact export. Earlier GPU tests are labeled with the version and platform used.</p>
+<p><span class="tag">2 January 2027</span> · Start with the same-session T4 comparison for 2.2.0. Windows GPU measurements below are from earlier releases.</p>
 </div></header>
 <main class="wrap">
 <div class="jump">
+<a href="#v22"><b>2.2.0 vs 2.1.0 · Colab T4 ↓</b><span>QC, seams, lossless TIFF and multiscale output</span></a>
 <a href="#v21-windows"><b>2.1.0 · RTX 3060 vs T4 ↓</b><span>Compare the same ten cycles on Windows and Colab</span></a>
 <a href="#v21"><b>2.1.0 vs 2.0.0 · Colab T4 ↓</b><span>Review rotation, storage and runtime across versions</span></a>
 <a href="#windows"><b>2.0 RC1 · Windows RTX 3060 ↓</b><span>81,052 marker means checked across three datasets</span></a>
 <a href="#colab"><b>2.0 beta · Colab T4 ↓</b><span>11.00× faster across three Exemplar-002 stages</span></a>
 </div>
+<section id="v22">
+<div class="label">2.2.0 · Exemplar-002 · Colab Tesla T4</div>
+<h2>All ten cycles in 5 min 4 s with native export</h2>
+<p>The same workflow took 5.9% less time than 2.1.0. Assembly and native TIFF export improved, while measurement and independent verification took longer. Both runs produced identical nuclear labels and all 40 decoded planes matched.</p>
+<div style="overflow-x:auto"><table aria-label="Colab wall time in seconds"><thead><tr><th>Stage</th><th>2.1.0 (s)</th><th>2.2.0 (s)</th><th>Change</th></tr></thead><tbody>
+<tr><th scope="row">Assembly</th><td>57.289</td><td>44.773</td><td>-21.8%</td></tr>
+<tr><th scope="row">Cellpose</th><td>65.005</td><td>62.244</td><td>-4.2%</td></tr>
+<tr><th scope="row">Measurement</th><td>87.672</td><td>90.820</td><td>+3.6%</td></tr>
+<tr><th scope="row">Native TIFF</th><td>112.895</td><td>105.923</td><td>-6.2%</td></tr>
+<tr><th scope="row">Verification¹</th><td>74.690</td><td>89.986</td><td>+20.5%</td></tr>
+<tr><th scope="row">Through measurement</th><td>209.966</td><td>197.837</td><td>-5.8%</td></tr>
+<tr><th scope="row">With native TIFF</th><td>322.861</td><td>303.760</td><td>-5.9%</td></tr>
+</tbody></table></div>
+<p class="hardware">¹ Totals exclude verification, setup and optional stages. One run per version in the same session, 2.1.0 first. Caching may favor the second run. The older 340.085 s baseline below comes from a separate session.</p>
+<p>Both runs used supplied profiles, automatic rotation, CUDA Cellpose, CUDA measurement and compact Deflate. Each checked 1,723,320 marker means across 43,083 nuclei with zero error.</p>
+<h3>Extra stages in 2.2.0</h3>
+<p>General QC took 81.4 s and seam testing took 28.3 s. Pyramidal TIFF took 159.8 s (2.59 GB) and OME-Zarr took 372.5 s (2.64 GB). All 400 channel-level checks across both formats matched.</p>
+<p class="note">Review two disconnected tile groups, 11 registration regions and 17 flagged channels. Prep rejected the only proposed move because it worsened alignment. A synthetic control recovered a 4 px shift.</p>
+<div class="links"><a href="benchmark-22.html">Explore the full QC report</a> · <a href="https://github.com/jrlin1001/mosaic-prep/releases/download/v2.2.0/Mosaic_Prep_2.2.0_GPU_Results.zip">Download results ZIP</a> · <a href="https://colab.research.google.com/github/jrlin1001/mosaic-prep/blob/v2.2.0/notebooks/Mosaic_Prep_2.2.0_Exemplar002.ipynb">Repeat in Colab</a> · <a href="./#demo">Watch demo</a></div>
+</section>
 <section id="v21-windows">
 <div class="label pass">2.1.0 · Windows standalone · Automated checks passed</div>
 <h2>RTX 3060 vs T4 on all ten cycles</h2>

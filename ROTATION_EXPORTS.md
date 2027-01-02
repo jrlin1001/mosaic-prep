@@ -1,10 +1,10 @@
 # Cycle rotation and lossless TIFF export
 
-Included in [Mosaic Prep 2.1.0](https://github.com/jrlin1001/mosaic-prep/releases/tag/v2.1.0). [Full ten-cycle RTX 3060 and T4 results](validation/v21/) · [Interactive walkthrough](https://jrlin1001.github.io/mosaic-prep/#rotation)
+Introduced in [Mosaic Prep 2.1.0](https://github.com/jrlin1001/mosaic-prep/releases/tag/v2.1.0). [Full ten-cycle RTX 3060 and T4 results](validation/v21/) · [Interactive walkthrough](https://jrlin1001.github.io/mosaic-prep/#rotation)
 
 ## Check rotation before correcting a cycle
 
-1. Choose **New assembly** and load multi-cycle raw tiles. Select a repeated, structured marker such as DNA for registration.
+1. Choose **Raw tiles** and load multi-cycle raw tiles. Select a repeated, structured marker such as DNA for registration.
 2. Under **Cycle rotation**, keep **Check only** for the first pass. Review the estimated correction in degrees, motion in pixels at a tile corner and number of usable fields. Positive correction angles are counterclockwise. The first cycle remains fixed.
 3. For a consistent rotation, build a new assembly with **Correct when confident**. Check registration across the center, edges and seams. Rotation interpolates intensities and can leave uncovered pixels near the outer boundary. Use **Off** to skip the check.
 
@@ -16,7 +16,9 @@ For corrected cycles, Prep updates the field centers and refines translations wi
 
 ## Save full-resolution images and masks
 
-- **Share → Export image**. Choose compression and click **All channels · OME-TIFF**. Prep writes a tiled, single-resolution BigTIFF with all channels at native pixel size, independently of the HTML story settings. The same preset applies to a new native TIFF review in Mosaic Data.
+For multiscale TIFF and OME-Zarr, see the [2.2.0 export guide](V22.md#export-the-registered-image).
+
+- **Share → Export image**. Select **OME-TIFF · full resolution**, choose compression and click **All channels · OME-TIFF**. Prep writes a tiled, single-resolution BigTIFF with all channels at native pixel size, independently of the HTML story settings. The same preset applies to a new native TIFF review in Mosaic Data.
 - **Measure → Cell analysis**. Choose **Saved mask** for new segmentation runs. New interactive runs default to compact Deflate. In cell results, export another mask copy in any preset without changing the active labels or their checksum.
 - **Batch Manager**. Choose rotation, saved mask compression and full-resolution OME-TIFF compression separately. Enable image export to write the TIFF. Existing recipes can keep their previous settings.
 
