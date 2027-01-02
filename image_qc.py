@@ -241,7 +241,7 @@ _STYLE = """
 *{box-sizing:border-box}body{margin:0;background:#f5f6fb;color:#252437;font:15px/1.55 system-ui,sans-serif;font-variant-numeric:tabular-nums}
 header{background:#1e1c38;color:white;padding:32px 0}header b{color:#89efd0;letter-spacing:2px;font-size:12px}
 main,header>div{width:min(1180px,94%);margin:auto}h1,h2,h3,figure,p{margin:0}h1{font-size:34px;letter-spacing:-1px}
-h2{margin:28px 0 8px}h3{font-size:18px}p{max-width:95ch;margin:7px 0}header p{color:#ded9ff}a{color:#563dae}
+h2{margin:28px 0 8px}h3{font-size:18px}p{max-width:55em;margin:7px 0}header p{color:#ded9ff}a{color:#563dae}
 nav,.panels{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start}nav{margin:15px 0}
 section,.table,details{background:white;border-radius:13px;border:1px solid #dedeea;margin:13px 0;break-inside:avoid}
 section,details{padding:18px}summary{cursor:pointer;font-weight:650}.table{overflow:auto}
