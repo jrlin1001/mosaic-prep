@@ -1,0 +1,17 @@
+{
+  "image_sha256": "51f86b8ef38ba60fb1f08ca37a67ca5856d30c8b8b937455a268774c346c630b",
+  "image_bytes": 1945346824,
+  "raw_pixel_bytes": 3083616000,
+  "shape": [
+    40,
+    6225,
+    6192
+  ],
+  "mask_raw_sha256": "a3dff55ad31e006d78ec43ba82272584e8cb93d93ea2a2baec251527153c3960",
+  "mask_bytes": 1930205,
+  "uncompressed_mask_bytes": 154184896,
+  "nuclei": 43083,
+  "diff_pixels": 0,
+  "max_error": 0.0,
+  "measurements": 1723320
+}

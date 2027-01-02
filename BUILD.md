@@ -5,7 +5,7 @@ Run from a clean source checkout on a 64-bit Windows machine with Python 3.12. T
 ```powershell
 python -m pip install uv ziglang==0.13.0
 python windows/build.py
-Expand-Archive -LiteralPath dist/Mosaic-Prep-2.0.0-Windows-x64.zip -DestinationPath dist/check
+Expand-Archive -LiteralPath dist/Mosaic-Prep-2.1.0-Windows-x64.zip -DestinationPath dist/check
 Set-Location 'dist/check/Mosaic Prep'
 & '.\Start Mosaic Prep.exe' --check
 .\runtime\python.exe -I -X utf8 -u app\validation\v05\windows_exemplar.py --cellpose

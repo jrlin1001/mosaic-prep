@@ -1,0 +1,15 @@
+{
+  "gpu": "name, memory.total [MiB], driver_version\nTesla T4, 15360 MiB, 580.82.07\n",
+  "cpu": "model name\t: Intel(R) Xeon(R) CPU @ 2.00GHz",
+  "cpus": [
+    0,
+    1
+  ],
+  "python": "3.12.3 (main, Dec 15 2026, 18:28:39) [GCC 13.3.0]",
+  "when": "Sat Jan  2 02:00:55 2027",
+  "revision": "7e879a753f00e38ec4a677ba83b92774b3032052",
+  "input_files": 31,
+  "rotation": "auto",
+  "mask_compression": "compact",
+  "image_compression": "compact"
+}

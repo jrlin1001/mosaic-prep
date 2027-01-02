@@ -1,0 +1,5 @@
+stage,wall_s,gpu_used_mib,rss_mib,exit,v20_wall_s
+assembly,60.963,381,1760,0,57.835
+segmentation,67.938,2649,2076,0,65.563
+measurement,91.891,235,1560,0,81.371
+export,119.293,203,1698,0,71.487

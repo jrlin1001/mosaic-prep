@@ -1,6 +1,6 @@
 # Cycle rotation and lossless TIFF export
 
-These features are included in the 2.1.0 test build. The Windows v2.0.0 download predates them.
+Included in [Mosaic Prep 2.1.0](https://github.com/jrlin1001/mosaic-prep/releases/tag/v2.1.0). [Full ten-cycle T4 benchmark](validation/v21/) · [Interactive walkthrough](https://jrlin1001.github.io/mosaic-prep/#rotation)
 
 ## Check rotation before correcting a cycle
 

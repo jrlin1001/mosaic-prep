@@ -1,0 +1,10 @@
+{
+  "run_id": 53231909911,
+  "commit": "7e879a753f00e38ec4a677ba83b92774b3032052",
+  "windows_bytes": 495489682,
+  "windows_sha256": "2d8f1edb92dc90685f95d27a655c2a13de717d1869a3b5c48c8928bbadbdd576",
+  "linux_run_id": 53234048489,
+  "linux_commit": "b7c7ddaec8c113fbc10c396df24cefca1f73da23",
+  "benchmark_sha256": "e0c3b56b58ea81431d40ba5a17f58b36020f512cfab59e97ae56d88bd89427aa",
+  "notebook_sha256": "ad4eff6bd7ff69d0ce17e193dc752d9edacd9536c395b5fe603c369f2b7faa40"
+}

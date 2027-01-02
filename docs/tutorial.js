@@ -322,3 +322,15 @@ function revisitExample() {
 pairComparison();
 revisitExample();
 trackSection();
+
+const exampleCycle = byId('example-cycle');
+function reportRotation() {
+  const { angle, corner, action } = exampleCycle.selectedOptions[0].dataset;
+  const decision = action === 'corrected'
+    ? 'Prep applied the correction and refined the tile positions.'
+    : 'Below 0.1 px, Prep left the cycle unrotated.';
+  byId('example-result').textContent =
+    `Cycle ${exampleCycle.value} · ${angle}° estimated correction · ${corner} px at a corner · 7 of 7 fields usable. ${decision}`;
+}
+exampleCycle.addEventListener('change', reportRotation);
+reportRotation();
