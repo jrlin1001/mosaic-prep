@@ -21,14 +21,17 @@ DEFAULT = dict(
     story=8,
     ome=False,
     ome_compression="fast",
+    ome_format="tiff",
     mask_compression="none",
     rotation="input",
     correction="input",
     fit="input",
     image_qc=True,
+    general_qc=False,
 )
 _CHOICES = dict(
     ome_compression=PRESETS,
+    ome_format=("tiff","pyramid","zarr"),
     mask_compression=PRESETS,
     rotation=("input", "check", "auto", "off"),
     analysis=("off", "quant", "nuclei", "cyto3", "watershed"),
@@ -48,8 +51,11 @@ def recipe(data):
     for name, low, high in (("grid", 1, 12), ("size", 64, 512), ("diameter", 5, 100)):
         if type(cfg[name]) is not int or not low <= cfg[name] <= high:
             raise ValueError(f"Choose {name} between {low} and {high}.")
-    if any(type(cfg[k]) is not bool for k in ("ome", "image_qc")):
+    if any(type(cfg[k]) is not bool for k in ("ome", "image_qc", "general_qc")):
         raise ValueError("Invalid export or QC selection.")
+    if cfg["ome"]:
+        from multiscale import validate
+        validate(cfg["ome_format"],cfg["ome_compression"])
     return cfg
 
 
@@ -94,7 +100,7 @@ def configure(slides, settings=None, device="cpu"):
                 opts["correction"] = cfg["correction"]
             if row["kind"] == "raw" and cfg["rotation"] != "input":
                 opts["rotation"] = cfg["rotation"]
-            for name in ("analysis", "image_qc", "story", "ome", "ome_compression"):
+            for name in ("analysis", "image_qc", "story", "ome", "ome_compression", "ome_format"):
                 row.pop(name, None)
             method = cfg["analysis"]
             if method == "quant":
@@ -110,10 +116,14 @@ def configure(slides, settings=None, device="cpu"):
                     ]
             if cfg["image_qc"]:
                 row["image_qc"] = dict(grid=cfg["grid"], size=cfg["size"])
+                if cfg["general_qc"]:
+                    row["image_qc"]["general"] = True
             if cfg["story"]:
                 row["story"] = dict(scale=cfg["story"])
             if cfg["ome"]:
                 row["ome"] = True
+                if cfg["ome_format"] != "tiff":
+                    row["ome_format"] = cfg["ome_format"]
                 if cfg["ome_compression"] != "fast":
                     row["ome_compression"] = cfg["ome_compression"]
             if cfg["fit"] == "off":
@@ -297,7 +307,9 @@ def card(root, slide, thumbs=True):
                 for c in q["channels"]
             ],
         )
-        if q["flagged_channels"]:
+        if q.get("schema") == "mosaic-prep.general-qc/1":
+            warnings.extend(note for note in q["review"] if note not in warnings)
+        elif q["flagged_channels"]:
             warnings.append(
                 f"{q['flagged_channels']} channel{'s' if q['flagged_channels'] != 1 else ''} flagged"
             )

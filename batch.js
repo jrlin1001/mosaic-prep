@@ -52,10 +52,12 @@
        <div class="bm-twin"><label>H&amp;E registration<select id="bFit"><option value="input">As listed</option><option value="affine">Affine</option><option value="similarity">Similarity</option><option value="rigid">Rigid</option><option value="deformable">Local refinement</option><option value="off">Skip</option></select></label>
        <label>Raw illumination<select id="bCorrection"><option value="input">As listed</option><option value="fit">BaSiCPy</option><option value="supplied">Supplied</option><option value="none">None</option></select></label></div>
        <div class="bm-line bm-checks"><label><input type="checkbox" id="bQC" checked> Image QC</label>
-       <label><input type="checkbox" id="bOme"> OME-TIFF</label></div>
+       <label><input type="checkbox" id="bOme"> Export image</label></div>
        <label>Raw cycle rotation<select id="bRotation"><option value="input">As listed</option><option value="off">Off</option><option value="check">Check only</option><option value="auto">Correct when confident</option></select></label>
        <label id="bMaskRow">Saved mask<select id="bMaskCompression"><option value="fast">Deflate · fast</option><option value="compact" selected>Deflate · compact</option><option value="lzw">LZW</option><option value="none">Uncompressed</option></select></label>
-       <label id="bOmeRow">Full-resolution OME-TIFF<select id="bOmeCompression"><option value="fast" selected>Deflate · fast</option><option value="compact">Deflate · compact</option><option value="lzw">LZW</option><option value="none">Uncompressed</option></select></label>
+       <label id="bFormatRow">Image format<select id="bFormat"><option value="tiff">OME-TIFF · full resolution</option><option value="pyramid">OME-TIFF · pyramidal</option><option value="zarr">OME-Zarr · multiscale</option></select></label>
+       <label id="bOmeRow">Image compression<select id="bOmeCompression"><option value="fast" selected>Deflate · fast</option><option value="compact">Deflate · compact</option><option value="lzw">LZW</option><option value="none">Uncompressed</option></select></label>
+       <label id="bGeneralRow"><input id="bGeneral" type="checkbox"> Include registration, seams and cells in General QC</label>
        <div class="bm-twin" id="bQOpts"><label>Windows per axis<input id="bGrid" type="number" min="1" max="12" value="2"></label><label>Width in pixels<input id="bSize" type="number" min="64" max="512" value="256"></label></div>
        <label>Mosaic story<select id="bScale"><option value="0">Skip export</option></select></label>
      </div>
@@ -147,31 +149,34 @@
  all('[data-source]').forEach(b=>b.onclick=()=>sourceMode(b.dataset.source))
  pick($('bChoose'),$('bSource'),()=>source!=='folder')
  pick($('bFolder'),$('bOutput'),false)
- const defaultRecipe={analysis:'off',diameter:17,grid:2,size:256,story:8,ome:false,rotation:'input',ome_compression:'fast',mask_compression:'compact',correction:'input',fit:'input',image_qc:true}
+ const defaultRecipe={analysis:'off',diameter:17,grid:2,size:256,story:8,ome:false,ome_format:'tiff',rotation:'input',ome_compression:'fast',mask_compression:'compact',correction:'input',fit:'input',image_qc:true,general_qc:false}
  for(const n of [1,2,4,8,16,32,64,128])$('bScale').add(new Option(n===1?'Full resolution':n+'× downsampled',n))
  for(let n=2;n<=8;n++)$('bSlots').add(new Option('Up to '+n,n))
  function settings(){
    if($('bTemplate').value==='plan')return null
    return {analysis:$('bAnalysis').value,diameter:Number($('bDia').value),grid:Number($('bGrid').value),
      size:Number($('bSize').value),story:Number($('bScale').value),ome:$('bOme').checked,
-     rotation:$('bRotation').value,ome_compression:$('bOmeCompression').value,mask_compression:$('bMaskCompression').value,
-     correction:$('bCorrection').value,fit:$('bFit').value,image_qc:$('bQC').checked}
+     rotation:$('bRotation').value,ome_format:$('bFormat').value,ome_compression:$('bOmeCompression').value,mask_compression:$('bMaskCompression').value,
+     correction:$('bCorrection').value,fit:$('bFit').value,image_qc:$('bQC').checked,general_qc:$('bGeneral').checked}
  }
  function recipeInfo(){
    const t=$('bTemplate').value,plan=t==='plan'
    show('bRecipe',!plan);show('bSaveTemplate',!plan);show('bDeleteTemplate',t.startsWith('saved'))
    show('bDiaRow',!['off','quant'].includes($('bAnalysis').value))
    show('bMaskRow',!['off','quant'].includes($('bAnalysis').value))
-   show('bOmeRow',$('bOme').checked)
-   show('bQOpts',$('bQC').checked)
+   show('bOmeRow',$('bOme').checked);show('bFormatRow',$('bOme').checked)
+   const zarr=$('bFormat').value==='zarr',codec=$('bOmeCompression')
+   codec.querySelector('[value=lzw]').disabled=zarr
+   if(zarr&&codec.value==='lzw')codec.value='fast'
+   show('bQOpts',$('bQC').checked);show('bGeneralRow',$('bQC').checked)
    txt('bRecipeInfo',plan?'Use the processing and output settings in each imported slide. Choose another template to override them.':
      (modified?'Modified settings. ':'')+'Applies to every slide. H&E runs only for listed companions.')
  }
  function chooseRecipe(t){
    field('bTemplate',t)
    const c=t.startsWith('saved')?templates[Number(t.slice(5))].settings:{...defaultRecipe,...(t==='mask'?{analysis:'quant',story:2}:{})}
-   for(const [id,val] of Object.entries({bRotation:c.rotation,bMaskCompression:c.mask_compression,bOmeCompression:c.ome_compression,bAnalysis:c.analysis,bDia:c.diameter,bGrid:c.grid,bSize:c.size,bScale:c.story,bCorrection:c.correction,bFit:c.fit}))field(id,val)
-   $('bOme').checked=c.ome;$('bQC').checked=c.image_qc
+   for(const [id,val] of Object.entries({bRotation:c.rotation,bFormat:c.ome_format||'tiff',bMaskCompression:c.mask_compression,bOmeCompression:c.ome_compression,bAnalysis:c.analysis,bDia:c.diameter,bGrid:c.grid,bSize:c.size,bScale:c.story,bCorrection:c.correction,bFit:c.fit}))field(id,val)
+   $('bOme').checked=c.ome;$('bQC').checked=c.image_qc;$('bGeneral').checked=!!c.general_qc
    modified=false;show('bNameRow',false);recipeInfo();capacity()
  }
  async function refreshTemplates(opts={}){
@@ -379,7 +384,7 @@
  const count=n=>n==null?'—':n.toLocaleString()
  const fmt=(n,m=3)=>n==null?'—':n.toFixed(m)
  const pct=n=>n==null?'—':(n*100).toFixed(1)+'%'
- const stage=n=>({histology:'H&E registration',image_qc:'Image QC',quant:'Quantify',segment:'Segment',open:'Open project',assemble:'Assemble',story:'Mosaic story',ome:'OME-TIFF',import:'Import'}[n]||String(n||'').replace('append-','Append '))
+ const stage=n=>({histology:'H&E registration',image_qc:'Image QC',quant:'Quantify',segment:'Segment',open:'Open project',assemble:'Assemble',story:'Mosaic story',ome:'Image export',import:'Import'}[n]||String(n||'').replace('append-','Append '))
  function progress(value,max){
     const bar=el('progress');bar.max=max;bar.value=value;return bar
  }

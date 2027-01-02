@@ -155,6 +155,7 @@ def reopen(folder, device=None):
         names=v.names,
         cycles=[j + 1 for j, c in v.channels],
         pixel=v.settings["pixel"],
+        bytes_per_pixel=v.dtype.itemsize,
         positions=v.positions[0].tolist(),
         tile=v.groups[0]["size"],
         correction=v.settings["correction"],
@@ -190,6 +191,7 @@ def start(task, d):
             qc=None,
             review=None,
             imageqc=None,
+            generalqc=None,
             ome=None,
             mask_copy=None,
             running=True,
@@ -210,6 +212,8 @@ def start(task, d):
                 "refreshqc",
                 "background",
                 "imageqc",
+                "generalqc",
+                "seamfix",
                 "qcscan",
                 "qcrevise",
                 "append",
@@ -290,6 +294,19 @@ def start(task, d):
                     log=report,
                 )
                 reopen(corrected.folder, active.settings.get("device", "cpu"))
+            elif task == "generalqc":
+                from general_qc import scan
+
+                dest = active.folder / ("GeneralQC-" + uid())
+                result = scan(active, dest, grid=d.get("grid", 4), size=d.get("size", 256), log=report)
+                with lock:
+                    state["generalqc"] = dict(result, url=dest.name + "/index.html")
+            elif task == "seamfix":
+                from seams import revise
+
+                dest = active.folder.parent / ("Seams-" + uid())
+                revise(active, dest, log=report)
+                reopen(dest, active.settings.get("device", "cpu"))
             elif task == "imageqc":
                 from image_qc import scan
 
@@ -399,15 +416,20 @@ def start(task, d):
             elif task == "ome":
                 from stitched import export_ome
 
+                fmt = d.get("format", "tiff")
+                suffix = ".ome.zarr" if fmt == "zarr" else ".ome.tiff"
                 output = export_ome(
                     active,
-                    active.folder / ("Combined-" + uid() + ".ome.tiff"),
+                    active.folder / ("Combined-" + uid() + suffix),
                     report,
+                    format=fmt,
                     compression=d.get("compression", "fast"),
                 )
+                size = (sum(f.stat().st_size for f in output.rglob("*") if f.is_file())
+                        if fmt == "zarr" else output.stat().st_size)
                 with lock:
                     state["ome"] = str(output)
-                    state["ome_bytes"] = output.stat().st_size
+                    state["ome_bytes"] = size
             elif task == "review":
                 from review import prepare, launch
 
@@ -762,6 +784,8 @@ def api(task, d):
         "refreshqc",
         "background",
         "imageqc",
+        "generalqc",
+        "seamfix",
         "qcscan",
         "qcrevise",
         "stitched",
@@ -826,7 +850,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_error(404)
         mime = "text/html"
         image_report = re.fullmatch(
-            r"(ImageQC-[0-9]{8}-[0-9]{6}-[a-f0-9]{4})/(index[.]html|channels[.]csv|windows[.]csv|summary[.]json)",
+            r"((?:ImageQC|GeneralQC)-[0-9]{8}-[0-9]{6}-[a-f0-9]{4})/(index[.]html|channels[.]csv|windows[.]csv|summary[.]json|cycles[.]csv|regions[.]csv|seams[.]csv)",
             self.path[len(prefix) :],
         )
         if (

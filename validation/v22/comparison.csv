@@ -1,0 +1,8 @@
+stage,v21,v22,speedup_v22
+assembly,57.289,44.773,1.28
+segmentation,65.005,62.244,1.044
+measurement,87.672,90.82,0.965
+export,112.895,105.923,1.066
+verify,74.69,89.986,0.83
+through_quantification,209.966,197.837,1.061
+with_native_tiff,322.861,303.76,1.063

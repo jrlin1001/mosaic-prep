@@ -56,7 +56,7 @@ dialog:has(#comparePage:not([hidden])){width:min(1160px,96vw)}
 </style><link rel="stylesheet" href="qc.css"><link rel="stylesheet" href="followup.css">
 <link rel="stylesheet" href="desk.css"><link rel="stylesheet" href="importdesk.css"><link rel="stylesheet" href="qcdesk.css"><link rel="stylesheet" href="pairview.css"><link rel="stylesheet" href="batch.css"><link rel="stylesheet" href="resources.css"><link rel="stylesheet" href="gpu.css">
 <header>
-<div class="brand"><svg width="33" height="34" viewBox="0 0 32 32" fill="none" stroke-width="2.5" stroke-linejoin="round"><path d="M2 21l14 8 14-8" stroke="#61e6c3"/><path d="M2 15l14 8 14-8" stroke="#ff6998"/><path d="M2 9l14 8 14-8-14-7z" stroke="#b9a3ff" fill="#3c3356"/></svg><div>Mosaic <span>Prep</span></div></div><span class="tag wide">v2.1.0</span>
+<div class="brand"><svg width="33" height="34" viewBox="0 0 32 32" fill="none" stroke-width="2.5" stroke-linejoin="round"><path d="M2 21l14 8 14-8" stroke="#61e6c3"/><path d="M2 15l14 8 14-8" stroke="#ff6998"/><path d="M2 9l14 8 14-8-14-7z" stroke="#b9a3ff" fill="#3c3356"/></svg><div>Mosaic <span>Prep</span></div></div><span class="tag wide">v2.2.0</span>
 <span class="pipe" id="namePipe" hidden></span><b id="name" class="clip" hidden></b>
 <div class="grow"></div><select id="device" aria-label="Compute device" title="Local processing"><option value="cpu">CPU</option><option disabled value="cuda">CUDA GPU</option></select>
 <div id="projectNav" hidden>
@@ -122,7 +122,7 @@ dialog:has(#comparePage:not([hidden])){width:min(1160px,96vw)}
 </div>
 </div>
 <div id="reviewPane" class="railPane" hidden>
-<div class="qcActions"><button id="qcOpen">Registration QC</button><button id="iqOpen">Image QC</button><button id="refreshQC" hidden>Refresh cycle QC</button><a id="cycleReport" hidden class="link" href="adaptive/index.html" target="_blank" rel="noreferrer">Cycle report</a></div>
+<div class="qcActions"><button id="generalOpen" class="primary">General QC</button><button id="qcOpen">Registration QC</button><button id="iqOpen">Image QC</button><button id="refreshQC" hidden>Refresh cycle QC</button><a id="cycleReport" hidden class="link" href="adaptive/index.html" target="_blank" rel="noreferrer">Cycle report</a></div>
 <details id="lastSurvey" hidden><summary id="lastSurveySummary"></summary>
 <p id="surveyStats"></p><div class="row"><select id="surveyMarker" aria-label="Marker to inspect"></select><button id="surveyJump">View</button></div>
 <small>View the representative tissue crop used in the report. Flags summarize all sampled windows.</small>
@@ -137,7 +137,7 @@ dialog:has(#comparePage:not([hidden])){width:min(1160px,96vw)}
 <p id="methodSummary"></p><button id="measureData">Open in Mosaic Data</button></section>
 </div>
 <div id="sharePane" class="railPane" hidden>
-<section><h3>Image</h3><h2>Share your slide</h2><p>Create an offline Mosaic Viewer story or write all channels to a full-resolution OME-TIFF.</p><div id="shareChannels"></div>
+<section><h3>Image</h3><h2>Share your slide</h2><p>Create an offline Mosaic Viewer story or export all channels as OME-TIFF or OME-Zarr.</p><div id="shareChannels"></div>
 <button id="export" class="primary" disabled>Export image</button></section>
 <section><h3>Cell measurements</h3><h2>Mosaic Data</h2><p id="handoffInfo"></p><div id="impactSummary"></div><button id="data">Open in Mosaic Data</button>
 <button id="goMeasure">Set up cell analysis</button></section>
@@ -306,6 +306,20 @@ dialog:has(#comparePage:not([hidden])){width:min(1160px,96vw)}
 <p>Only listed rules will be saved. A new project preserves your original. Check registration and control coverage across cycles.</p>
 <label id="bgReuseRow"><input type="checkbox" id="bgReuse"> Keep independent mask and update measurements</label>
 <div class="row end"><button id="bgSave" class="primary">Save new project</button></div></div>
+<div id="generalPage">
+<p>Check image quality, registration and raw tile seams across all cycles. If an analysis exists, verify the mask and measurement table. Your project stays unchanged.</p>
+<div class="grid"><div><label for="generalGrid">Image windows per axis</label><input type="number" id="generalGrid" min="1" max="12" value="4"></div>
+<div><label for="generalSize">Window width (px)</label><input type="number" id="generalSize" min="64" max="512" value="256"></div></div>
+<p>Use a repeated anchor such as DNA across cycles. Inspect weak overlaps manually. A stitched image has no raw seams to correct.</p>
+<div class="row end"><button class="primary" id="generalScan">Generate General QC</button></div></div>
+<div id="generalReady"><p id="generalStats"></p>
+<a class="link primary" id="generalLink" target="_blank" rel="noreferrer">Open printable report ↗</a>
+<p id="generalPath" style="overflow-wrap:anywhere"></p>
+<section id="fixPanel"><h3>Automatic seam correction</h3>
+<p>Verify consistent tile shifts up to 8 px and open a separate revision. This can reposition reference fields. The original stays intact. Recheck alignment and repeat segmentation and measurement in the new project.</p>
+<button id="fixSeams">Correct seams in a new project</button></section></div>
+<div id="seamReady"><p>Verified tile shifts were saved in a new project. The original project and its measurements remain unchanged.</p><p id="seamPath" style="overflow-wrap:anywhere"></p>
+<button id="seamRecheck">Review General QC again</button></div>
 <div id="iqPage"><p>Inspect native crops across every channel for saturation, focus, striping and uneven intensity. Flags guide visual review and never remove pixels or cells.</p>
 <label for="iqAnchor">Reference for tissue detection</label><select id="iqAnchor"></select>
 <div class="grid"><div><label for="iqGrid">Windows per axis</label><input type="number" value="6" min="1" max="12" id="iqGrid"></div>
@@ -314,8 +328,10 @@ dialog:has(#comparePage:not([hidden])){width:min(1160px,96vw)}
 <div class="row end"><button class="primary" id="iqScan">Generate report</button></div></div>
 <div id="iqReady"><p id="iqStats"></p><p id="iqPath" style="overflow-wrap:anywhere"></p><div class="row end"><a class="link primary" id="iqLink" target="_blank" rel="noreferrer">Open image QC</a></div></div>
 <div id="reviewReady"><p id="reviewMode"></p><p id="reviewPath"></p><p>Keep Prep running while you work. Save gates to the review CSV to retain your edits.</p><div class="row end"><a class="link primary" id="goData" target="_blank" rel="noreferrer">Launch Mosaic Data</a></div></div>
-<div id="omeReady"><p>Native image saved. This TIFF can be used as a new reference for future cycles.</p><p id="omePath"></p></div>
-<div id="publish"><div id="tableChoice"><label for="tableMode">New review table</label><select id="tableMode"><option value="auto">Use adaptive QC when available</option><option value="qc">Require adaptive QC</option><option value="measured">Original measurements</option></select><p>QC keeps cycle flags and leaves excluded marker values blank. Resume reopens your existing copy.</p><label class="row" id="carryRow" hidden><input type="checkbox" id="carry">Carry over gate and annotation columns from the previous review</label></div><div id="resumeBox"><button id="resume">Resume last review</button><p id="previous"></p></div><p id="explainer"></p><label for="title">Story title</label><input id="title"><label for="set">Channels</label><select id="set"><option value="view">Visible channels</option><option value="all">All channels, visible first</option></select><label for="scale">Story resolution</label><select id="scale"></select><p id="estimate"></p><p>Exports the entire slide with project correction and automatic display limits. Raw preview, zoom and brightness are temporary.</p><label for="omeCompression">Full-resolution OME-TIFF · lossless compression</label><select id="omeCompression"><option value="fast" selected>Deflate · fast</option><option value="compact">Deflate · compact</option><option value="lzw">LZW</option><option value="none">Uncompressed</option></select><small id="omeEstimate"></small><div class="row end"><button id="native">All channels · OME-TIFF</button><button id="write" class="primary">Create offline HTML</button></div></div>
+<div id="omeReady"><p>All channels saved at native resolution. Keep the entire folder together for OME-Zarr.</p><p id="omePath"></p></div>
+<div id="publish"><div id="tableChoice"><label for="tableMode">New review table</label><select id="tableMode"><option value="auto">Use adaptive QC when available</option><option value="qc">Require adaptive QC</option><option value="measured">Original measurements</option></select><p>QC keeps cycle flags and leaves excluded marker values blank. Resume reopens your existing copy.</p><label class="row" id="carryRow" hidden><input type="checkbox" id="carry">Carry over gate and annotation columns from the previous review</label></div><div id="resumeBox"><button id="resume">Resume last review</button><p id="previous"></p></div><p id="explainer"></p><label for="title">Story title</label><input id="title"><label for="set">Channels</label><select id="set"><option value="view">Visible channels</option><option value="all">All channels, visible first</option></select><label for="scale">Story resolution</label><select id="scale"></select><p id="estimate"></p><p>Exports the entire slide with project correction and automatic display limits. Raw preview, zoom and brightness are temporary.</p><div id="omeFormatRow"><label for="omeFormat">All-channel image format</label>
+<select id="omeFormat"><option value="tiff">OME-TIFF · full resolution</option><option value="pyramid">OME-TIFF · pyramidal</option><option value="zarr">OME-Zarr · multiscale folder</option></select></div>
+<label for="omeCompression">Lossless compression</label><select id="omeCompression"><option value="fast" selected>Deflate · fast</option><option value="compact">Deflate · compact</option><option value="lzw">LZW</option><option value="none">Uncompressed</option></select><small id="omeEstimate"></small><div class="row end"><button id="native">All channels · OME-TIFF</button><button id="write" class="primary">Create offline HTML</button></div></div>
 <div id="progress"><div id="busyLine"></div><p id="activity"></p></div>
 <div id="saved"><p id="result"></p><p id="savedPath"></p><div class="row end"><a class="link primary" href="download" download>Download another copy</a></div></div>
 <div id="details"><p id="facts"></p><p id="gpuInfo"></p><h3>Project location</h3><p id="location"></p><p>Keep source files in place. Use Open project to resume from project.json.</p></div>
@@ -334,7 +350,7 @@ async function api(task,d={}){
 }
 function modal(page,title){
  activePage=page;show('err',false);txt('msg','')
- for(let k of ['revisitPage','pairPage','comparePage','bgPage','iqPage','iqReady','base','reviewReady','omeReady','pick','setup','extend','cells','trial','cellResults','publish','progress','saved','details'])show(k,k===page)
+ for(let k of ['revisitPage','pairPage','comparePage','bgPage','iqPage','iqReady','generalPage','generalReady','seamReady','base','reviewReady','omeReady','pick','setup','extend','cells','trial','cellResults','publish','progress','saved','details'])show(k,k===page)
  show('close',page!=='progress');txt('heading',title);if(!$('modal').open)$('modal').showModal();$('modal').scrollTop=0
 }
 $('close').onclick=()=>$('modal').close()
@@ -396,18 +412,28 @@ async function job(task,d){
  do{state=await api('status');txt('heading',({segment:'Segmentation',quant:'Measuring markers',append:'Adding cycles',align:'Registering fields',correct:'Fitting flat fields',story:'Writing Mosaic story',export:'Preparing export',build:'Building assembly'})[state.stage]||state.stage);txt('activity',state.message)
  if(state.running)await new Promise(r=>setTimeout(r,500))}while(state.running)
  $('modal').close()
- if(task&&state.error){if(task==='background')modal('bgPage','Background correction');if(task==='imageqc')modal('iqPage','Image QC');if(task==='stitched')modal('base','Open stitched TIFF');if(task==='append')modal(d.options?.stitched_input?'base':'extend','Append cycles');if(task==='analyze'||task==='preview'||task==='compare')modal('cells','Cell analysis');if(task==='build')modal('setup','Assembly settings');if(task==='export'||task==='review')publish(task==='review');throw Error(state.error)}
+ if(task&&state.error){if(task==='background')modal('bgPage','Background correction');if(task==='generalqc')modal('generalPage','General QC');if(task==='seamfix')modal('generalReady','General QC');if(task==='imageqc')modal('iqPage','Image QC');if(task==='stitched')modal('base','Open stitched TIFF');if(task==='append')modal(d.options?.stitched_input?'base':'extend','Append cycles');if(task==='analyze'||task==='preview'||task==='compare')modal('cells','Cell analysis');if(task==='build')modal('setup','Assembly settings');if(task==='export'||task==='review')publish(task==='review');throw Error(state.error)}
  if(!v||state.view?.folder!==v.folder||task==='analyze'||task==='refreshqc'||task==='open')loadView(state.view)
  if(task==='review'){v=state.view;modal('reviewReady','Review in Mosaic Data');txt('reviewPath',state.review.path);describeReview(state.review);$('goData').href=state.review.url}
- if(task==='ome'){modal('omeReady','OME-TIFF exported');txt('omePath',(state.ome_bytes/1e6).toFixed(2)+' MB · '+state.ome)}
+ if(task==='ome'){modal('omeReady',d.format==='zarr'?'OME-Zarr exported':'OME-TIFF exported');txt('omePath',(state.ome_bytes/1e6).toFixed(2)+' MB · '+state.ome)}
  if(task==='analyze'){txt('maskCopyPath','');cellResults()}
  if(task==='maskcopy'){cellResults();txt('maskCopyPath',(state.mask_copy.size/1e6).toFixed(2)+' MB · '+state.mask_copy.path)}
  if(task==='compare')showComparison(state.comparison)
+ if(task==='generalqc'){
+  const a=state.generalqc
+  modal('generalReady','General QC')
+  txt('generalStats','Review notes · '+a.flags+'   |   Neighboring tile pairs · '+a.pairs+'   |   Candidate field moves · '+a.proposed)
+  txt('generalPath',a.path);$('generalLink').href=a.url;show('fixPanel',a.proposed>0)
+ }
+ if(task==='seamfix'){modal('seamReady','Seam revision saved');txt('seamPath',v.folder)}
  if(task==='imageqc'){v.survey=state.view.survey;PrepView.survey();showImageQC(state.imageqc)}
  if(task==='preview'){modal('trial','Test crop');let t=state.trial;txt('trialCount',t.objects+' objects · '+t.rect[2]+' × '+t.rect[3]+' px · x '+t.rect[0]+'  y '+t.rect[1]);$('trialImage').src='data:image/png;base64,'+t.data}
  if(state.story&&task==='export'){
  let a=state.story;modal('saved','Story saved');txt('result',a.channels.length+' channels · '+a.width+' × '+a.height+' px · '+(a.bytes/1e6).toFixed(1)+' MB · '+(a.reused_planes||0)+' cached planes');txt('savedPath',a.path)}
 }
+$('generalOpen').onclick=$('seamRecheck').onclick=()=>modal('generalPage','General QC')
+$('generalScan').onclick=()=>job('generalqc',{folder:v.folder,grid:+$('generalGrid').value,size:+$('generalSize').value})
+$('fixSeams').onclick=()=>job('seamfix',{folder:v.folder})
 function loadView(obj){
  v=obj;PrepView.shell(!!v);ImportDesk.load(v);$('export').disabled=!v
  $('analyze').disabled=!v;$('append').disabled=!v
@@ -439,15 +465,29 @@ function drawMap(){
 }
 function redraw(){return PrepView.draw()}
 let reviewing=false
+function exportSettings(){
+ const fmt=reviewing?'tiff':$('omeFormat').value, codec=$('omeCompression')
+ codec.querySelector('[value=lzw]').disabled=fmt==='zarr'
+ if(fmt==='zarr'&&codec.value==='lzw')codec.value='fast'
+ let w=v.w,h=v.h,pixels=w*h,count=1
+ while(fmt!=='tiff'&&Math.max(h,w)>1&&(count===1||Math.max(h,w)>512)){
+  w=Math.ceil(w/2);h=Math.ceil(h/2);pixels+=w*h;count++
+ }
+ const size=n=>(n*v.bytes_per_pixel*v.names.length/1e6).toFixed(1)+' MB'
+ txt('omeEstimate',v.w+' × '+v.h+' px · '+v.names.length+(v.names.length===1?' channel':' channels')+' · '+count+(count===1?' level':' levels')+' · '+size(pixels)+' before compression.'+
+     (fmt==='pyramid'?' Allow about '+size(pixels-v.w*v.h)+' extra scratch space plus tile padding.':'')+
+     (fmt==='zarr'?' Keep the .ome.zarr folder intact.':''))
+ txt('native',reviewing?'Review native TIFF':fmt==='zarr'?'Write OME-Zarr':fmt==='pyramid'?'Write pyramidal TIFF':'All channels · OME-TIFF')
+}
+$('omeFormat').onchange=exportSettings
 function publish(data=false){
  reviewing=data===true
  show('carryRow',reviewing&&v.parent);$('carry').checked=false;show('tableChoice',reviewing);$('tableMode').value='auto'
  show('resumeBox',reviewing&&!!v.review)
  txt('previous',v.review||'')
- txt('explainer',reviewing?'Create a review with an editable CSV copy and the native mask. Choose a display story or a full-resolution TIFF for image QC.':'Create a portable display story or save all channels at full resolution in a tiled BigTIFF.')
+ txt('explainer',reviewing?'Create a review with an editable CSV copy and the native mask. Choose a display story or a full-resolution TIFF for image QC.':'Create a portable display story or export all channels at native resolution. Story settings affect only HTML.')
  txt('write',reviewing?'Review story':'Create offline HTML')
- txt('omeEstimate',v.w+' × '+v.h+' px · all '+v.names.length+' channels · one resolution. Story settings do not affect TIFF output.')
- txt('native',reviewing?'Review native TIFF':'All channels · OME-TIFF')
+ show('omeFormatRow',!reviewing);exportSettings()
  $('set').value=reviewing?'all':'view'
  modal('publish',reviewing?'Mosaic Data':'Export image');$('title').value=v.title
  let o=$('scale');o.replaceChildren()
@@ -461,7 +501,7 @@ function sel(){return $('set').value==='all'?selected.concat(v.names.map((_,i)=>
 function estimate(){txt('estimate',sel().length+' channels · '+v.names[sel()[0]]+' repeats across panels. Display values only.')}
 $('set').onchange=estimate;$('export').onclick=publish
 $('data').onclick=()=>publish(true)
-function reviewJob(task,native=false,resume=false){return job(task,{folder:v.folder,channels:sel(),scale:+$('scale').value,title:$('title').value,native,resume,compression:$('omeCompression').value,inherit_columns:$('carry').checked,table_mode:$('tableMode').value})}
+function reviewJob(task,native=false,resume=false){return job(task,{folder:v.folder,channels:sel(),scale:+$('scale').value,title:$('title').value,native,resume,format:reviewing?'tiff':$('omeFormat').value,compression:$('omeCompression').value,inherit_columns:$('carry').checked,table_mode:$('tableMode').value})}
 $('resume').onclick=()=>reviewJob('review',false,true)
 $('native').onclick=()=>reviewJob(reviewing?'review':'ome',true)
 $('write').onclick=()=>reviewJob(reviewing?'review':'export')

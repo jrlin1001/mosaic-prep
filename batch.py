@@ -21,9 +21,9 @@ from tiff_storage import writer_options
 from virtual import VirtualImage
 from workflow import analyze, copy_mask, current, key, publish
 
-VERSION = "2.1.0"
+VERSION = "2.2.0"
 # The workspace update retains the v1.6 checkpoint format and processing engine.
-COMPATIBLE_QUEUES = ("1.6.0", "1.8.0", "1.9.0-dev", "1.9.0", "2.0.0-beta.1", "2.0.0-rc.1", "2.0.0", VERSION)
+COMPATIBLE_QUEUES = ("1.6.0", "1.8.0", "1.9.0-dev", "1.9.0", "2.0.0-beta.1", "2.0.0-rc.1", "2.0.0", "2.1.0", "2.2.0-dev", VERSION)
 LOCK = ".prep-batch.lock"
 RECEIPT = ".checkpoint.json"
 
@@ -154,6 +154,7 @@ def _manifest(source):
                 "story",
                 "ome",
                 "ome_compression",
+                "ome_format",
                 "background",
                 "histology",
                 "image_qc",
@@ -214,7 +215,9 @@ def _manifest(source):
             opts["path"] = absolute(opts.get("path"))
             batch_histology.validate(opts)
         if "image_qc" in slide:
-            _fields(slide["image_qc"], ("anchor", "grid", "size", "compare"))
+            _fields(slide["image_qc"], ("anchor", "grid", "size", "compare", "general"))
+            if type(slide["image_qc"].get("general", False)) is not bool:
+                raise ValueError("Select true or false for general QC.")
         if "analysis" in slide:
             a = slide["analysis"]
             _fields(a, ("mode", "segmentation", "measurement"))
@@ -247,7 +250,8 @@ def _manifest(source):
             item["path"] = absolute(item.get("path"))
         if type(slide.get("story", False)) is not bool:
             _fields(slide["story"], ("title", "scale", "channels"))
-        writer_options(slide.get("ome_compression", "fast"))
+        from multiscale import validate
+        validate(slide.get("ome_format","tiff"),slide.get("ome_compression", "fast"))
         if type(slide.get("ome", False)) is not bool:
             raise ValueError("ome must be true or false.")
     return m
@@ -275,12 +279,12 @@ def _plan(slide):
     if slide.get("ome"):
         yield (
             "ome",
-            (
-                {"compression": slide["ome_compression"]}
-                if "ome_compression" in slide
-                else {}
-            ),
+            {k: slide["ome_"+k] for k in ("format","compression") if "ome_"+k in slide},
         )
+
+
+def _image_name(opts):
+    return "slide.ome.zarr" if opts.get("format") == "zarr" else "slide.ome.tif"
 
 
 def _files(folder):
@@ -431,9 +435,11 @@ def _execute(tag, step, options, v, folder, log):
 
         batch_histology.run(v, folder, opts, log)
     elif step == "image_qc":
-        import image_qc
-
-        image_qc.scan(v, folder / "report", **opts, log=log)
+        if opts.pop("general", False):
+            from general_qc import scan
+        else:
+            from image_qc import scan
+        scan(v, folder / "report", **opts, log=log)
     elif step == "segment":
         new = _copy(v, dest, False)
         opts.setdefault("channel", new.settings["anchor"])
@@ -478,7 +484,7 @@ def _execute(tag, step, options, v, folder, log):
     elif step == "ome":
         from stitched import export_ome
 
-        export_ome(v, folder / "slide.ome.tif", log=log, **opts)
+        export_ome(v, folder / _image_name(opts), log=log, **opts)
     else:
         raise ValueError(f"Unknown stage {step}")
 
@@ -931,7 +937,7 @@ class _Coordinator:
                         elif step == "story":
                             item["story"] = str(folder / step / "story.html")
                         elif step == "ome":
-                            item["ome"] = str(folder / step / "slide.ome.tif")
+                            item["ome"] = str(folder / step / _image_name(opts))
                         previous = item["seals"][step] = stamp
                         item["done"].append(step)
                         if skipped:

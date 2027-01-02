@@ -1,10 +1,16 @@
-# Mosaic Prep 2.1.0
+# Mosaic Prep 2.2.0
 
 Process multiplexed tissue images locally, from raw fields or a prestitched slide to a registered image, cell table, Mosaic story and a Mosaic Data review. A virtual assembly reads just the requested regions. The full stitched OME-TIFF is optional.
 
 [Windows x64 download](#windows-x64-standalone) · [Interactive tutorial](https://jrlin1001.github.io/mosaic-prep/) · [Build and test logs](https://github.com/jrlin1001/mosaic-prep/actions/workflows/windows.yml) · [Mosaic suite](https://jrlin1001.github.io/mosaic/)
 
-## New in 2.1.0
+## New in 2.2.0
+
+Open **Review → General QC** to inspect registration, raw tile seams, channel quality and cell measurements together. Confident geometric seam corrections go into a separate project. **Share → Export image** now offers faster full-resolution OME-TIFF, pyramidal OME-TIFF and multiscale OME-Zarr. See the [guide and validation results](V22.md).
+
+[Watch the two-minute tour](https://jrlin1001.github.io/mosaic-prep/#demo) · [Read General QC](https://jrlin1001.github.io/mosaic-prep/#general-qc) · [Verify a seam](https://jrlin1001.github.io/mosaic-prep/#seams) · [Choose an export format](https://jrlin1001.github.io/mosaic-prep/#multiscale) · [Browse the T4 data](validation/v22/)
+
+## Also included from 2.1.0
 
 Use **Check only** to inspect cycle rotation or **Correct when confident** to apply a consistent estimate. Choose lossless compression separately for full-resolution OME-TIFFs and masks. [Rotation tutorial](https://jrlin1001.github.io/mosaic-prep/#rotation) · [Export and mask settings](https://jrlin1001.github.io/mosaic-prep/#compression) · [Command line and batch options](ROTATION_EXPORTS.md)
 
@@ -14,13 +20,21 @@ The Windows standalone on an RTX 3060 finished all ten cycles of Exemplar-002 in
 
 ## Windows GPU support and Batch Manager updates
 
-[Windows x64 2.1.0](https://github.com/jrlin1001/mosaic-prep/releases/download/v2.1.0/Mosaic-Prep-2.1.0-Windows-x64.zip) · [SHA-256](https://github.com/jrlin1001/mosaic-prep/releases/download/v2.1.0/Mosaic-Prep-2.1.0-Windows-x64.zip.sha256) · [Previous v2.0.0](https://github.com/jrlin1001/mosaic-prep/releases/tag/v2.0.0)
+[Windows x64 2.2.0](https://github.com/jrlin1001/mosaic-prep/releases/download/v2.2.0/Mosaic-Prep-2.2.0-Windows-x64.zip) · [SHA-256](https://github.com/jrlin1001/mosaic-prep/releases/download/v2.2.0/Mosaic-Prep-2.2.0-Windows-x64.zip.sha256) · [Previous v2.1.0](https://github.com/jrlin1001/mosaic-prep/releases/tag/v2.1.0)
 
 Start offline on CPU. Open **GPU setup** to detect NVIDIA hardware and optionally install a verified per-user CUDA runtime. Restart after installation. [Setup, fallback and diagnostics](GPU.md)
 
 Use **Revise** to repeat selected stages for one slide, a filtered set, failed slides or QC warnings. Inspect progress, system usage, estimated time and storage. Review slides and H&E fits and export linked paired stories after approval. [Batch guide](BATCH_MANAGER.md)
 
 ## Windows GPU validation and Colab benchmarks
+
+### 2.2.0 · Paired Colab T4 comparison
+
+On the same T4 host, the ten-cycle workflow through compact TIFF took **303.760 s** in 2.2.0 and **322.861 s** in 2.1.0. Native export alone took 105.923 s versus 112.895 s. Measurement was 3.148 s slower. One run per version, 2.1.0 first. Caching may benefit the second run. Setup, verification, QC, seam testing and multiscale exports are separate.
+
+All 40 native planes and 43,083 nuclear labels matched. Each run reproduced all 1,723,320 means exactly. Both multiscale formats passed all five levels across 40 channels. Two separate tile groups and flagged regions still need inspection. The proposed move on cycle 2 worsened alignment and was rejected. Windows automation used a CPU. The physical RTX 3060 run below used 2.1.0.
+
+[Explore General QC](https://jrlin1001.github.io/mosaic-prep/benchmark-22.html) · [Compare timings](https://jrlin1001.github.io/mosaic-prep/benchmark-v2.html#v22) · [Repeat in Colab](https://colab.research.google.com/github/jrlin1001/mosaic-prep/blob/v2.2.0/notebooks/Mosaic_Prep_2.2.0_Exemplar002.ipynb) · [Download T4 data](https://github.com/jrlin1001/mosaic-prep/releases/download/v2.2.0/Mosaic_Prep_2.2.0_GPU_Results.zip)
 
 ### 2.1.0 · Full Exemplar-002 on Windows and Colab
 
@@ -46,8 +60,8 @@ Discover slides in a folder or import a sample sheet. Test one representative sl
 
 | Synthetic example | First run | What to check |
 | --- | --- | --- |
-| [Batch24 · 46.5 MB](https://github.com/jrlin1001/mosaic-prep/releases/download/v2.1.0/Mosaic_Prep_v1.9_Batch24.zip) · [SHA-256](https://github.com/jrlin1001/mosaic-prep/releases/download/v2.1.0/Mosaic_Prep_v1.9_Batch24.zip.sha256) | `Batch24/Inputs/pilot4.json` | Four fields with paired H&E, including one control and three deliberate imaging defects |
-| [Quick50 · 4.4 MB](https://github.com/jrlin1001/mosaic-prep/releases/download/v2.1.0/Mosaic_Prep_v1.9_Quick50.zip) · [SHA-256](https://github.com/jrlin1001/mosaic-prep/releases/download/v2.1.0/Mosaic_Prep_v1.9_Quick50.zip.sha256) | `Mosaic_Quick50/batch.json` | 50 small images with alternating DNA channel positions and five clipped CD45 fields |
+| [Batch24 · 46.5 MB](https://github.com/jrlin1001/mosaic-prep/releases/download/v2.2.0/Mosaic_Prep_v1.9_Batch24.zip) · [SHA-256](https://github.com/jrlin1001/mosaic-prep/releases/download/v2.2.0/Mosaic_Prep_v1.9_Batch24.zip.sha256) | `Batch24/Inputs/pilot4.json` | Four fields with paired H&E, including one control and three deliberate imaging defects |
+| [Quick50 · 4.4 MB](https://github.com/jrlin1001/mosaic-prep/releases/download/v2.2.0/Mosaic_Prep_v1.9_Quick50.zip) · [SHA-256](https://github.com/jrlin1001/mosaic-prep/releases/download/v2.2.0/Mosaic_Prep_v1.9_Quick50.zip.sha256) | `Mosaic_Quick50/batch.json` | 50 small images with alternating DNA channel positions and five clipped CD45 fields |
 
 Extract the ZIP, select **Batch → JSON manifest** and load the listed file. Keep **Use slide settings from JSON**, choose an empty output folder outside the example and select **Check inputs → Start batch**. For all 24 fields, load `Batch24/Inputs/batch.json` with a fresh output folder. Inspect each automatic H&E fit before approving any transfer.
 
@@ -59,7 +73,7 @@ Check inputs before import, lock marker colors and contrast, compare IF with reg
 
 ## Adaptive cycling and histology registration
 
-Version 1.6 brought the adaptive cycling and paired histology workflows together. [Get the standalone Windows app](https://github.com/jrlin1001/mosaic-prep/releases/download/v2.1.0/Mosaic-Prep-2.1.0-Windows-x64.zip) or [download the two-cycle Orion-style example with H&E](https://github.com/jrlin1001/mosaic-prep/releases/download/v2.1.0/Mosaic_Prep_Orion_Demo.zip).
+Version 1.6 brought the adaptive cycling and paired histology workflows together. [Get the standalone Windows app](https://github.com/jrlin1001/mosaic-prep/releases/download/v2.2.0/Mosaic-Prep-2.2.0-Windows-x64.zip) or [download the two-cycle Orion-style example with H&E](https://github.com/jrlin1001/mosaic-prep/releases/download/v2.2.0/Mosaic_Prep_Orion_Demo.zip).
 
 - **Revisit** a pinned region or a field flagged in cycle QC. Detect a new acquisition, match it to a marker in any earlier cycle and retain the original canvas. Carry verified annotation and gate columns into a new Mosaic Data review.
 - **Pair H&E / IHC** with an IF marker. Check an automatic or landmark-based fit, inspect native crops, then open a linked comparison in Mosaic Viewer. Transfer regions between sections or map cell coordinates and labels on the same section.
@@ -76,7 +90,7 @@ Use **Pin crop** to compare two to four segmentation settings on up to six tissu
 
 ## Try a stitched slide and two new cycles
 
-[Download the synthetic example (25.5 MiB)](https://github.com/jrlin1001/mosaic-prep/releases/download/v2.1.0/Mosaic_Prep_Append_Demo.zip) · [Explore all three cycles](https://jrlin1001.github.io/mosaic-prep/#append-demo) · [Test guide and ground truth](validation/append_demo/)
+[Download the synthetic example (25.5 MiB)](https://github.com/jrlin1001/mosaic-prep/releases/download/v2.2.0/Mosaic_Prep_Append_Demo.zip) · [Explore all three cycles](https://jrlin1001.github.io/mosaic-prep/#append-demo) · [Test guide and ground truth](validation/append_demo/)
 
 Extract the ZIP and open **Batch → JSON manifest**. Choose `AppendDemo/batch.json` and an empty output folder outside the example. Click **Start batch**. Prep uses the original slide, mask and cell table, appends 40 raw fields, and exports a 12-channel OME-TIFF and a portable story. No original cycle 1 tiles or model download are needed.
 
@@ -126,9 +140,9 @@ Choose **Runtime → Change runtime type → GPU**, then **Run all**. The notebo
 
 ## Windows x64 standalone
 
-[Windows x64 2.1.0](https://github.com/jrlin1001/mosaic-prep/releases/download/v2.1.0/Mosaic-Prep-2.1.0-Windows-x64.zip) · [SHA-256](https://github.com/jrlin1001/mosaic-prep/releases/download/v2.1.0/Mosaic-Prep-2.1.0-Windows-x64.zip.sha256) · [Previous v2.0.0](https://github.com/jrlin1001/mosaic-prep/releases/tag/v2.0.0)
+[Windows x64 2.2.0](https://github.com/jrlin1001/mosaic-prep/releases/download/v2.2.0/Mosaic-Prep-2.2.0-Windows-x64.zip) · [SHA-256](https://github.com/jrlin1001/mosaic-prep/releases/download/v2.2.0/Mosaic-Prep-2.2.0-Windows-x64.zip.sha256) · [Previous v2.1.0](https://github.com/jrlin1001/mosaic-prep/releases/tag/v2.1.0)
 
-**Windows validation** · [Full RTX 3060 test](validation/v21/windows-rtx3060/) · [GPU detection on the CPU runner](https://github.com/jrlin1001/mosaic-prep/releases/download/v2.1.0/gpu-status.json) · [Batch24 and Quick50](https://github.com/jrlin1001/mosaic-prep/releases/download/v2.1.0/batch-datasets.json) · [Batch Manager GUI](https://github.com/jrlin1001/mosaic-prep/releases/download/v2.1.0/batch-manager.json) · [Four-slide Orion cohort](https://github.com/jrlin1001/mosaic-prep/releases/download/v2.1.0/orion-cohort.json) · [Workspace regression](https://github.com/jrlin1001/mosaic-prep/releases/download/v2.1.0/workspace.json) · [Windows test results](https://github.com/jrlin1001/mosaic-prep/releases/download/v2.1.0/exemplar.json) · [Synthetic Orion test](https://github.com/jrlin1001/mosaic-prep/releases/download/v2.1.0/orion-demo.json) · [Three-cycle append test](https://github.com/jrlin1001/mosaic-prep/releases/download/v2.1.0/append-demo.json)
+**Windows validation** · [2.1.0 RTX 3060 test](validation/v21/windows-rtx3060/) · [GPU detection on the CPU runner](https://github.com/jrlin1001/mosaic-prep/releases/download/v2.2.0/gpu-status.json) · [Batch24 and Quick50](https://github.com/jrlin1001/mosaic-prep/releases/download/v2.2.0/batch-datasets.json) · [Batch Manager GUI](https://github.com/jrlin1001/mosaic-prep/releases/download/v2.2.0/batch-manager.json) · [Four-slide Orion cohort](https://github.com/jrlin1001/mosaic-prep/releases/download/v2.2.0/orion-cohort.json) · [Workspace regression](https://github.com/jrlin1001/mosaic-prep/releases/download/v2.2.0/workspace.json) · [Windows test results](https://github.com/jrlin1001/mosaic-prep/releases/download/v2.2.0/exemplar.json) · [Synthetic Orion test](https://github.com/jrlin1001/mosaic-prep/releases/download/v2.2.0/orion-demo.json) · [Three-cycle append test](https://github.com/jrlin1001/mosaic-prep/releases/download/v2.2.0/append-demo.json)
 
 Check the downloaded ZIP against the published SHA-256. Extract the entire folder to a short writable path and double-click **Start Mosaic Prep.exe**. Keep the console open. The unsigned package includes Python, Java, both Cellpose models and the Mosaic Data review interface. The GitHub-generated source archives require the installation steps below.
 

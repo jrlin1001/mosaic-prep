@@ -31,11 +31,23 @@ with sync_playwright() as play:
         page = browser.new_page(viewport={"width":width,"height":900})
         page.set_default_timeout(8000)
         check(page, "index.html")
+        for anchor in ("demo", "general-qc", "seams", "multiscale"):
+            assert page.locator(f'aside a[href="#{anchor}"]').count() == 1
+        assert page.locator(".tour-links button").count() == 8
+        assert page.locator("#tour-transcript p").count() == 20
+        if page.evaluate('document.querySelector("video").canPlayType(\'video/mp4; codecs="avc1.640028"\')'):
+            page.wait_for_function('document.querySelector("video").duration === 120')
+            page.locator('.tour-links button[data-at="42"]').click()
+            page.wait_for_function("""() => {
+                const v=document.querySelector("video");
+                return !v.paused && v.currentTime > 42 && v.currentTime < 48 && v.videoWidth===1600;
+            }""")
+            page.locator('video').evaluate('v=>v.pause()')
         links = page.locator("[data-windows]").all()
         assert len(links) == 2
-        assert all(a.get_attribute("href").endswith("/v2.1.0/Mosaic-Prep-2.1.0-Windows-x64.zip") for a in links)
+        assert all(a.get_attribute("href").endswith("/v2.2.0/Mosaic-Prep-2.2.0-Windows-x64.zip") for a in links)
         assert page.locator("aside ol li:not(.aside-demo)").count() == 10
-        assert "2.1.0" in page.title()
+        assert "2.2.0" in page.title()
         assert page.locator("#example-cycle option").count() == 9
         with (ROOT / "validation/v21/rotation.csv").open() as src:
             for r in list(csv.DictReader(src))[1:]:
@@ -47,11 +59,24 @@ with sync_playwright() as play:
         page.locator("#batch-storage summary").click()
         assert "--mask-compression compact" in page.locator("#batch-storage pre").inner_text()
         assert page.locator("#batch-storage pre").is_visible()
-        assert page.locator('#colab a[href$="Mosaic_Prep_2.1.0_Exemplar002.ipynb"]').count() == 1
+        assert page.locator('#colab a[href$="Mosaic_Prep_2.2.0_Exemplar002.ipynb"]').count() == 1
         page.locator("#repeat-cuda summary").click()
         assert "windows_gpu.py" in page.locator("#repeat-cuda pre").inner_text()
         assert page.locator("#repeat-cuda pre").is_visible()
+        check(page, "benchmark-22.html")
+        assert page.locator("a[download]").count() == 6
+        assert page.locator("img").count() == 80
         check(page, "benchmark-v2.html")
+        rows22 = page.locator("#v22 tbody tr")
+        with (ROOT / "validation/v22/comparison.csv").open() as src:
+            times = list(csv.DictReader(src))
+        assert rows22.count() == len(times) == 7
+        for i, row in enumerate(times):
+            cells = rows22.nth(i).locator("td").all_inner_texts()
+            a, b = float(row["v21"]), float(row["v22"])
+            assert list(map(float, cells[:2])) == [a, b]
+            assert cells[2] == f"{(b/a-1)*100:+.1f}%"
+
         page.locator('.jump a[href="#v21"]').click()
         assert page.url.endswith("#v21")
         rows21 = page.locator("#v21 tbody tr")

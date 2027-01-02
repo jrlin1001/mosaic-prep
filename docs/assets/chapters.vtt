@@ -1,0 +1,61 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:06.000
+Tour · From tiles to single cells
+
+00:00:06.000 --> 00:00:12.000
+Open · Choose an input
+
+00:00:12.000 --> 00:00:18.000
+Open · Check rotation
+
+00:00:18.000 --> 00:00:24.000
+Open · Inspect alignment
+
+00:00:24.000 --> 00:00:30.000
+General QC · Survey the slide
+
+00:00:30.000 --> 00:00:36.000
+General QC · Read the flags
+
+00:00:36.000 --> 00:00:42.000
+General QC · Compare channels
+
+00:00:42.000 --> 00:00:48.000
+Seams · Locate a seam
+
+00:00:48.000 --> 00:00:54.000
+Seams · Test a correction
+
+00:00:54.000 --> 00:01:00.000
+Seams · Check the revision
+
+00:01:00.000 --> 00:01:06.000
+Seams · Keep the original
+
+00:01:06.000 --> 00:01:12.000
+Cells · Test a crop first
+
+00:01:12.000 --> 00:01:18.000
+Cells · Review the labels
+
+00:01:18.000 --> 00:01:24.000
+Cells · Verify the table
+
+00:01:24.000 --> 00:01:30.000
+Export · Write native pixels
+
+00:01:30.000 --> 00:01:36.000
+Export · Add zoom levels
+
+00:01:36.000 --> 00:01:42.000
+Export · Write OME-Zarr
+
+00:01:42.000 --> 00:01:48.000
+Share · Open Mosaic Data
+
+00:01:48.000 --> 00:01:54.000
+Share · Pilot a batch
+
+00:01:54.000 --> 00:02:00.000
+Results · Compare the runs

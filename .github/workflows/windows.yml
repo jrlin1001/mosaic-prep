@@ -2,7 +2,7 @@ name: Windows standalone
 on:
   workflow_dispatch:
   push:
-    branches: [main, batch-manager-v1.9, windows-gpu-v2.0-beta, release-v2.0.0, release-v2.1.0]
+    branches: [main, batch-manager-v1.9, windows-gpu-v2.0-beta, release-v2.0.0, release-v2.1.0, release-v2.2.0]
     paths: ['windows/**', 'gpu_runtime.py', 'test_gpu_runtime.py', 'validation/v20/test_driver.py', 'gui.html', '*.js', '*.css', 'app.py', 'desk.py', 'importdesk.py', 'pairview.py', 'test_desk.py', 'test_importdesk.py', 'test_pairview.py', '.github/workflows/windows.yml','validation/v05/windows_exemplar.py', 'validation/append_demo/**', 'test_append_demo.py', 'validation/v16/**', 'validation/v18/**', 'validation/v19/**', 'validation/batch_datasets/**', 'examples/batch/**', 'batch*.py', 'test_batch*.py', 'test_scheduler.py', 'test_*16.py', 'test_paired.py', 'test_revisit.py', 'test_adaptive15.py', 'test_multimodal.py', 'test_modality_io.py']
 permissions:
   contents: read
@@ -25,7 +25,7 @@ jobs:
         run: python windows/build.py --output D:\mp
       - name: Extract and check the actual archive
         run: |
-          7z x "D:\mp\Mosaic-Prep-2.1.0-Windows-x64.zip" -oD:\test -bso0
+          7z x "D:\mp\Mosaic-Prep-2.2.0-Windows-x64.zip" -oD:\test -bso0
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           Set-Location 'D:\test\Mosaic Prep'
           & '.\Start Mosaic Prep.exe' --check
@@ -41,7 +41,7 @@ jobs:
           OMP_NUM_THREADS: "1"
         run: |
           Set-Location 'D:\test\Mosaic Prep\app'
-          ..\runtime\python.exe -I -X utf8 -c "import sys,os,unittest; sys.path.insert(0,os.getcwd()); unittest.main(module=None,argv=['tests','-v','test_rotation_storage','test_registration_qc','test_orion','test_accelerate','test_local_registration','test_tissue_loss','test_adaptive','test_batch','test_v04','test_registration_v10','test_quant_v10','test_segment_v10','test_io_v10','test_background','test_image_qc','test_review_qc','test_classical','test_optional_models','test_comparison','test_unmicst_adapter','test_adaptive15','test_revisit','test_multimodal','test_modality_io','test_story16','test_paired','test_desk','test_importdesk','test_pairview','test_batch_manager','test_batch_inputs','test_batch_report','test_batch_histology','test_scheduler','test_gpu_runtime','validation.v20.test_driver','test_batch_revision','test_batch_decisions','test_batch_resources'])"
+          ..\runtime\python.exe -I -X utf8 -c "import sys,os,unittest; sys.path.insert(0,os.getcwd()); unittest.main(module=None,argv=['tests','-v','test_rotation_storage','test_v22','test_registration_qc','test_orion','test_accelerate','test_local_registration','test_tissue_loss','test_adaptive','test_batch','test_v04','test_registration_v10','test_quant_v10','test_segment_v10','test_io_v10','test_background','test_image_qc','test_review_qc','test_classical','test_optional_models','test_comparison','test_unmicst_adapter','test_adaptive15','test_revisit','test_multimodal','test_modality_io','test_story16','test_paired','test_desk','test_importdesk','test_pairview','test_batch_manager','test_batch_inputs','test_batch_report','test_batch_histology','test_scheduler','test_gpu_runtime','validation.v20.test_driver','test_batch_revision','test_batch_decisions','test_batch_resources'])"
       - name: Test Batch24 and Quick50 through the extracted Windows application
         run: |
           $ErrorActionPreference = 'Stop'
@@ -87,7 +87,7 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           .\runtime\python.exe -I -B -X utf8 -u app\validation\v16\windows_orion.py D:\mp\Mosaic_Prep_Orion_Demo.zip D:\mp\orion-demo.json
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          $filename = 'Mosaic-Prep-2.1.0-Windows-x64.zip'
+          $filename = 'Mosaic-Prep-2.2.0-Windows-x64.zip'
           $file = Get-Item "D:\mp\$filename"
           $sha = (Get-FileHash $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
           Write-Host "Windows archive · $($file.Length) bytes · $sha"
