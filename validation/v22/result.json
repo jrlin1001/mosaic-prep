@@ -1,0 +1,149 @@
+{
+  "sources": {
+    "v21": "7e879a753f00e38ec4a677ba83b92774b3032052",
+    "v22": "76927ab96d69f78c84f72a14a6e5a1721bcdc407"
+  },
+  "gpu": "name, memory.total [MiB], driver_version\nTesla T4, 15360 MiB, 580.82.07\n",
+  "timings_s": {
+    "v21": {
+      "assembly": 57.289,
+      "segmentation": 65.005,
+      "measurement": 87.672,
+      "export": 112.895,
+      "verify": 74.69,
+      "through_quantification": 209.966,
+      "with_native_tiff": 322.861
+    },
+    "v22": {
+      "assembly": 44.773,
+      "segmentation": 62.244,
+      "measurement": 90.82,
+      "export": 105.923,
+      "verify": 89.986,
+      "through_quantification": 197.837,
+      "with_native_tiff": 303.76
+    }
+  },
+  "v22_extra_s": {
+    "general": 81.382,
+    "seams": 28.284,
+    "pyramid": 159.836,
+    "zarr": 372.541,
+    "multicheck": 100.941
+  },
+  "matched_planes": 40,
+  "dice": 1.0,
+  "identical_labels": true,
+  "validation": {
+    "v21": {
+      "image_sha256": "dd45aad0df547288d29f556189781892bda150b4d18f588a6d17d7cc3d6ef908",
+      "image_bytes": 1945346824,
+      "raw_pixel_bytes": 3083616000,
+      "shape": [
+        40,
+        6225,
+        6192
+      ],
+      "mask_raw_sha256": "a3dff55ad31e006d78ec43ba82272584e8cb93d93ea2a2baec251527153c3960",
+      "mask_bytes": 1930205,
+      "uncompressed_mask_bytes": 154184896,
+      "nuclei": 43083,
+      "diff_pixels": 0,
+      "max_error": 0.0,
+      "measurements": 1723320
+    },
+    "v22": {
+      "image_sha256": "29e9b39ace722b94a75806619d25aa78f3361b436cde703860fa66b7dcf25017",
+      "image_bytes": 1945347688,
+      "raw_pixel_bytes": 3083616000,
+      "shape": [
+        40,
+        6225,
+        6192
+      ],
+      "mask_raw_sha256": "a3dff55ad31e006d78ec43ba82272584e8cb93d93ea2a2baec251527153c3960",
+      "mask_bytes": 1930205,
+      "uncompressed_mask_bytes": 154184896,
+      "nuclei": 43083,
+      "diff_pixels": 0,
+      "max_error": 0.0,
+      "measurements": 1723320
+    }
+  },
+  "exact_means": {
+    "v21": 1723320,
+    "v22": 1723320
+  },
+  "gpu_batches": {
+    "v21": [
+      50,
+      100
+    ],
+    "v22": [
+      50,
+      100
+    ]
+  },
+  "rotation": {
+    "v21": [
+      0.0,
+      0.0,
+      0.0171501611106315,
+      0.0277418179377235,
+      0.0164051710922467,
+      0.0109532887987088,
+      0.0168508437613079,
+      0.0263628979554897,
+      0.0230464706712898,
+      0.0184047965602271
+    ],
+    "v22": [
+      0.0,
+      0.0,
+      0.0171501611106315,
+      0.0277418179377235,
+      0.0164051710922467,
+      0.0109532887987088,
+      0.0168508437613079,
+      0.0263628979554897,
+      0.0230464706712898,
+      0.0184047965602271
+    ]
+  },
+  "registration": {
+    "v21": [
+      0.2236068,
+      0.5250356989999991
+    ],
+    "v22": [
+      0.2236068,
+      0.5250356989999991
+    ]
+  },
+  "seams": {
+    "pairs": 490,
+    "uncertain": 221,
+    "shifts": 1,
+    "candidates": 1,
+    "native": "verification rejected",
+    "reason": "Cycle registration deteriorated. Review anchor fields before correcting seams.",
+    "control_dx": -4,
+    "blank_refused": true
+  },
+  "multiscale": {
+    "channels": 40,
+    "levels": 5,
+    "plane_checks": 400,
+    "mismatches": 0,
+    "pyramid_bytes": 2587500322,
+    "zarr_bytes": 2641527500
+  },
+  "review": [
+    "2 separate tile groups. Inspect seams and the reference channel.",
+    "11 registration regions need inspection.",
+    "17 channels have image QC flags.",
+    "Inspect the flagged tile seams."
+  ],
+  "flagged_channels": 17,
+  "qc_cells": 43083
+}
