@@ -12,6 +12,7 @@ import tifffile as tf
 
 from prep_io import ordered_map, read_workers
 from source import save
+from tiff_storage import PRESETS, write_mask, writer_options
 
 
 def sha(path):
@@ -140,7 +141,9 @@ def segment(
     log=print,
     *,
     expansion=0,
+    mask_compression="none",
 ):
+    writer_options(mask_compression)
     if type(expansion) is not int or not 0 <= expansion <= 100:
         raise ValueError("Choose a whole-number expansion of 0–100 pixels.")
     if expansion and model not in ("nuclei", "watershed"):
@@ -162,8 +165,24 @@ def segment(
     if model in ("mesmer", "unmicst", "custom"):
         from optional_models import segment_optional
 
-        return segment_optional(v, out, **options)
-    return _run(v, out, **options)
+        result = segment_optional(v, out, **options)
+    else:
+        result = _run(v, out, **options)
+    if mask_compression != "none":
+        start = time.perf_counter()
+        path = Path(out) / "labels.tif"
+        log("segment", f"Writing lossless label mask · {mask_compression}")
+        before = path.stat().st_size
+        write_mask(path, path, mask_compression, replace=True)
+        result.update(
+            mask_compression=mask_compression,
+            mask_sha256=sha(path),
+            mask_original_bytes=before,
+            mask_bytes=path.stat().st_size,
+        )
+        result["seconds"] = round(result["seconds"] + time.perf_counter() - start, 3)
+        save(path.parent / "segmentation.json", result)
+    return result
 
 
 def _run(
@@ -440,12 +459,14 @@ if __name__ == "__main__":
         help="Zero-based channel. Uses the project reference by default.",
     )
     p.add_argument("--device", choices=["cpu", "cuda"])
+    p.add_argument("--mask-compression", choices=PRESETS, default="none")
     a = p.parse_args()
     v = VirtualImage(a.project, device=a.device)
     print(
         segment(
             v,
             a.output,
+            mask_compression=a.mask_compression,
             channel=v.settings["anchor"] if a.channel is None else a.channel,
             device=v.settings.get("device", "cpu"),
         )

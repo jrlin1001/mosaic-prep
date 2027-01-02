@@ -159,6 +159,7 @@ dialog:has(#comparePage:not([hidden])){width:min(1160px,96vw)}
 <p id="pathLabel"></p><div id="stat" class="tag"></div>
 <label for="mode">Illumination correction</label><select id="mode"><option value="supplied">Supplied flat and dark fields</option><option value="fit">Fit flat fields with BaSiCPy</option><option value="none">Off</option></select>
 <div class="grid" id="fitopts"><div><label for="samples">Sample tiles per channel</label><input id="samples" type="number" value="16"></div><label><input type="checkbox" id="fitDark"> Fit dark fields</label></div>
+<div id="rotationRow"><label for="rotation">Cycle rotation</label><select id="rotation"><option value="off">Off</option><option value="check">Check only</option><option value="auto">Correct when confident</option></select><small>Checks up to seven detailed fields per cycle. Auto correction resamples only with a consistent estimate. See Assembly details for angles.</small></div>
 <div class="grid"><div><label for="anchor">ASHLAR reference channel</label><select id="anchor"></select></div><div><label for="shift">Maximum shift (µm)</label><input id="shift" type="number" value="30"></div><div><label for="pixel">Pixel size (µm)</label><input id="pixel" type="number" step="any"></div><div><label for="overlap">Tile overlap (%)</label><input id="overlap" type="number" value="25"></div></div>
 <p id="stageNote"></p>
 <details><summary>Channel names, workers and output</summary><label for="names">One unique marker per line, in acquisition order</label><textarea rows="5" id="names"></textarea><label for="workers">Registration and I/O workers</label><input type="number" id="workers" value="4"><label for="output">Create project inside</label><input id="output"></details>
@@ -187,6 +188,7 @@ dialog:has(#comparePage:not([hidden])){width:min(1160px,96vw)}
 <div><label for="diameter">Object diameter (px)</label><input type="number" id="diameter" value="17" min="5" max="100"></div>
 <div><label for="cpdevice">Inference device</label><select id="cpdevice"><option value="cpu">CPU</option><option value="cuda">CUDA GPU</option></select></div>
 </div>
+<label for="maskCompression">Saved mask · lossless TIFF</label><select id="maskCompression"><option value="fast">Deflate · fast</option><option value="compact" selected>Deflate · compact</option><option value="lzw">LZW</option><option value="none">Uncompressed</option></select><small>Quantification may need temporary disk space for the decoded label plane.</small>
 <div id="growth"><label for="expandPx">Nuclear expansion (px) · 0 keeps nuclei</label><input type="number" min="0" max="100" value="0" id="expandPx"><small>Growth estimates a cell area by distance. It does not follow membrane signal.</small></div>
 <div id="cyto"><label id="secondRole" for="secondary">Nuclear counterstain</label><select id="secondary"></select></div>
 <details><summary>Segmentation settings</summary><div class="grid">
@@ -266,7 +268,7 @@ dialog:has(#comparePage:not([hidden])){width:min(1160px,96vw)}
  </div>
 </div>
 <div id="comparePage"><p>Compare outlines at the same native scale. Foreground Dice measures area overlap. It cannot distinguish merged cells from correctly separated cells. Timing includes loading. Full-slide normalization can change predictions.</p><div id="comparisonGrid"></div><div class="row end"><button id="backToCells">Back to settings</button></div></div>
-<div id="cellResults"><p id="cellSummary"></p><p id="deviceSummary"></p><h3>Local output folder</h3><p id="outFolder" style="overflow-wrap:anywhere"></p><p id="outputList"></p><p>Select Mask to show labels. Click tissue to inspect outlines in a native crop.</p><div class="row end"><a href="cells.csv" download class="link" id="dlCSV">Save CSV</a><a href="labels.tif" download class="link">Save mask</a><button class="primary" id="showMask">Review mask</button></div></div>
+<div id="cellResults"><p id="cellSummary"></p><p id="deviceSummary"></p><h3>Local output folder</h3><p id="outFolder" style="overflow-wrap:anywhere"></p><p id="outputList"></p><p>Select Mask to show labels. Click tissue to inspect outlines in a native crop.</p><label for="copyCompression">Export another mask copy</label><div class="row"><select id="copyCompression"><option value="fast">Deflate · fast</option><option value="compact" selected>Deflate · compact</option><option value="lzw">LZW</option><option value="none">Uncompressed</option></select><button id="maskCopy">Write TIFF copy</button></div><p id="maskCopyPath" style="overflow-wrap:anywhere"></p><div class="row end"><a href="cells.csv" download class="link" id="dlCSV">Save CSV</a><a href="labels.tif" download class="link">Save mask</a><button class="primary" id="showMask">Review mask</button></div></div>
 <div id="base">
 <p id="baseHint"></p>
 <label>Original image</label><div class="row"><input id="imagePath" placeholder="Slide.ome.tif"><button data-path="imagePath">File</button><button id="orionFolder">Folder</button></div>
@@ -313,7 +315,7 @@ dialog:has(#comparePage:not([hidden])){width:min(1160px,96vw)}
 <div id="iqReady"><p id="iqStats"></p><p id="iqPath" style="overflow-wrap:anywhere"></p><div class="row end"><a class="link primary" id="iqLink" target="_blank" rel="noreferrer">Open image QC</a></div></div>
 <div id="reviewReady"><p id="reviewMode"></p><p id="reviewPath"></p><p>Keep Prep running while you work. Save gates to the review CSV to retain your edits.</p><div class="row end"><a class="link primary" id="goData" target="_blank" rel="noreferrer">Launch Mosaic Data</a></div></div>
 <div id="omeReady"><p>Native image saved. This TIFF can be used as a new reference for future cycles.</p><p id="omePath"></p></div>
-<div id="publish"><div id="tableChoice"><label for="tableMode">New review table</label><select id="tableMode"><option value="auto">Use adaptive QC when available</option><option value="qc">Require adaptive QC</option><option value="measured">Original measurements</option></select><p>QC keeps cycle flags and leaves excluded marker values blank. Resume reopens your existing copy.</p><label class="row" id="carryRow" hidden><input type="checkbox" id="carry">Carry over gate and annotation columns from the previous review</label></div><div id="resumeBox"><button id="resume">Resume last review</button><p id="previous"></p></div><p id="explainer"></p><label for="title">Story title</label><input id="title"><label for="set">Channels</label><select id="set"><option value="view">Visible channels</option><option value="all">All channels, visible first</option></select><label for="scale">Story resolution</label><select id="scale"></select><p id="estimate"></p><p>Exports the entire slide with project correction and automatic display limits. Raw preview, zoom and brightness are temporary.</p><div class="row end"><button id="native">All channels · OME-TIFF</button><button id="write" class="primary">Create offline HTML</button></div></div>
+<div id="publish"><div id="tableChoice"><label for="tableMode">New review table</label><select id="tableMode"><option value="auto">Use adaptive QC when available</option><option value="qc">Require adaptive QC</option><option value="measured">Original measurements</option></select><p>QC keeps cycle flags and leaves excluded marker values blank. Resume reopens your existing copy.</p><label class="row" id="carryRow" hidden><input type="checkbox" id="carry">Carry over gate and annotation columns from the previous review</label></div><div id="resumeBox"><button id="resume">Resume last review</button><p id="previous"></p></div><p id="explainer"></p><label for="title">Story title</label><input id="title"><label for="set">Channels</label><select id="set"><option value="view">Visible channels</option><option value="all">All channels, visible first</option></select><label for="scale">Story resolution</label><select id="scale"></select><p id="estimate"></p><p>Exports the entire slide with project correction and automatic display limits. Raw preview, zoom and brightness are temporary.</p><label for="omeCompression">Full-resolution OME-TIFF · lossless compression</label><select id="omeCompression"><option value="fast" selected>Deflate · fast</option><option value="compact">Deflate · compact</option><option value="lzw">LZW</option><option value="none">Uncompressed</option></select><small id="omeEstimate"></small><div class="row end"><button id="native">All channels · OME-TIFF</button><button id="write" class="primary">Create offline HTML</button></div></div>
 <div id="progress"><div id="busyLine"></div><p id="activity"></p></div>
 <div id="saved"><p id="result"></p><p id="savedPath"></p><div class="row end"><a class="link primary" href="download" download>Download another copy</a></div></div>
 <div id="details"><p id="facts"></p><p id="gpuInfo"></p><h3>Project location</h3><p id="location"></p><p>Keep source files in place. Use Open project to resume from project.json.</p></div>
@@ -375,13 +377,15 @@ async function inspect(demo,path){
  $('mode').options[1].disabled=Math.min(...s.fields)<4
  $('mode').value=s.supplied?'supplied':Math.min(...s.fields)>=4?'fit':'none';$('mode').onchange()
  $('anchor').replaceChildren(...s.names.slice(0,Math.min(...s.counts)).map((n,i)=>new Option((i+1)+' · '+n,i)))
+ show('rotationRow',s.fields[0]>1&&s.fields.length>1)
+ $('rotation').value=s.fields[0]>1&&s.fields.length>1?'check':'off'
  $('anchor').disabled=$('shift').disabled=s.fields[0]===1
  txt('stageNote',s.fields[0]===1?'Single field. Registration is skipped.':(s.grid?'Overlap applies to both axes.':'Using OME stage coordinates. ')+' Use the same reference channel index in every cycle.')
  $('output').value=state.root
 }
 $('mode').onchange=()=>show('fitopts',$('mode').value==='fit')
 $('run').onclick=()=>{
- const settings={correction:$('mode').value,fit_dark:$('mode').value==='fit'&&$('fitDark').checked,device:$('device').value,names:$('names').value.trim().split('\n').map(n=>n.trim())}
+ const settings={rotation:$('rotation').value,correction:$('mode').value,fit_dark:$('mode').value==='fit'&&$('fitDark').checked,device:$('device').value,names:$('names').value.trim().split('\n').map(n=>n.trim())}
  for(let k of ['pixel','overlap','samples','shift','workers','anchor'])settings[k]=Number($(k).value)
  if(source.pixel&&settings.pixel===Number(source.pixel.toPrecision(6)))settings.pixel=source.pixel
  return job('build',{path:source.path,settings,output:$('output').value})
@@ -395,8 +399,9 @@ async function job(task,d){
  if(task&&state.error){if(task==='background')modal('bgPage','Background correction');if(task==='imageqc')modal('iqPage','Image QC');if(task==='stitched')modal('base','Open stitched TIFF');if(task==='append')modal(d.options?.stitched_input?'base':'extend','Append cycles');if(task==='analyze'||task==='preview'||task==='compare')modal('cells','Cell analysis');if(task==='build')modal('setup','Assembly settings');if(task==='export'||task==='review')publish(task==='review');throw Error(state.error)}
  if(!v||state.view?.folder!==v.folder||task==='analyze'||task==='refreshqc'||task==='open')loadView(state.view)
  if(task==='review'){v=state.view;modal('reviewReady','Review in Mosaic Data');txt('reviewPath',state.review.path);describeReview(state.review);$('goData').href=state.review.url}
- if(task==='ome'){modal('omeReady','OME-TIFF exported');txt('omePath',state.ome)}
- if(task==='analyze')cellResults()
+ if(task==='ome'){modal('omeReady','OME-TIFF exported');txt('omePath',(state.ome_bytes/1e6).toFixed(2)+' MB · '+state.ome)}
+ if(task==='analyze'){txt('maskCopyPath','');cellResults()}
+ if(task==='maskcopy'){cellResults();txt('maskCopyPath',(state.mask_copy.size/1e6).toFixed(2)+' MB · '+state.mask_copy.path)}
  if(task==='compare')showComparison(state.comparison)
  if(task==='imageqc'){v.survey=state.view.survey;PrepView.survey();showImageQC(state.imageqc)}
  if(task==='preview'){modal('trial','Test crop');let t=state.trial;txt('trialCount',t.objects+' objects · '+t.rect[2]+' × '+t.rect[3]+' px · x '+t.rect[0]+'  y '+t.rect[1]);$('trialImage').src='data:image/png;base64,'+t.data}
@@ -441,6 +446,7 @@ function publish(data=false){
  txt('previous',v.review||'')
  txt('explainer',reviewing?'Create a review with an editable CSV copy and the native mask. Choose a display story or a full-resolution TIFF for image QC.':'Create a portable display story or save all channels at full resolution in a tiled BigTIFF.')
  txt('write',reviewing?'Review story':'Create offline HTML')
+ txt('omeEstimate',v.w+' × '+v.h+' px · all '+v.names.length+' channels · one resolution. Story settings do not affect TIFF output.')
  txt('native',reviewing?'Review native TIFF':'All channels · OME-TIFF')
  $('set').value=reviewing?'all':'view'
  modal('publish',reviewing?'Mosaic Data':'Export image');$('title').value=v.title
@@ -455,7 +461,7 @@ function sel(){return $('set').value==='all'?selected.concat(v.names.map((_,i)=>
 function estimate(){txt('estimate',sel().length+' channels · '+v.names[sel()[0]]+' repeats across panels. Display values only.')}
 $('set').onchange=estimate;$('export').onclick=publish
 $('data').onclick=()=>publish(true)
-function reviewJob(task,native=false,resume=false){return job(task,{folder:v.folder,channels:sel(),scale:+$('scale').value,title:$('title').value,native,resume,inherit_columns:$('carry').checked,table_mode:$('tableMode').value})}
+function reviewJob(task,native=false,resume=false){return job(task,{folder:v.folder,channels:sel(),scale:+$('scale').value,title:$('title').value,native,resume,compression:$('omeCompression').value,inherit_columns:$('carry').checked,table_mode:$('tableMode').value})}
 $('resume').onclick=()=>reviewJob('review',false,true)
 $('native').onclick=()=>reviewJob(reviewing?'review':'ome',true)
 $('write').onclick=()=>reviewJob(reviewing?'review':'export')
@@ -534,10 +540,12 @@ function cellResults(){
  const e=c.execution||{}, steps=[]
  if(e.model)steps.push(c.engine+' · '+e.model+(c.expansion?' · '+c.expansion+' px expansion':'')+(e.batch?' · up to '+e.batch+' tiles per pass':''))
  if(e.measurement)steps.push('Quantification '+e.measurement+(e.channels>1?' · up to '+e.channels+' markers per block':''))
+ if(c.mask_bytes)steps.push('Lossless mask · '+c.mask_compression+' · '+(c.mask_bytes/1e6).toFixed(2)+' MB')
  txt('deviceSummary',steps.join('  /  '))
  txt('outFolder',c.path);txt('outputList',c.table?'labels.tif · cells.csv · segmentation.json · measurements.json':'labels.tif · segmentation.json')
 }
-$('results').onclick=cellResults
+$('results').onclick=()=>{txt('maskCopyPath','');cellResults()}
+$('maskCopy').onclick=()=>job('maskcopy',{folder:v.folder,compression:$('copyCompression').value})
 $('operation').onchange=()=>{show('preview',$('operation').value!=='quant');show('segopts',$('operation').value!=='quant');show('quantopts',$('operation').value!=='segment')}
 $('model').onchange=()=>updateMethod()
 $('analyze').onclick=()=>{
@@ -551,7 +559,7 @@ $('preview').onclick=()=>runCells('preview')
 $('returnCells').onclick=()=>modal('cells','Cell analysis')
 $('startCells').onclick=()=>runCells('analyze')
 const runCells=task=>job(task,{point,folder:v.folder,mode:$('operation').value,
-segmentation:segmentationOptions(),
+segmentation:{...segmentationOptions(),mask_compression:$('maskCompression').value},
 measurement:{workers:+$('qworkers').value,detail:$('morph').checked,rounding:$('precision').value===''?null:+$('precision').value}})
 window.onerror=m=>fail(Error(m));window.addEventListener('DOMContentLoaded',()=>{job();hardware()})
 </script>

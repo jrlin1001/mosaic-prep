@@ -7,7 +7,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-import tifffile as tf
+from tiff_storage import mask_map
 
 from accelerate import require_device
 from prep_io import read_workers
@@ -221,7 +221,7 @@ def quantify(
     reduction = {}
     # Validate prior measurements before opening the mask. On Windows an
     # exception traceback can otherwise keep the staged file locked.
-    mask = tf.memmap(path, mode="r")
+    mask = mask_map(path)
     try:
         data = measure(
             v,

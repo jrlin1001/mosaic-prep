@@ -9,6 +9,7 @@ import tifffile as tf
 from source import labels, save, stamp
 from orion import inspect_base, region  # noqa: F401
 from project import DEFAULT
+from tiff_storage import writer_options, PRESETS
 from virtual import VirtualImage
 from segment import sha
 from prep_io import ordered_map, read_workers
@@ -185,7 +186,7 @@ def import_stitched(
     return VirtualImage(target)
 
 
-def export_ome(v, path, log=print):
+def export_ome(v, path, log=print, *, compression="fast"):
     from workflow import key
 
     target = Path(path)
@@ -223,8 +224,8 @@ def export_ome(v, path, log=print):
             dtype=v.dtype,
             photometric="minisblack",
             tile=(512, 512),
-            compression="deflate",
-            compressionargs={"level": 1},
+            predictor=2 if compression == "compact" else None,
+            **writer_options(compression),
             maxworkers=2,
             metadata={
                 "axes": "CYX",
@@ -259,6 +260,7 @@ if __name__ == "__main__":
     e = sub.add_parser("export")
     e.add_argument("folder")
     e.add_argument("path")
+    e.add_argument("--compression", choices=PRESETS, default="fast")
     e.add_argument("--device", choices=["cpu", "cuda"])
     args = vars(a.parse_args())
     if args.pop("cmd") == "import":
@@ -266,6 +268,8 @@ if __name__ == "__main__":
     else:
         print(
             export_ome(
-                VirtualImage(args["folder"], device=args["device"]), args["path"]
+                VirtualImage(args["folder"], device=args["device"]),
+                args["path"],
+                compression=args["compression"],
             )
         )

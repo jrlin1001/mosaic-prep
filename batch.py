@@ -17,6 +17,7 @@ from contextlib import contextmanager
 from pathlib import Path
 
 from segment import sha
+from tiff_storage import writer_options
 from virtual import VirtualImage
 from workflow import analyze, copy_mask, current, key, publish
 
@@ -152,6 +153,7 @@ def _manifest(source):
                 "append",
                 "story",
                 "ome",
+                "ome_compression",
                 "background",
                 "histology",
                 "image_qc",
@@ -195,6 +197,8 @@ def _manifest(source):
             "raw": [*DEFAULT, "names"],
         }
         _fields(opts, allowed[slide["kind"]])
+        if opts.get("rotation", "off") not in ("off", "check", "auto"):
+            raise ValueError("Invalid cycle rotation mode.")
         for k in ("mask", "table"):
             if opts.get(k):
                 opts[k] = absolute(opts[k])
@@ -230,8 +234,10 @@ def _manifest(source):
                     "prob",
                     "min_size",
                     "expansion",
+                    "mask_compression",
                 ),
             )
+            writer_options(a.get("segmentation", {}).get("mask_compression", "none"))
             _fields(a.get("measurement", {}), ("workers", "detail", "rounding"))
         if not isinstance(slide.get("append", []), list):
             raise ValueError("append must be an array of acquisition objects.")
@@ -241,6 +247,7 @@ def _manifest(source):
             item["path"] = absolute(item.get("path"))
         if type(slide.get("story", False)) is not bool:
             _fields(slide["story"], ("title", "scale", "channels"))
+        writer_options(slide.get("ome_compression", "fast"))
         if type(slide.get("ome", False)) is not bool:
             raise ValueError("ome must be true or false.")
     return m
@@ -266,7 +273,14 @@ def _plan(slide):
     if slide.get("story", False) is not False:
         yield "story", {} if slide["story"] is True else slide["story"]
     if slide.get("ome"):
-        yield "ome", {}
+        yield (
+            "ome",
+            (
+                {"compression": slide["ome_compression"]}
+                if "ome_compression" in slide
+                else {}
+            ),
+        )
 
 
 def _files(folder):
@@ -464,7 +478,7 @@ def _execute(tag, step, options, v, folder, log):
     elif step == "ome":
         from stitched import export_ome
 
-        export_ome(v, folder / "slide.ome.tif", log=log)
+        export_ome(v, folder / "slide.ome.tif", log=log, **opts)
     else:
         raise ValueError(f"Unknown stage {step}")
 

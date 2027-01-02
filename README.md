@@ -4,6 +4,10 @@ Process multiplexed tissue images locally, from raw fields or a prestitched slid
 
 [Windows x64 download](#windows-x64-standalone) · [Interactive tutorial](https://jrlin1001.github.io/mosaic-prep/) · [Build and test logs](https://github.com/jrlin1001/mosaic-prep/actions/workflows/windows.yml) · [Mosaic suite](https://jrlin1001.github.io/mosaic/)
 
+## Development branch
+
+[Check and correct cycle rotation, choose lossless full-resolution OME-TIFF compression and save compressed masks](ROTATION_EXPORTS.md). These source changes are separate from the Windows v2.0.0 release below.
+
 ## Windows GPU support and Batch Manager updates
 
 [Windows x64 2.0.0](https://github.com/jrlin1001/mosaic-prep/releases/download/v2.0.0/Mosaic-Prep-2.0.0-Windows-x64.zip) · [SHA-256](https://github.com/jrlin1001/mosaic-prep/releases/download/v2.0.0/Mosaic-Prep-2.0.0-Windows-x64.zip.sha256) · [Previous v1.9.0](https://github.com/jrlin1001/mosaic-prep/releases/tag/v1.9.0)

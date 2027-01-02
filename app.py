@@ -71,6 +71,8 @@ def reopen(folder, device=None):
 
         seg = record("segmentation")
         info["kind"] = seg.get("kind", seg["model"])
+        info["mask_compression"] = seg.get("mask_compression", "none")
+        info["mask_bytes"] = seg.get("mask_bytes")
         info["engine"] = seg.get("engine", seg["model"])
         info["expansion"] = seg.get("expansion_px", 0)
         stats = record("measurements")
@@ -90,6 +92,17 @@ def reopen(folder, device=None):
     for i, (g, registration) in enumerate(
         zip(v.groups[1:], v.meta["alignment"][1:]), 1
     ):
+        if "rotation" in registration:
+            r = registration["rotation"]
+            angle = r["angle_deg"]
+            measure = (
+                ""
+                if angle is None
+                else f" · correction estimate {angle:+.4f}° · {r['corner_px']:.2f} px at corner"
+            )
+            matches.append(
+                f"Cycle {i + 1} · rotation {r['status']}{measure} · {r['valid']}/{r['sampled']} usable tiles"
+            )
         if registration.get("method") == "stitched-translation":
             y, x = registration["positions_yx"][0]
             mode = "manual" if registration["manual"] else "registered"
@@ -178,6 +191,7 @@ def start(task, d):
             review=None,
             imageqc=None,
             ome=None,
+            mask_copy=None,
             running=True,
             stage=task,
             message="Starting…",
@@ -204,6 +218,7 @@ def start(task, d):
                 "preview",
                 "review",
                 "ome",
+                "maskcopy",
                 "export",
             ) and (active is None or d["folder"] != str(active.folder)):
                 raise ValueError("Active project changed. Reload this page.")
@@ -358,14 +373,41 @@ def start(task, d):
                 ) / ("Run-" + uid())
                 import_stitched(d["path"], folder, log=report, **d["options"])
                 reopen(folder)
+            elif task == "maskcopy":
+                from segment import sha
+                from tiff_storage import write_mask
+
+                run_folder = current(active)
+                if not run_folder:
+                    raise ValueError("Run segmentation first.")
+                mask = run_folder / "labels.tif"
+                seg = json.loads(
+                    (run_folder / "segmentation.json").read_text(encoding="utf8")
+                )
+                if sha(mask) != seg["mask_sha256"]:
+                    raise ValueError("The saved mask has changed.")
+                report("export", "Writing lossless label mask")
+                output = write_mask(
+                    mask,
+                    active.folder / ("Labels-" + uid() + ".tif"),
+                    d.get("compression", "compact"),
+                )
+                with lock:
+                    state["mask_copy"] = dict(
+                        path=str(output), size=output.stat().st_size
+                    )
             elif task == "ome":
                 from stitched import export_ome
 
                 output = export_ome(
-                    active, active.folder / ("Combined-" + uid() + ".ome.tif"), report
+                    active,
+                    active.folder / ("Combined-" + uid() + ".ome.tiff"),
+                    report,
+                    compression=d.get("compression", "fast"),
                 )
                 with lock:
                     state["ome"] = str(output)
+                    state["ome_bytes"] = output.stat().st_size
             elif task == "review":
                 from review import prepare, launch
 
@@ -385,6 +427,7 @@ def start(task, d):
                         d["title"],
                         report,
                         d.get("native", False),
+                        compression=d.get("compression", "fast"),
                         inherit_columns=d.get("inherit_columns", False),
                         table_mode=d.get("table_mode", "auto"),
                     )
@@ -507,11 +550,11 @@ def render(d):
             // 255
         )
     if d.get("outlines") and current(v):
-        import tifffile as tf
+        from tiff_storage import mask_region
 
-        labels = tf.memmap(current(v) / "labels.tif", mode="r")[
-            y : y + h : scale, x : x + w : scale
-        ]
+        labels = mask_region(
+            current(v) / "labels.tif", slice(y, y + h, scale), slice(x, x + w, scale)
+        )
         if scale == 1:
             from scipy.ndimage import maximum_filter, minimum_filter
 
@@ -723,6 +766,7 @@ def api(task, d):
         "qcrevise",
         "stitched",
         "ome",
+        "maskcopy",
         "review",
         "build",
         "open",

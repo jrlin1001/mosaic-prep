@@ -207,6 +207,7 @@ def prepare(
     table_mode="auto",
     *,
     inherit_columns=False,
+    compression="fast",
 ):
     v.verify()
     run = current(v)
@@ -228,7 +229,7 @@ def prepare(
             from stitched import export_ome
 
             image = "image.ome.tif"
-            export_ome(v, folder / image, log)
+            export_ome(v, folder / image, log, compression=compression)
         else:
             image = "story.html"
             make_story(v, folder / image, title or v.folder.name, channels, scale, log)

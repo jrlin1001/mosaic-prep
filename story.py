@@ -69,6 +69,7 @@ def _plane_keys(v, selected, scale):
                 group,
                 sources,
                 v.positions[j].tolist(),
+                v.angles[j],
                 v.meta["alignment"][j].get("local_warps"),
             ]
         )

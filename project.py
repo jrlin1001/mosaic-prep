@@ -9,6 +9,7 @@ DEFAULT = dict(
     overlap=25.0,
     pixel=0.5,
     shift=30.0,
+    rotation="off",
     anchor=0,
     workers=4,
     correction="fit",
@@ -134,6 +135,8 @@ def build(path, folder, options, log=print, parent=None, *, moving_anchor=None):
         or any(not n.strip() for n in names)
     ):
         raise ValueError("Provide a distinct name for every channel.")
+    if cfg["rotation"] not in ("off", "check", "auto"):
+        raise ValueError("Choose off, check or auto for rotation.")
     if cfg["correction"] not in ("none", "fit", "supplied") or cfg["device"] not in (
         "cpu",
         "cuda",
@@ -225,12 +228,14 @@ if __name__ == "__main__":
         action="store_true",
         help="Estimate dark and flat fields together in fit mode",
     )
+    p.add_argument("--rotation", choices=["off", "check", "auto"], default="off")
     args = p.parse_args()
     m = build(
         args.source,
         args.output,
         dict(
             correction=args.correction,
+            rotation=args.rotation,
             fit_dark=args.fit_dark,
             device=args.device,
             workers=args.workers,

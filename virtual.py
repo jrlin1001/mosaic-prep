@@ -22,6 +22,17 @@ def _blend_weights(th, tw):
     return np.minimum(np.minimum(edge(th)[:, None], edge(tw)), 64.0)
 
 
+@lru_cache(maxsize=4)
+def _rotated_weights(th, tw, angle):
+    from cycle_rotation import rotate
+
+    # Exclude the invalid corners and leave room for the fractional shift.
+    weights = _blend_weights(th, tw).copy()
+    weights[:2] = weights[-2:] = 0
+    weights[:, :2] = weights[:, -2:] = 0
+    return rotate(weights, angle)
+
+
 class VirtualImage:
     def __init__(self, folder, device=None):
         self.folder = Path(folder)
@@ -47,6 +58,14 @@ class VirtualImage:
             np.array(a["positions_yx"], dtype=np.float64)
             for a in self.meta["alignment"]
         ]
+        self.angles = [
+            rec.get("rotation", {}).get("applied_deg", 0.0)
+            for rec in self.meta["alignment"]
+        ]
+        if self.angles[0] or any(
+            not math.isfinite(a) or abs(a) >= 5 for a in self.angles
+        ):
+            raise ValueError("Invalid cycle rotation in the project.")
         from local_registration import compile_warps
 
         self.local_warps = [
@@ -105,12 +124,15 @@ class VirtualImage:
 
     def _tile(self, j, c, i, corrected):
         raw = plane(self.groups[j], i, c).astype("float32")
+        angle = self.angles[j]
         if self.settings.get("device") == "cuda":
             from accelerate import correct_shift
 
             ff, df = self.fields(j, c) if corrected else (None, None)
-            return correct_shift(raw, ff, df, self.positions[j][i] % 1, self.maxval)
-        if corrected:
+            if not angle:
+                return correct_shift(raw, ff, df, self.positions[j][i] % 1, self.maxval)
+            raw = correct_shift(raw, ff, df, (0, 0), self.maxval)
+        elif corrected:
             ff, df = self.fields(j, c)
             if ff is not None:
                 raw -= df
@@ -118,6 +140,11 @@ class VirtualImage:
                 np.clip(raw, 0, self.maxval, out=raw)
         pos = self.positions[j][i]
         frac = pos - np.floor(pos)
+        if angle:
+            from cycle_rotation import rotate
+
+            # Apply illumination in sensor coordinates, then resample only once.
+            return rotate(raw, angle, frac)
         if frac.any():
             raw = shift(raw, frac, order=1, mode="nearest", prefilter=False)
         return raw
@@ -147,7 +174,8 @@ class VirtualImage:
 
             return region(self.groups[j], c, x, y, w, h, origin_yx=self.positions[j][0])
         th, tw = self.groups[j]["size"]
-        weights = _blend_weights(th, tw)
+        angle = self.angles[j]
+        weights = _rotated_weights(th, tw, angle) if angle else _blend_weights(th, tw)
         pos = self.positions[j]
         at = np.floor(pos).astype(int)
         keep = np.flatnonzero(
