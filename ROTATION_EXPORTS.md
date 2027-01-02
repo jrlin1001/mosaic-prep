@@ -1,6 +1,6 @@
 # Cycle rotation and lossless TIFF export
 
-Included in [Mosaic Prep 2.1.0](https://github.com/jrlin1001/mosaic-prep/releases/tag/v2.1.0). [Full ten-cycle T4 benchmark](validation/v21/) · [Interactive walkthrough](https://jrlin1001.github.io/mosaic-prep/#rotation)
+Included in [Mosaic Prep 2.1.0](https://github.com/jrlin1001/mosaic-prep/releases/tag/v2.1.0). [Full ten-cycle RTX 3060 and T4 results](validation/v21/) · [Interactive walkthrough](https://jrlin1001.github.io/mosaic-prep/#rotation)
 
 ## Check rotation before correcting a cycle
 

@@ -1,0 +1,7 @@
+stage,rtx_seconds,t4_seconds,rtx_minus_t4_s,t4_time_over_rtx
+assembly,28.398,60.963,-32.565,2.14674
+segmentation,54.433,67.938,-13.505,1.2481
+measurement,61.375,91.891,-30.516,1.49721
+export,49.837,119.293,-69.456,2.39366
+analysis,144.206,220.792,-76.586,1.53109
+total,194.043,340.085,-146.042,1.75263

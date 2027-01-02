@@ -1,0 +1,184 @@
+{
+  "windows": {
+    "name": "NVIDIA GeForce RTX 3060",
+    "driver_api": 13030,
+    "capability": "8.6",
+    "build": "cu126",
+    "active": true,
+    "memory_mb": 12287,
+    "version": "2.1.0",
+    "source": "7e879a753f00e38ec4a677ba83b92774b3032052",
+    "platform": "Windows 11",
+    "python": "3.12.16",
+    "logical_cpus": 20,
+    "date": "2027-01-02"
+  },
+  "stages": [
+    {
+      "stage": "assembly",
+      "wall_s": 28.398,
+      "name": "NVIDIA GeForce RTX 3060",
+      "torch": "2.7.1+cu126",
+      "cuda": "12.6",
+      "allocated_mib": 126.89
+    },
+    {
+      "stage": "segmentation",
+      "wall_s": 54.433,
+      "name": "NVIDIA GeForce RTX 3060",
+      "torch": "2.7.1+cu126",
+      "cuda": "12.6",
+      "allocated_mib": 1981.47
+    },
+    {
+      "stage": "measurement",
+      "wall_s": 61.375,
+      "name": "NVIDIA GeForce RTX 3060",
+      "torch": "2.7.1+cu126",
+      "cuda": "12.6",
+      "allocated_mib": 62.19
+    },
+    {
+      "stage": "export",
+      "wall_s": 49.837,
+      "name": "NVIDIA GeForce RTX 3060",
+      "torch": "2.7.1+cu126",
+      "cuda": "12.6",
+      "allocated_mib": 52.73
+    },
+    {
+      "stage": "verify",
+      "wall_s": 53.232,
+      "name": "NVIDIA GeForce RTX 3060",
+      "torch": "2.7.1+cu126",
+      "cuda": "12.6",
+      "allocated_mib": 26.37
+    }
+  ],
+  "timing": [
+    {
+      "stage": "assembly",
+      "rtx_seconds": 28.398,
+      "t4_seconds": 60.963,
+      "rtx_minus_t4_s": -32.565,
+      "t4_time_over_rtx": 2.14674
+    },
+    {
+      "stage": "segmentation",
+      "rtx_seconds": 54.433,
+      "t4_seconds": 67.938,
+      "rtx_minus_t4_s": -13.505,
+      "t4_time_over_rtx": 1.2481
+    },
+    {
+      "stage": "measurement",
+      "rtx_seconds": 61.375,
+      "t4_seconds": 91.891,
+      "rtx_minus_t4_s": -30.516,
+      "t4_time_over_rtx": 1.49721
+    },
+    {
+      "stage": "export",
+      "rtx_seconds": 49.837,
+      "t4_seconds": 119.293,
+      "rtx_minus_t4_s": -69.456,
+      "t4_time_over_rtx": 2.39366
+    },
+    {
+      "stage": "analysis",
+      "rtx_seconds": 144.206,
+      "t4_seconds": 220.792,
+      "rtx_minus_t4_s": -76.586,
+      "t4_time_over_rtx": 1.53109
+    },
+    {
+      "stage": "total",
+      "rtx_seconds": 194.043,
+      "t4_seconds": 340.085,
+      "rtx_minus_t4_s": -146.042,
+      "t4_time_over_rtx": 1.75263
+    }
+  ],
+  "local_checks": "passed",
+  "results": {
+    "nuclei": 43078,
+    "measurements": 1723120,
+    "shape": [
+      40,
+      6225,
+      6192
+    ],
+    "mask_bytes": 1930059,
+    "mask_raw_sha256": "daa17e5017ffe486908a5cdef0c26ace03be0a819f6a42d764dc493fb3ff59b3",
+    "image_bytes": 1945346824,
+    "raw_pixel_bytes": 3083616000,
+    "uncompressed_mask_bytes": 154246336,
+    "cuda_seg_batches": 50,
+    "cuda_quant_batches": 100,
+    "oom_retries": 0,
+    "corrected": [
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "components": 2,
+    "predicted": 0,
+    "rotation_agree": 10,
+    "warnings": 1,
+    "same_shape": true,
+    "mask_equal": false,
+    "matches": 43060,
+    "dice": 0.9995775959380596,
+    "median_corr": 0.9999994202867011,
+    "dna_n": 288,
+    "diff_pixels": 0,
+    "max_error": 0.0,
+    "exact": 1723120,
+    "planes_equal": 40,
+    "dna_median": 0.22360679507255554,
+    "dna_p95": 0.5250357002019873,
+    "dna_r": 0.9773426196599713
+  },
+  "t4": {
+    "image_sha256": "51f86b8ef38ba60fb1f08ca37a67ca5856d30c8b8b937455a268774c346c630b",
+    "image_bytes": 1945346824,
+    "raw_pixel_bytes": 3083616000,
+    "shape": [
+      40,
+      6225,
+      6192
+    ],
+    "mask_raw_sha256": "a3dff55ad31e006d78ec43ba82272584e8cb93d93ea2a2baec251527153c3960",
+    "mask_bytes": 1930205,
+    "uncompressed_mask_bytes": 154184896,
+    "nuclei": 43083,
+    "diff_pixels": 0,
+    "max_error": 0.0,
+    "measurements": 1723320,
+    "dna_median": 0.2236068,
+    "dna_p95": 0.5250356989999991,
+    "dna_n": 288,
+    "dna_r": 0.9773426196599734,
+    "corrected": [
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "predicted": 0,
+    "components": 2
+  },
+  "review": [
+    "Label pixels or IDs differ from the T4. Check spatial matches below.",
+    "Prep recorded 1 registration warning(s). See assembly.log locally."
+  ]
+}

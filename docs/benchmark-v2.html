@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Windows RTX 3060 validation and Colab T4 benchmarks · Mosaic Prep 2.1.0</title>
-<meta name="description" content="Check what the Windows standalone app ran on a GeForce RTX 3060, compare CPU and T4 timings on Colab, and reproduce both tests.">
+<meta name="description" content="Compare the Mosaic Prep 2.1.0 Windows RTX 3060 and Colab T4 runs on Exemplar-002, including stage timings, rotation, compression and segmentation agreement.">
 <link rel="icon" href="assets/mosaic.svg">
 <style>
 @font-face{font-family:Inter;src:url(assets/400Regular.woff);font-weight:400;font-display:swap}
@@ -49,6 +49,13 @@ details{padding-top:16px;margin-top:18px;border-top:1px solid var(--rule)}
 summary{cursor:pointer;font-weight:700;color:var(--violet)}
 code{background:#f4f3fa;padding:1px 4px;overflow-wrap:anywhere}
 @media(max-width:690px){.jump{grid-template-columns:1fr;gap:10px}.jump a{padding:12px 14px}td,th{padding:10px 4px;font-size:13px}thead th{font-size:12px}#v21 .bars,#colab tr>:last-child,.key{display:none}.links{gap:10px 16px}header{padding-bottom:26px}.wrap{width:94%}nav{font-size:14px}.hardware{line-height:1.5}}
+#v21-windows .bars{width:24%}
+#v21-windows td{white-space:nowrap}
+#v21-windows .bars i:first-child{background:var(--teal)}
+#v21-windows .bars i+i{background:var(--violet)}
+#v21-windows .note{border-color:#a75d00;background:#fff6e5}
+@media(max-width:690px){#v21-windows .bars{display:none}#v21-windows th{overflow-wrap:anywhere}}
+@media(max-width:390px){#v21-windows td,#v21-windows th{font-size:12px;padding:9px 3px}}
 @media print{body,header,header p,.tag,header a{background:white;color:black}.jump,nav,footer{display:none}section{break-inside:avoid}#colab{break-before:page}}
 </style>
 </head>
@@ -56,17 +63,45 @@ code{background:#f4f3fa;padding:1px 4px;overflow-wrap:anywhere}
 <header><div class="wrap">
 <nav><a href="./#gpu-setup">← Mosaic Prep 2.1.0 tutorial</a><a href="https://github.com/jrlin1001/mosaic-prep/releases/tag/v2.1.0">Stable release</a></nav>
 <h1>GPU validation and benchmarks</h1>
-<p><span class="tag">1 January 2027</span> · The 2.1.0 benchmark covers all ten cycles with rotation checks and compact export. Earlier GPU tests are labeled with the version and platform used.</p>
+<p><span class="tag">2 January 2027</span> · The 2.1.0 benchmark covers all ten cycles with rotation checks and compact export. Earlier GPU tests are labeled with the version and platform used.</p>
 </div></header>
 <main class="wrap">
 <div class="jump">
-<a href="#v21" style="grid-column:1/-1"><b>2.1.0 · Full Exemplar-002 run ↓</b><span>40 channels, 43,083 nuclei and a compressed OME-TIFF in 5 min 40 s on a T4</span></a>
+<a href="#v21-windows"><b>2.1.0 · RTX 3060 vs T4 ↓</b><span>Compare the same ten cycles on Windows and Colab</span></a>
+<a href="#v21"><b>2.1.0 vs 2.0.0 · Colab T4 ↓</b><span>Review rotation, storage and runtime across versions</span></a>
 <a href="#windows"><b>2.0 RC1 · Windows RTX 3060 ↓</b><span>81,052 marker means checked across three datasets</span></a>
 <a href="#colab"><b>2.0 beta · Colab T4 ↓</b><span>11.00× faster across three Exemplar-002 stages</span></a>
 </div>
+<section id="v21-windows">
+<div class="label pass">2.1.0 · Windows standalone · Automated checks passed</div>
+<h2>RTX 3060 vs T4 on all ten cycles</h2>
+<p>The Windows workstation finished in <strong>3 min 14 s</strong> and Colab in <strong>5 min 40 s</strong>. All 40 decoded image planes matched exactly. Cellpose found five fewer nuclei on Windows.</p>
+<p class="hardware">Exemplar-002 · 300 fields · 6,192 × 6,225 pixels · supplied illumination profiles · automatic rotation · compact Deflate for image and mask</p>
+<table aria-label="Mosaic Prep 2.1.0 wall time in seconds by workstation and stage">
+<thead><tr><th scope="col">Stage</th><th scope="col">RTX 3060<br>(s)</th><th scope="col">T4<br>(s)</th><th scope="col">T4 ÷ RTX</th><th scope="col" class="bars">RTX above · T4 below</th></tr></thead>
+<tbody>
+<tr><th scope="row">Assembly</th><td>28.398</td><td>60.963</td><td>2.15×</td><td class="bars" aria-hidden="true"><i style="width:23.66%"></i><i style="width:50.80%"></i></td></tr>
+<tr><th scope="row">Segmentation</th><td>54.433</td><td>67.938</td><td>1.25×</td><td class="bars" aria-hidden="true"><i style="width:45.36%"></i><i style="width:56.62%"></i></td></tr>
+<tr><th scope="row">Quantification</th><td>61.375</td><td>91.891</td><td>1.50×</td><td class="bars" aria-hidden="true"><i style="width:51.15%"></i><i style="width:76.58%"></i></td></tr>
+<tr><th scope="row">OME-TIFF export</th><td>49.837</td><td>119.293</td><td>2.39×</td><td class="bars" aria-hidden="true"><i style="width:41.53%"></i><i style="width:99.41%"></i></td></tr>
+</tbody>
+<tfoot><tr><th scope="row">Through quantification</th><td>144.206</td><td>220.792</td><td>1.53×</td><td class="bars" aria-hidden="true"></td></tr>
+<tr class="total"><th scope="row">Including export</th><td>194.043</td><td>340.085</td><td>1.75×</td><td class="bars" aria-hidden="true"></td></tr>
+</tfoot></table>
+<p>Windows took <strong>42.9% less time</strong> with export. Writing the OME-TIFF accounted for 69.456 s of the 146.042 s saved. If you only need a cell table, stop after quantification.</p>
+<p class="hardware">One run per system. Windows 11 had 20 logical CPUs and a 12 GB GeForce RTX 3060. Colab Linux had two virtual CPUs and a Tesla T4. Both ran PyTorch 2.7.1 with CUDA 12.6. The ratios include CPU work, worker startup and disk I/O. Setup, downloads and validation are excluded. Windows verification took another 53.232 s.</p>
+<h3>Which checks passed?</h3>
+<p><strong>CUDA.</strong> The packaged runtime completed 50 Cellpose inference batches and 100 quantification batches on the RTX 3060 without a memory retry.</p>
+<p><strong>Lossless export.</strong> Both systems wrote a 1.95 GB full-resolution image and a 1.93 MB mask. Each decoded image matched its virtual assembly. On Windows, all 1,723,120 means recomputed from the saved image and labels matched the local cell table exactly.</p>
+<p><strong>Segmentation.</strong> Cellpose found 43,078 nuclei on Windows and 43,083 on the T4. Foreground Dice was <strong>0.999578</strong>. At intersection over union above 0.50, 43,060 nuclei matched. Across these pairs the median channel correlation was 0.99999942. This measures agreement between systems. Segmentation accuracy would require independent annotations.</p>
+<p><strong>Rotation.</strong> Both runs left cycle 2 unrotated and corrected cycles 3–10. All 288 sampled DNA shifts agreed. The median residual was 0.224 px and the 95th percentile was 0.525 px.</p>
+<p class="note"><strong>Review the reference seams.</strong> Both systems found two separate tile groups in cycle 1. Also inspect the 512 × 512 window starting at (x, y) = (0, 4608). This left-edge window had the only shifts above 1 px, in cycles 8 (1.14 px) and 10 (1.30 px).</p>
+<div class="links"><a href="Mosaic_Prep_2.1.0_RTX3060_Results.zip" download>Download RTX report and tables</a><a href="https://github.com/jrlin1001/mosaic-prep/tree/main/validation/v21/windows-rtx3060">Methods and source data</a><a href="./#windows-test">Try the Windows settings</a><a href="./#colab">Run on Colab</a></div>
+</section>
 <section id="v21">
 <div class="label">Mosaic Prep 2.1.0 · Colab Linux · Tesla T4</div>
-<h2>Ten cycles from raw fields to a compressed slide</h2>
+<h2>What changed from 2.0.0 to 2.1.0 on the T4?</h2>
+<p>For the same 2.1.0 workflow on Windows, <a href="#v21-windows">compare the RTX 3060 and T4 runs</a>.</p>
 <p class="hardware">Exemplar-002 · 300 fields · 40 channels · 6,192 × 6,225 pixels · Two virtual CPUs · PyTorch 2.7.1 · CUDA 12.6</p>
 <p>With automatic rotation and compact Deflate enabled, Prep measured 43,083 nuclei in <strong>220.792 seconds</strong>. Saving the full-resolution image took another 119.293 seconds. Skip that export if you only need the virtual project and cell measurements.</p>
 <table aria-label="Exemplar-002 T4 processing seconds">
@@ -85,12 +120,12 @@ code{background:#f4f3fa;padding:1px 4px;overflow-wrap:anywhere}
 <h3>How much space did compression save?</h3>
 <p>The mask shrank from 154.18 to <strong>1.93 MB</strong> with identical labels. The native TIFF used <strong>1.95 GB</strong>, down 1.36% from the earlier fast export. Registration also changed the image pixels. For routine work, start with fast image export and compact masks.</p>
 <p>Every one of the 1,541,808,000 decoded channel pixels matched the corrected virtual image. Independent CPU calculations reproduced all 1,723,320 GPU marker means exactly. These are numerical checks. Segmentation accuracy requires independent annotations.</p>
-<p>The <a href="https://github.com/jrlin1001/mosaic-prep/actions/runs/53231909911">2.1 Windows checks</a> ran on CPU. The Windows GPU evidence below covers the earlier 2.0 RC1.</p>
+<p>The <a href="https://github.com/jrlin1001/mosaic-prep/actions/runs/53231909911">Windows archive checks</a> used a CPU runner. The <a href="#v21-windows">full 2.1.0 GPU validation</a> ran separately on the RTX 3060 workstation.</p>
 <div class="links"><a href="https://github.com/jrlin1001/mosaic-prep/releases/download/v2.1.0/Mosaic_Prep_2.1.0_GPU_Results.zip">Results, labels and CSV</a><a href="https://github.com/jrlin1001/mosaic-prep/tree/v2.1.0/validation/v21">Per-cycle data</a><a href="https://colab.research.google.com/github/jrlin1001/mosaic-prep/blob/v2.1.0/notebooks/Mosaic_Prep_2.1.0_Exemplar002.ipynb">Repeat in Colab</a><a href="./#rotation">Rotation tutorial</a><a href="./#compression">Compression tutorial</a></div>
 </section>
 <section id="windows">
 <div class="label pass">Windows standalone · 2.0.0-rc.1 · Passed</div>
-<h2>Did the Windows app use the GPU?</h2>
+<h2>Earlier Windows checks on a crop and two queues</h2>
 <p class="hardware">GeForce RTX 3060 · 12 GB VRAM · PyTorch 2.7.1+cu126 · CUDA 12.6</p>
 <p>The operator saw <strong>GPU ready</strong> after launch. The packaged runtime recorded Cellpose inference on <code>cuda:0</code> and 99 batches of GPU intensity calculations. The validator stops if CUDA is unavailable.</p>
 <table aria-label="Windows validation by dataset">
@@ -130,5 +165,5 @@ code{background:#f4f3fa;padding:1px 4px;overflow-wrap:anywhere}
 <div class="links"><a href="https://colab.research.google.com/github/jrlin1001/mosaic-prep/blob/v2.0.0/notebooks/Mosaic_Prep_v2_Benchmark.ipynb">Open in Colab</a><a href="https://github.com/jrlin1001/mosaic-prep/releases/download/v2.0.0/Mosaic_Prep_v2_Colab_Benchmark.zip">Download T4 results and scripts</a><a href="https://github.com/jrlin1001/mosaic-prep/tree/v2.0.0/validation/v20/colab-t4">Methods and CSV</a></div>
 </section>
 </main>
-<footer class="wrap"><a href="./#gpu-setup">Set up your GPU</a><a href="#windows">Back to Windows results ↑</a></footer>
+<footer class="wrap"><a href="./#gpu-setup">Set up your GPU</a><a href="#v21-windows">Back to RTX 3060 vs T4 ↑</a></footer>
 </body></html>

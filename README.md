@@ -8,9 +8,9 @@ Process multiplexed tissue images locally, from raw fields or a prestitched slid
 
 Use **Check only** to inspect cycle rotation or **Correct when confident** to apply a consistent estimate. Choose lossless compression separately for full-resolution OME-TIFFs and masks. [Rotation tutorial](https://jrlin1001.github.io/mosaic-prep/#rotation) · [Export and mask settings](https://jrlin1001.github.io/mosaic-prep/#compression) · [Command line and batch options](ROTATION_EXPORTS.md)
 
-On a Colab T4, Exemplar-002 took 220.792 s through quantification and 340.085 s including compact export. Prep corrected eight cycles, measured 43,083 nuclei across 40 channels and saved a 1.93 MB label TIFF. Inspect the two separate reference tile groups before spatial analysis. The Windows 2.1.0 standalone passed CPU tests. The earlier RTX 3060 test used 2.0.0-rc.1.
+The Windows standalone on an RTX 3060 finished all ten cycles of Exemplar-002 in **3 min 14 s** including compact export. The Colab T4 took **5 min 40 s**. All 40 decoded image planes matched. Prep corrected cycles 3–10 and saved a 1.93 MB nuclear mask on each system. Inspect the two separate reference tile groups before spatial analysis.
 
-[Full results](validation/v21/) · [Repeat in Colab](https://colab.research.google.com/github/jrlin1001/mosaic-prep/blob/v2.1.0/notebooks/Mosaic_Prep_2.1.0_Exemplar002.ipynb) · [Measurements, labels and logs](https://github.com/jrlin1001/mosaic-prep/releases/download/v2.1.0/Mosaic_Prep_2.1.0_GPU_Results.zip) · [Compare versions](https://jrlin1001.github.io/mosaic-prep/benchmark-v2.html#v21)
+[RTX 3060 results](validation/v21/windows-rtx3060/) · [T4 results](validation/v21/) · [Repeat in Colab](https://colab.research.google.com/github/jrlin1001/mosaic-prep/blob/v2.1.0/notebooks/Mosaic_Prep_2.1.0_Exemplar002.ipynb) · [T4 measurements, labels and logs](https://github.com/jrlin1001/mosaic-prep/releases/download/v2.1.0/Mosaic_Prep_2.1.0_GPU_Results.zip) · [Compare systems](https://jrlin1001.github.io/mosaic-prep/benchmark-v2.html#v21-windows)
 
 ## Windows GPU support and Batch Manager updates
 
@@ -22,9 +22,17 @@ Use **Revise** to repeat selected stages for one slide, a filtered set, failed s
 
 ## Windows GPU validation and Colab benchmarks
 
+### 2.1.0 · Full Exemplar-002 on Windows and Colab
+
+The [Windows 11 standalone validation](validation/v21/windows-rtx3060/) passed with PyTorch 2.7.1 and CUDA 12.6. The RTX 3060 workstation took 144.206 s through quantification and 194.043 s with export. The Colab T4 took 220.792 s and 340.085 s respectively. These are single runs on different hosts, including CPU and disk work.
+
+Cellpose found 43,078 nuclei on Windows and 43,083 on the T4. The masks had a foreground Dice of 0.999578. All 1,723,120 Windows means matched independent readback exactly. [Compare stages and QC](https://jrlin1001.github.io/mosaic-prep/benchmark-v2.html#v21-windows) · [Try these settings](https://jrlin1001.github.io/mosaic-prep/#windows-test)
+
+### Earlier 2.0 RC1 · Windows GPU and queue checks
+
 The [Windows validation report](https://github.com/jrlin1001/mosaic-prep/blob/v2.0.0/validation/v20/windows-rtx3060/report.json) records the **GeForce RTX 3060** run on 2.0.0-rc.1 with PyTorch 2.7.1 and CUDA 12.6. Cellpose detected 179 nuclei on a 512 × 512 crop. The checks covered four field pairs from Exemplar-002 cycles 9 and 10 and all 74 synthetic inputs. Batch24 reproduced 79,936 means exactly. [Interpret the results](https://jrlin1001.github.io/mosaic-prep/benchmark-v2.html#windows)
 
-### Exemplar-002, Batch24 and Quick50 on a Tesla T4
+### Earlier 2.0 beta · Exemplar-002, Batch24 and Quick50 on a Tesla T4
 
 On a two-vCPU Colab host the 2.0 beta processed the three timed stages of Exemplar-002 in **103.58 s on a T4 and 1,139.54 s on CPU**. Cellpose accounted for most of the difference. Batch24 took 52.64 s and 54.26 s, respectively. Quick50 took 8.91 s and 8.54 s. These measurements describe Linux and the tested beta revision. The [Windows RTX 3060 check](validation/v20/windows-rtx3060/) confirmed CUDA execution in the standalone RC1 package. It used a smaller Exemplar-002 input and included validation overhead.
 
@@ -120,7 +128,7 @@ Choose **Runtime → Change runtime type → GPU**, then **Run all**. The notebo
 
 [Windows x64 2.1.0](https://github.com/jrlin1001/mosaic-prep/releases/download/v2.1.0/Mosaic-Prep-2.1.0-Windows-x64.zip) · [SHA-256](https://github.com/jrlin1001/mosaic-prep/releases/download/v2.1.0/Mosaic-Prep-2.1.0-Windows-x64.zip.sha256) · [Previous v2.0.0](https://github.com/jrlin1001/mosaic-prep/releases/tag/v2.0.0)
 
-**Windows validation** · [GPU detection on the CPU runner](https://github.com/jrlin1001/mosaic-prep/releases/download/v2.1.0/gpu-status.json) · [Batch24 and Quick50](https://github.com/jrlin1001/mosaic-prep/releases/download/v2.1.0/batch-datasets.json) · [Batch Manager GUI](https://github.com/jrlin1001/mosaic-prep/releases/download/v2.1.0/batch-manager.json) · [Four-slide Orion cohort](https://github.com/jrlin1001/mosaic-prep/releases/download/v2.1.0/orion-cohort.json) · [Workspace regression](https://github.com/jrlin1001/mosaic-prep/releases/download/v2.1.0/workspace.json) · [Windows test results](https://github.com/jrlin1001/mosaic-prep/releases/download/v2.1.0/exemplar.json) · [Synthetic Orion test](https://github.com/jrlin1001/mosaic-prep/releases/download/v2.1.0/orion-demo.json) · [Three-cycle append test](https://github.com/jrlin1001/mosaic-prep/releases/download/v2.1.0/append-demo.json)
+**Windows validation** · [Full RTX 3060 test](validation/v21/windows-rtx3060/) · [GPU detection on the CPU runner](https://github.com/jrlin1001/mosaic-prep/releases/download/v2.1.0/gpu-status.json) · [Batch24 and Quick50](https://github.com/jrlin1001/mosaic-prep/releases/download/v2.1.0/batch-datasets.json) · [Batch Manager GUI](https://github.com/jrlin1001/mosaic-prep/releases/download/v2.1.0/batch-manager.json) · [Four-slide Orion cohort](https://github.com/jrlin1001/mosaic-prep/releases/download/v2.1.0/orion-cohort.json) · [Workspace regression](https://github.com/jrlin1001/mosaic-prep/releases/download/v2.1.0/workspace.json) · [Windows test results](https://github.com/jrlin1001/mosaic-prep/releases/download/v2.1.0/exemplar.json) · [Synthetic Orion test](https://github.com/jrlin1001/mosaic-prep/releases/download/v2.1.0/orion-demo.json) · [Three-cycle append test](https://github.com/jrlin1001/mosaic-prep/releases/download/v2.1.0/append-demo.json)
 
 Check the downloaded ZIP against the published SHA-256. Extract the entire folder to a short writable path and double-click **Start Mosaic Prep.exe**. Keep the console open. The unsigned package includes Python, Java, both Cellpose models and the Mosaic Data review interface. The GitHub-generated source archives require the installation steps below.
 

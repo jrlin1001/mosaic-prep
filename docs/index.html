@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Mosaic Prep 2.1.0 · Multiplex image tutorial</title>
-  <meta name="description" content="Install Mosaic Prep 2.1.0 on Windows, set up CUDA, check cycle rotation, compress native images and masks, and reproduce the full Exemplar-002 GPU benchmark.">
+  <meta name="description" content="Install Mosaic Prep 2.1.0 on Windows, set up CUDA, check cycle rotation, compress native images and masks, and compare the ten-cycle Exemplar-002 results on Windows RTX 3060 and Colab T4.">
   <link rel="icon" href="assets/mosaic.svg">
   <link rel="stylesheet" href="style.css">
   <script src="tutorial.js" defer></script>
@@ -102,7 +102,7 @@
             <li><a href="#export">Save and share</a></li>
           </ol>
           <a href="#windows-test">Windows validation</a>
-          <a href="benchmark-v2.html">RTX 3060 and T4 results</a>
+          <a href="benchmark-v2.html#v21-windows">RTX 3060 and T4 results</a>
           <a href="#validation">Exemplar benchmarks</a>
           <a href="#gpu-v1">Earlier v1.0 results</a>
           <a href="#gpu-benchmark">Earlier v0.9 results</a>
@@ -139,7 +139,7 @@
             <li>Run one representative slide. Only one GPU slide runs at a time per queue. If startup checks fail, Prep uses CPU. If a stage fails during processing, choose CPU and <a href="#revisions">revise the failed slide</a>.</li>
           </ol>
           <p>In Command Prompt, run <code>"Start Mosaic Prep.exe" --gpu-status</code> to inspect the per-user runtime or <code>"Start Mosaic Prep.exe" --device cpu</code> to bypass it. <a href="https://github.com/jrlin1001/mosaic-prep/blob/main/GPU.md">Troubleshooting and hardware checks</a></p>
-          <p>The <a href="benchmark-v2.html#windows">Windows RTX 3060 test</a> confirmed CUDA execution with the 2.0.0 RC1 package. For a quick check of your own installation, follow the <a href="#windows-test">Windows validation steps</a>. The <a href="benchmark-v2.html#colab">Colab T4 comparison</a> shows which stages benefited most on Linux.</p>
+          <p>The <a href="benchmark-v2.html#v21-windows">2.1.0 standalone test on an RTX 3060</a> completed all ten cycles in 3 min 14 s including full-resolution export. Follow the <a href="#windows-test">Windows validation steps</a> or <a href="#colab">run the same dataset on a Colab T4</a>.</p>
         </section>
         <section id="workspace">
           <p class="eyebrow">Interactive tour · Slide workspace</p>
@@ -274,7 +274,8 @@
           <p>Version 2.1.0 registered 300 fields, segmented 43,083 nuclei with Cellpose and measured all 40 channels in <strong>3 min 41 s</strong>. Adding the full-resolution compact TIFF brought the total to <strong>5 min 40 s</strong>. Setup, verification and downloads take additional time.</p>
           <div class="actions">
             <a class="button primary" href="https://colab.research.google.com/github/jrlin1001/mosaic-prep/blob/v2.1.0/notebooks/Mosaic_Prep_2.1.0_Exemplar002.ipynb">Run 2.1.0 in Colab</a>
-            <a class="button" href="benchmark-v2.html#v21">View the full benchmark</a>
+            <a class="button" href="benchmark-v2.html#v21-windows">Compare with the RTX 3060</a>
+            <a href="benchmark-v2.html#v21">Compare T4 versions</a>
           </div>
           <ol>
             <li>Choose a fresh <strong>T4 GPU</strong> runtime with at least 25 GB free. Select <strong>Runtime → Run all</strong>. The notebook verifies all 31 public input files.</li>
@@ -514,7 +515,7 @@ sample/markers.csv</code></pre>
           </dl>
           <h3>Which preset should I use?</h3>
           <p>Start with <strong>Deflate · fast</strong> for images and <strong>Deflate · compact</strong> for masks. Compact uses level 6 and adds horizontal prediction for intensity images. Fast uses level 1. Choose <strong>LZW</strong> for readers that prefer it, or <strong>Uncompressed</strong> for direct memory mapping of labels.</p>
-          <p>The ten-cycle run used compact compression for both files. The mask fell from 154.18 MB to 1.93 MB with identical labels. The 40-channel image occupied 1.95 GB. <a href="benchmark-v2.html#v21">See time and storage tradeoffs</a>.</p>
+          <p>Both ten-cycle runs used compact compression for both files. The Windows mask fell from 154.25 MB to 1.93 MB. Both systems wrote a 1.95 GB image with identical decoded channel pixels. <a href="benchmark-v2.html#v21">See time and storage tradeoffs</a>.</p>
           <details id="batch-storage"><summary>Set up a batch or run from Python</summary>
             <p>In <a href="#batch">Batch Manager</a>, choose a processing template and set <strong>Raw cycle rotation</strong>. Select a segmentation method to reveal <strong>Saved mask</strong>. Enable <strong>OME-TIFF</strong> to choose full-resolution compression.</p>
             <pre><code>python project.py raw_dataset project21 supplied --rotation auto
@@ -722,11 +723,38 @@ python stitched.py export project21 slide.ome.tiff --compression fast</code></pr
           <p class="eyebrow">Windows x64 · Release checks</p>
           <h2>Verify the standalone Windows app</h2>
           <p>Start with the <a href="https://github.com/jrlin1001/mosaic-prep/releases/tag/v2.1.0">stable Windows package</a>. The <a href="https://github.com/jrlin1001/mosaic-prep/actions/runs/53231909911">2.1.0 archive tests</a> ran on a Windows CPU runner. The <a href="https://github.com/jrlin1001/mosaic-prep/actions/runs/53206588273">earlier 2.0 add-on checks</a> tested both CUDA runtime packages and CPU fallback.</p>
-          <h3>Check real NVIDIA execution</h3>
+          <h3 id="rtx3060">Run Exemplar-002 on the RTX 3060</h3>
+          <p>The Windows 11 standalone passed the full 2.1.0 test on a GeForce RTX 3060 with 12 GB VRAM. It processed 300 fields across ten cycles and measured 40 channels. The validator used the packaged processing modules. To try those settings in the app, follow these steps.</p>
+          <ol>
+            <li>Complete <a href="#gpu-setup">GPU setup</a>. Confirm <strong>GPU ready</strong> and <strong>CUDA GPU</strong>. In PowerShell, run the following from the extracted Windows folder to download all ten cycles and supplied illumination profiles. Allow 3.6 GiB for inputs plus space for the project and exports.
+              <pre><code>.\runtime\python.exe -I .\app\get_example.py exemplar-002</code></pre>
+              Open the downloaded <code>exemplar-002</code> folder in <strong>Raw tiles</strong> and select the supplied profiles.</li>
+            <li>In <a href="#assemble">assembly settings</a>, choose the first DNA channel, 30 µm maximum shift and two workers. Set <strong>Cycle rotation → Correct when confident</strong>. Build the assembly. In this run cycle 1 stayed fixed, cycle 2 needed no rotation and Prep corrected cycles 3–10.</li>
+            <li>Check the two separate tile groups in DNA_1. In <a href="#qc">Registration QC</a>, compare DNA_1 with DNA_8 and DNA_10 near the left edge at (x, y) = (0, 4608). Both systems measured residuals above one pixel in this 512 × 512 window.</li>
+            <li>In <strong>Measure → Cell analysis</strong>, select <strong>Nuclei</strong>, DNA_1, diameter 17 px, zero expansion, two measurement workers and CUDA inference. Set the saved mask to <strong>Deflate · compact</strong>, then choose <strong>Segment and quantify all markers</strong>.</li>
+            <li>In <a href="#compression">Share → Export image</a>, select <strong>Deflate · compact</strong> and <strong>All channels · OME-TIFF</strong>. Review the mask boundaries as well as the counts.</li>
+          </ol>
+          <div class="timings" role="group" aria-label="Exemplar-002 processing times on Windows and Colab">
+            <div class="timingLegend"><span>Windows RTX 3060</span><span>Colab T4</span></div>
+            <h3>Through quantification</h3>
+            <div class="timingRow"><span>RTX 3060</span><div aria-hidden="true"><i style="width:42.40%"></i></div><strong>144.2 s</strong></div>
+            <div class="timingRow"><span>T4</span><div aria-hidden="true"><b style="width:64.92%"></b></div><strong>220.8 s</strong></div>
+            <h3>Including full-resolution export</h3>
+            <div class="timingRow"><span>RTX 3060</span><div aria-hidden="true"><i style="width:57.06%"></i></div><strong>194.0 s</strong></div>
+            <div class="timingRow"><span>T4</span><div aria-hidden="true"><b style="width:100%"></b></div><strong>340.1 s</strong></div>
+            <small>One run per system, including CPU work and file I/O. Downloads, setup and validation are excluded. The Windows host had 20 logical CPUs and Colab had two virtual CPUs.</small>
+          </div>
+          <p>All 40 decoded image planes matched. Cellpose found 43,078 nuclei on Windows and 43,083 on the T4, with a foreground Dice score of 0.999578. The Windows readback reproduced all 1,723,120 local marker means exactly. Expect some variation in segmentation across systems.</p>
+          <div class="actions">
+            <a class="button primary" href="benchmark-v2.html#v21-windows">Compare stages and QC</a>
+            <a class="button" href="Mosaic_Prep_2.1.0_RTX3060_Results.zip" download>Download results ZIP</a>
+            <a href="https://github.com/jrlin1001/mosaic-prep/tree/main/validation/v21/windows-rtx3060">Methods and tables</a>
+          </div>
+          <h3>Earlier 2.0 RC1 check on a crop and two queues</h3>
           <p>On a GeForce RTX 3060 with 12 GB VRAM, the 2.0.0 RC1 standalone app ran Cellpose on CUDA and checked 81,052 marker means. Batch24 reproduced all 79,936 means exactly. Quick50 found all five clipping controls. Reopening both queues reused 294 completed stages.</p>
           <p><a href="benchmark-v2.html#windows">Read the Windows results and test scope</a> · <a href="https://github.com/jrlin1001/mosaic-prep/releases/download/v2.1.0/windows-rtx3060-rc1.json">Download the 2.0.0 RC1 report</a></p>
           <details id="repeat-cuda">
-            <summary>Repeat the GPU check with 2.1.0 on your Windows PC</summary>
+            <summary>Repeat the smaller crop and queue test on Windows with 2.1.0</summary>
             <ol>
               <li>Complete <a href="#gpu-setup">GPU setup</a> and confirm <strong>GPU ready</strong>. Close the app and console to free GPU memory.</li>
               <li>Extract the <a href="https://github.com/jrlin1001/mosaic-prep/archive/refs/tags/v2.1.0.zip">matching 2.1.0 source ZIP</a> separately. In this example the folder containing <code>validation</code> and <code>examples</code> is <code>C:\prep-source</code>. The test uses the Python, models and runtime bundled with the standalone app.</li>

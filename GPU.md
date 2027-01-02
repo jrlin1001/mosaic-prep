@@ -15,9 +15,17 @@ The [runtime verification workflow](.github/workflows/gpu-runtime.yml) downloads
 
 ## Windows GPU validation and Colab benchmarks
 
+### 2.1.0 · Full Exemplar-002 on Windows and Colab
+
+The [Windows 11 standalone validation](validation/v21/windows-rtx3060/) passed with PyTorch 2.7.1 and CUDA 12.6. The RTX 3060 workstation took 144.206 s through quantification and 194.043 s with export. The Colab T4 took 220.792 s and 340.085 s respectively. These are single runs on different hosts, including CPU and disk work.
+
+Cellpose found 43,078 nuclei on Windows and 43,083 on the T4. The masks had a foreground Dice of 0.999578. All 1,723,120 Windows means matched independent readback exactly. [Compare stages and QC](https://jrlin1001.github.io/mosaic-prep/benchmark-v2.html#v21-windows) · [Try these settings](https://jrlin1001.github.io/mosaic-prep/#windows-test)
+
+### Earlier 2.0 RC1 · Windows GPU and queue checks
+
 The [Windows validation report](https://github.com/jrlin1001/mosaic-prep/blob/v2.0.0/validation/v20/windows-rtx3060/report.json) records the **GeForce RTX 3060** run on 2.0.0-rc.1 with PyTorch 2.7.1 and CUDA 12.6. Cellpose detected 179 nuclei on a 512 × 512 crop. The checks covered four field pairs from Exemplar-002 cycles 9 and 10 and all 74 synthetic inputs. Batch24 reproduced 79,936 means exactly. [Interpret the results](https://jrlin1001.github.io/mosaic-prep/benchmark-v2.html#windows)
 
-### Exemplar-002, Batch24 and Quick50 on a Tesla T4
+### Earlier 2.0 beta · Exemplar-002, Batch24 and Quick50 on a Tesla T4
 
 On a two-vCPU Colab host the 2.0 beta processed the three timed stages of Exemplar-002 in **103.58 s on a T4 and 1,139.54 s on CPU**. Cellpose accounted for most of the difference. Batch24 took 52.64 s and 54.26 s, respectively. Quick50 took 8.91 s and 8.54 s. These measurements describe Linux and the tested beta revision. The [Windows RTX 3060 check](validation/v20/windows-rtx3060/) confirmed CUDA execution in the standalone RC1 package. It used a smaller Exemplar-002 input and included validation overhead.
 
